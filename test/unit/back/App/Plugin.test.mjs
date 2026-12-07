@@ -35,4 +35,5 @@ test('Mindstream_Back_App_Plugin initializes and releases application storage', 
   assert.deepEqual(calls[5].value, staticHandler);
   assert.equal(calls[3].value.sources[0].root, '/application/web');
   assert.equal(calls[3].value.sources[1].root, '/application/node_modules/@teqfw/di/src');
+  assert.equal(calls[3].value.sources[1].prefix, '/app/vendor/teqfw-di/');
 });

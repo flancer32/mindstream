@@ -25,6 +25,7 @@ test('index.html exists and looks like valid HTML', async () => {
 test('browser bootstrap configures DI namespaces in the Container constructor', async () => {
   const content = await fs.readFile(bootstrapPath, 'utf8');
 
+  assert.match(content, /from '\/app\/vendor\/teqfw-di\/Container\.mjs'/u);
   assert.match(content, /new Container\(\s*\{\s*namespaces:\s*\[/u);
   assert.match(content, /prefix:\s*'Mindstream_Web_',\s*target:\s*'\/app\/Web',\s*defaultExt:\s*'\.mjs'/u);
   assert.match(content, /prefix:\s*'Mindstream_Shared_',\s*target:\s*'\/app\/Shared',\s*defaultExt:\s*'\.mjs'/u);

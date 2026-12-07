@@ -44,7 +44,7 @@ export default class Mindstream_Back_App_Plugin {
       });
       const diSource = sourceFactory.create({
         root: path.join(runtime.applicationRoot, 'node_modules/@teqfw/di/src'),
-        prefix: '/vendor/teqfw-di/',
+        prefix: '/app/vendor/teqfw-di/',
         allow: { '.': ['.'] },
       });
       await staticHandler.init({ sources: [webSource, diSource] });

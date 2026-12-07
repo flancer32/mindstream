@@ -1,4 +1,4 @@
-import Container from '/vendor/teqfw-di/Container.mjs';
+import Container from '/app/vendor/teqfw-di/Container.mjs';
 
 const container = new Container({
   namespaces: [
