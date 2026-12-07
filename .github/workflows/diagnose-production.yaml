@@ -1,0 +1,20 @@
+name: Diagnose production runtime
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect process status and listening ports
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ vars.HOST }}
+          username: ${{ vars.USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            source ~/.nvm/nvm.sh
+            nvm use node >/dev/null
+            pm2 ls
+            ss -ltnp
