@@ -120,6 +120,7 @@ test('DEM-RDB initializes and reopens native vector schema with required constra
 
     const sourceRepository = await first.backend.get({ path: '/mindstream/source' });
     const source = (await sourceRepository.create({ record: {
+      id: '1',
       code: 'test-source', url: 'https://example.test/feed', name: 'Test', description: null, is_active: true,
       created_at: timestamp, updated_at: timestamp,
     } })).record;
@@ -129,12 +130,14 @@ test('DEM-RDB initializes and reopens native vector schema with required constra
     } })).record;
     assert.equal(explicitSource.id, '9000000000000');
     const followingSource = (await sourceRepository.create({ record: {
+      id: '9000000000001',
       code: 'following-source', url: 'https://example.test/following', name: 'Following', description: null,
       is_active: true, created_at: timestamp, updated_at: timestamp,
     } })).record;
-    assert.ok(BigInt(followingSource.id) > BigInt(explicitSource.id));
+    assert.equal(followingSource.id, '9000000000001');
     const publicationRepository = await first.backend.get({ path: '/mindstream/publication' });
     const publication = (await publicationRepository.create({ record: {
+      id: '1',
       source_id: source.id, source_item_hash: 'a'.repeat(64), source_url: 'https://example.test/item',
       rss_title: 'Test item', rss_guid: 'test-item', rss_published_at: timestamp, discovered_at: timestamp,
     } })).record;
@@ -209,6 +212,7 @@ test('DEM-RDB initializes and reopens native vector schema with required constra
     }
 
     const secondPublication = (await publicationRepository.create({ record: {
+      id: '2',
       source_id: updatedSourceId, source_item_hash: 'b'.repeat(64), source_url: 'https://example.test/item-2',
       rss_title: 'Second item', rss_guid: 'second-item', discovered_at: timestamp,
     } })).record;
@@ -297,6 +301,7 @@ test('PostgreSQL feed and scoring-vector APIs page canonical timestamps and deco
       const scoringVectorsApi = await container.get('Mindstream_Back_Web_Api_ScoringVectors$');
       const sourceRepository = await backend.get({ path: '/mindstream/source' });
       const source = (await sourceRepository.create({ record: {
+        id: '1',
         code: 'feed-test', url: 'https://example.test/feed', name: 'Feed test', description: null,
         is_active: true, created_at: timestamp, updated_at: timestamp,
       } })).record;
@@ -311,6 +316,7 @@ test('PostgreSQL feed and scoring-vector APIs page canonical timestamps and deco
         const microseconds = index === 50 ? 123407 : 123456 - index;
         const publicationTime = `2026-11-23T12:34:56.${String(microseconds).padStart(6, '0')}Z`;
         const publication = (await publicationRepository.create({ record: {
+          id: String(index + 1),
           source_id: source.id,
           source_item_hash: String(index).padStart(64, '0'),
           source_url: `https://example.test/item/${index}`,
@@ -392,11 +398,13 @@ test('PostgreSQL attention ingress is idempotent under concurrent duplicate writ
       });
       const sourceRepository = await backend.get({ path: '/mindstream/source' });
       const source = (await sourceRepository.create({ record: {
+        id: '1',
         code: 'attention-test', url: 'https://example.test/attention', name: 'Attention test', description: null,
         is_active: true, created_at: timestamp, updated_at: timestamp,
       } })).record;
       const publicationRepository = await backend.get({ path: '/mindstream/publication' });
       const publication = (await publicationRepository.create({ record: {
+        id: '1',
         source_id: source.id, source_item_hash: 'c'.repeat(64), source_url: 'https://example.test/attention/item',
         rss_title: 'Attention item', rss_guid: 'attention-item', discovered_at: timestamp,
       } })).record;
@@ -549,11 +557,14 @@ test('PostgreSQL retention removes expired publications and cascades without reu
       container.register('Mindstream_Back_Logger$', {info() {}, exception() {}});
       const sourceRepository = await backend.get({path: '/mindstream/source'});
       const source = (await sourceRepository.create({record: {
+        id: '1',
         code: 'retention-test', url: 'https://example.test/retention', name: 'Retention test', description: null,
         is_active: true, created_at: timestamp, updated_at: timestamp,
       }})).record;
       const publicationRepository = await backend.get({path: '/mindstream/publication'});
+      let nextPublicationId = 1;
       const createPublication = async (hash, publishedAt, discoveredAt) => (await publicationRepository.create({record: {
+        id: String(nextPublicationId++),
         source_id: source.id, source_item_hash: hash.repeat(64), source_url: `https://example.test/retention/${hash}`,
         rss_title: hash, rss_guid: hash, rss_published_at: publishedAt, discovered_at: discoveredAt,
       }})).record;

@@ -90,7 +90,8 @@
     "test": "npm run test:unit && npm run test:artifacts",
     "test:unit": "node --test \"test/unit/**/*.test.mjs\"",
     "test:artifacts": "node --test test/artifacts/web/assets.test.mjs",
-    "test:postgresql:dem": "node --test test/optin/DemPostgresql.test.mjs"
+    "test:postgresql:dem": "node --test test/optin/DemPostgresql.test.mjs",
+    "db:migrate:dem-generation": "node scripts/migrate-dem-generation.mjs"
   },
   "dependencies": {
     "@teqfw/cfg": ">=2.1.0 <3",

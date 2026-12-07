@@ -60,7 +60,9 @@ test('DEM 2 schema composes the MindStream storage model with infrastructure his
       if (attribute.type.name === 'datetime') assert.equal(attribute.type.params.precision, 6, attribute.name);
     }
   }
-  assert.equal(result.model.entities['/mindstream/source'].attributes[0].generation, true);
+  assert.equal(result.model.entities['/mindstream/source'].attributes[0].generation, false);
+  assert.equal(result.model.entities['/mindstream/publication'].attributes[0].generation, false);
+  assert.equal(result.model.entities['/mindstream/identity'].attributes[0].generation, true);
   let relationCount = 0;
   for (const [path, entity] of Object.entries(result.model.entities)) {
     if (!path.startsWith('/mindstream/')) continue;

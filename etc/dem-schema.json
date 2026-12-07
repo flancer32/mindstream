@@ -3,7 +3,7 @@
   "$namespace": "/mindstream/",
   "source": {
     "attributes": [
-      {"name": "id", "type": {"name": "identity"}, "generation": true},
+      {"name": "id", "type": {"name": "identity"}},
       {"name": "code", "type": {"name": "string", "params": {"length": 64}}},
       {"name": "url", "type": {"name": "string", "params": {"length": 255}}},
       {"name": "name", "type": {"name": "string", "params": {"length": 255}}},
@@ -19,7 +19,7 @@
   },
   "publication": {
     "attributes": [
-      {"name": "id", "type": {"name": "identity"}, "generation": true},
+      {"name": "id", "type": {"name": "identity"}},
       {"name": "source_id", "type": {"name": "ref"}},
       {"name": "source_item_hash", "type": {"name": "string", "params": {"length": 64}}},
       {"name": "source_url", "type": {"name": "string", "params": {"length": 1024}}},
