@@ -9,15 +9,23 @@ class Element {
   addEventListener(/** @type {string} */ name, /** @type {() => unknown} */ callback) { this.events.set(name, callback); }
 }
 
-async function setup(/** @type {object} */ transport, href = 'https://mindstream.test/') {
+async function setup(/** @type {object} */ transport, href = 'https://mindstream.test/', hasInterestProfile = false) {
   const container = await createTestContainer();
   container.register('Mindstream_Web_Platform_Browser$', {HTMLElement: Element, URL, getLocation: () => ({href}), document: {createElement: () => new Element()}});
   container.register('Mindstream_Web_Transport_Feed$', transport);
   container.register('Mindstream_Web_InterestFilter$', {defaults: {enabled: false}});
   container.register('Mindstream_Web_InterestIndicator$', {});
-  container.register('Mindstream_Web_InterestScore$', {initAttention() {}, setScoringVectors() {}, hasInterestProfile: () => false});
+  container.register('Mindstream_Web_InterestScore$', {
+    init() {},
+    initAttention() {},
+    scoreItem() { return null; },
+    setScoringVectors() {},
+    resolveVectors: (items) => transport.getScoringVectors(items.map((item) => item.id)),
+    hasInterestProfile: () => hasInterestProfile,
+  });
   const Feed = await container.get('Mindstream_Web_Component_Feed$');
   const feed = new Feed();
+  feed._state.attentionReady = hasInterestProfile;
   feed._status = new Element();
   feed._appendItems = (/** @type {Array<{id: number}>} */ items) => { for (const item of items) { feed._state.items.set(item.id, item); feed._state.cards.set(item.id, {hidden: false}); } };
   feed._refreshProjection = () => feed._updateStatus('');
@@ -47,12 +55,26 @@ test('failed pagination retains articles and cursor, then permits an explicit re
   assert.equal(feed._state.done, true);
 });
 
+test('feed without an interest profile renders without requesting scoring vectors', async () => {
+  let vectorRequests = 0;
+  const feed = await setup({
+    getPage: async () => ({sources: [], items: [{id: 1}], cursor: null}),
+    getScoringVectors: async () => { vectorRequests++; throw new Error('must not fetch vectors'); },
+  });
+
+  await feed._loadMore();
+
+  assert.equal(feed._state.items.has(1), true);
+  assert.equal(vectorRequests, 0);
+  assert.equal(feed._state.scoringError, false);
+});
+
 test('scoring-vector request failure keeps the loaded article and pagination cursor', async () => {
   const cursor = {id: 1, publishedAt: '2026-09-07T00:00:00Z'};
   const feed = await setup({
     getPage: async () => ({sources: [], items: [{id: 1}], cursor}),
     getScoringVectors: async () => { throw new Error('Scoring service unavailable'); },
-  });
+  }, 'https://mindstream.test/', true);
   const originalError = console.error;
   console.error = () => {};
   try {

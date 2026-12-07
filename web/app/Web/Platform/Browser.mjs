@@ -16,6 +16,8 @@ constructor() {
     this.Blob = globalThis.Blob;
     /** @type {Crypto} */
     this.crypto = globalThis.crypto;
+    /** @type {IDBFactory|undefined} */
+    this.indexedDB = globalThis.indexedDB;
     /** @type {typeof fetch} */
     this.fetch = globalThis.fetch?.bind(globalThis);
     /** @returns {Storage} */

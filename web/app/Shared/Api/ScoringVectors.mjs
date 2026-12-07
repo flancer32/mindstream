@@ -10,6 +10,7 @@ export default class Mindstream_Shared_Api_ScoringVectors {
     const VECTOR_DIMENSIONS = 1536;
 
     this.getVectorDimensions = () => VECTOR_DIMENSIONS;
+    this.getMaxPublicationIds = () => MAX_PUBLICATION_IDS;
 
     /** @param {unknown} value @param {string} name @returns {Record<string, unknown>} */
     const requireObject = (value, name) => {

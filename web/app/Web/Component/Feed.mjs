@@ -28,7 +28,7 @@ const normalizeThreshold = (value) => value === null || value === '' || !Number.
       /**
  * @returns {unknown}
  */
-      connectedCallback() { if (!this._initialized) { this._initialized = true; this._loadSettings(); this._render(); } this._pageObserver = new browser.IntersectionObserver((entries) => { if (entries.some((entry) => entry.isIntersecting)) this._loadMore(); }, { rootMargin: '200px 0px' }); this._pageObserver.observe(this._sentinel); if (!this._state.items.size) this._loadInitial(); }
+      connectedCallback() { if (!this._initialized) { this._initialized = true; interestScores.init(); this._state.attentionReady = true; this._loadSettings(); this._render(); } this._pageObserver = new browser.IntersectionObserver((entries) => { if (entries.some((entry) => entry.isIntersecting)) this._loadMore(); }, { rootMargin: '200px 0px' }); this._pageObserver.observe(this._sentinel); if (!this._state.items.size) this._loadInitial(); }
       /**
  * @returns {unknown}
  */
@@ -130,13 +130,15 @@ _showLoadFailure() {
 
 /** @param {readonly Mindstream_Shared_Api_Feed_Item[]} items @returns {Promise<void>} */
 async _loadScoringVectors(items) {
-  try {
-    const vectors = await feedTransport.getScoringVectors(items.map((item) => item.id));
-    if (!this._state.attentionReady) interestScores.initAttention(vectors.items);
-    else interestScores.setScoringVectors(vectors.items);
-    this._state.attentionReady = true;
-    this._state.scoringError = false;
+  if (!this._hasInterestProfile()) {
     this._refreshProjection();
+    return;
+  }
+  try {
+    await interestScores.resolveVectors(items);
+    this._state.scoringError = Array.from(this._state.items.values()).some((item) => interestScores.scoreItem(item) === null);
+    this._refreshProjection();
+    if (this._state.scoringError) this._updateStatus('Articles loaded, but interest scores are unavailable.');
   } catch (error) {
     console.error(error);
     this._state.scoringError = true;
@@ -153,11 +155,11 @@ _appendItems(items) { const fragment = document.createDocumentFragment(); for (c
  * @param {Mindstream_Shared_Api_Feed_Item} item
  * @returns {Promise<unknown>}
  */
-async _recordAttention(payload, item) { await interestScores.recordAttention(payload, item, { items: Array.from(this._state.items.values()) }); const status = this._state.cards.get(item.id)?.querySelector('.feed-reading-status'); if (status) { status.hidden = false; if (status.textContent !== 'Original opened') status.textContent = payload.type === 'source_click' ? 'Original opened' : 'Overview read'; } this._refreshProjection(); }
+async _recordAttention(payload, item) { try { const items = [item, ...Array.from(this._state.items.values()).filter((entry) => entry.id !== item.id)]; await interestScores.resolveVectors(items); this._state.scoringError = Array.from(this._state.items.values()).some((entry) => interestScores.scoreItem(entry) === null); if (interestScores.scoreItem(item) === null) throw new Error(`Scoring vector is unavailable for publication ${item.id}.`); await interestScores.recordAttention(payload, item, { items }); const status = this._state.cards.get(item.id)?.querySelector('.feed-reading-status'); if (status) { status.hidden = false; if (status.textContent !== 'Original opened') status.textContent = payload.type === 'source_click' ? 'Original opened' : 'Overview read'; } this._refreshProjection(); if (this._state.scoringError) this._updateStatus('Articles loaded, but interest scores are unavailable.'); } catch (error) { console.error(error); this._state.scoringError = true; this._updateStatus('Articles loaded, but interest scores are unavailable.'); throw error; } }
       /**
  * @returns {unknown}
  */
-_refreshProjection() { if (!this._state.attentionReady) return; const allScores = []; for (const [pubId, item] of this._state.items) { const score = interestScores.getScore(pubId) ?? interestScores.scoreItem(item); const marker = this._state.markers.get(pubId); if (score === null) { marker.root.hidden = true; marker.value.hidden = true; marker.card.hidden = false; continue; } allScores.push({ pubId, score }); marker.root.hidden = !this._hasInterestProfile(); marker.value.hidden = !this._hasInterestProfile(); marker.card.classList.toggle('feed-card--unscored', !this._hasInterestProfile()); const percent = interestIndicator.scoreToPercent(score); marker.fill.style.height = `${percent}%`; marker.value.textContent = `${percent}%`; marker.value.title = 'Match to your reading interests'; } if (!allScores.length) return; const result = this._state.manualThreshold === null ? interestIndicator.resolveTopInterestRange(allScores) : interestIndicator.resolveTopInterestRangeManual(allScores, this._state.manualThreshold); this._state.resolvedThresholdPercent = result.threshold * 100; for (const [pubId, marker] of this._state.markers) { const itemScore = allScores.find((entry) => entry.pubId === pubId)?.score; if (itemScore === undefined) continue; const top = result.topIds.has(pubId); marker.root.classList.toggle('interest-marker--top', top); marker.value.classList.toggle('interest-marker__value--top', top); marker.card.hidden = pubId !== this._state.permalinkId && !interestFilter.shouldShowPublication({ enabled: this._state.filterEnabled, hasInterestProfile: this._hasInterestProfile(), score: itemScore, thresholdPercent: this._state.resolvedThresholdPercent }); } if (this._loadFailed) this._showLoadFailure(); else if (this._state.scoringError) this._updateStatus('Articles loaded, but interest scores are unavailable.'); else if (this._state.done && !this._hasVisibleCards() && this._hasInterestProfile() && this._state.filterEnabled) this._showFilteredEmptyStatus(); else this._updateStatus(''); }
+_refreshProjection() { if (!this._state.attentionReady) return; const allScores = []; for (const [pubId, item] of this._state.items) { const score = interestScores.getScore(pubId, item.scoringVectorRevision) ?? interestScores.scoreItem(item); const marker = this._state.markers.get(pubId); if (score === null) { marker.root.hidden = true; marker.value.hidden = true; marker.card.hidden = false; continue; } allScores.push({ pubId, score }); marker.root.hidden = !this._hasInterestProfile(); marker.value.hidden = !this._hasInterestProfile(); marker.card.classList.toggle('feed-card--unscored', !this._hasInterestProfile()); const percent = interestIndicator.scoreToPercent(score); marker.fill.style.height = `${percent}%`; marker.value.textContent = `${percent}%`; marker.value.title = 'Match to your reading interests'; } if (!allScores.length) { if (this._state.scoringError) this._updateStatus('Articles loaded, but interest scores are unavailable.'); return; } const result = this._state.manualThreshold === null ? interestIndicator.resolveTopInterestRange(allScores) : interestIndicator.resolveTopInterestRangeManual(allScores, this._state.manualThreshold); this._state.resolvedThresholdPercent = result.threshold * 100; for (const [pubId, marker] of this._state.markers) { const itemScore = allScores.find((entry) => entry.pubId === pubId)?.score; if (itemScore === undefined) continue; const top = result.topIds.has(pubId); marker.root.classList.toggle('interest-marker--top', top); marker.value.classList.toggle('interest-marker__value--top', top); marker.card.hidden = pubId !== this._state.permalinkId && !interestFilter.shouldShowPublication({ enabled: this._state.filterEnabled, hasInterestProfile: this._hasInterestProfile(), score: itemScore, thresholdPercent: this._state.resolvedThresholdPercent }); } if (this._loadFailed) this._showLoadFailure(); else if (this._state.scoringError) this._updateStatus('Articles loaded, but interest scores are unavailable.'); else if (this._state.done && !this._hasVisibleCards() && this._hasInterestProfile() && this._state.filterEnabled) this._showFilteredEmptyStatus(); else this._updateStatus(''); }
       /**
  * @returns {unknown}
  */

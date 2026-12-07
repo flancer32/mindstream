@@ -84,7 +84,7 @@ Generation commands use an external LLM API and require the `MINDSTREAM__LLM_*` 
 
 ## Publication delivery
 
-The feed and publication permalink return presentation data without embedding arrays. The browser requests scoring vectors from `/api/scoring-vectors` in batches of at most 50 publication IDs. Each available vector has a revision that can be checked without downloading the vector; the overview vector is preferred, with the annotation vector as a fallback. The vector read uses the feed's public publication eligibility criteria. Scoring and the interest vector remain local to the browser; the browser UUID is separate and must be registered before server-bound attention events.
+The feed and publication permalink return presentation data without embedding arrays. When scoring or an attention action needs vectors, the browser checks a local IndexedDB cache and requests missing or changed vectors from `/api/scoring-vectors` in batches of at most 50 publication IDs. Revisions let the browser reuse current vectors across visits without downloading them again; the overview vector is preferred, with the annotation vector as a fallback. The vector read uses the feed's public publication eligibility criteria. Scoring and the interest vector remain local to the browser; the browser UUID is separate and must be registered before server-bound attention events.
 
 ## Attention API (MVP)
 

@@ -23,6 +23,8 @@ Offline, forbidden, and not-found are not separate in-page states in the current
 
 While the interest profile is inactive, all loaded cards remain visible regardless of the saved hiding toggle, and numeric interest indicators are absent rather than presenting an unformed profile as zero interest. After the profile becomes active, hiding uses the same resolved cutoff as bright indicator highlighting. Reading actions show a session-local confirmation on the article.
 
+When scoring vectors are unresolved, the browser must not present them as zero scores or conclude that no publications meet the threshold. With active hiding, visibility decisions wait for the required vectors. Vector retrieval failures remain distinguishable from an empty or completed feed, while already readable publication content remains available. A permalink remains readable independently of vector retrieval.
+
 The filtered-empty state reports the active cutoff and offers a “show all” action. The action disables hiding and immediately restores loaded cards.
 
 ## Widget-Level States
