@@ -27,6 +27,8 @@ jobs:
 
       - name: Build deployment archive
         run: |
+          mkdir -p web/app/vendor/teqfw-di
+          cp -R node_modules/@teqfw/di/src/. web/app/vendor/teqfw-di/
           zip -qq --exclude=*.git* -r ${{ env.PRJ }}.zip ./
 
       - name: Upload artifact
