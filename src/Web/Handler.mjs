@@ -8,6 +8,7 @@ export default class Mindstream_Back_Web_Handler {
  * @param {object} deps
  * @param {Mindstream_Back_Web_Api_Fallback$} deps.fallback
  * @param {Mindstream_Back_Web_Api_FeedView$} deps.feedView
+ * @param {Mindstream_Back_Web_Api_ScoringVectors$} deps.scoringVectors
  * @param {Mindstream_Back_Web_Api_Attention$} deps.attention
  * @param {Mindstream_Back_Web_Api_Identity$} deps.identity
  * @param {Mindstream_Back_Logger$} deps.logger
@@ -16,6 +17,7 @@ export default class Mindstream_Back_Web_Handler {
 constructor({
     fallback,
     feedView,
+    scoringVectors,
     attention,
     identity,
     logger,
@@ -25,6 +27,7 @@ constructor({
     const NAMESPACE = 'Mindstream_Back_Web_Handler';
     const handlers = new Map([
       ['/feed', feedView],
+      ['/scoring-vectors', scoringVectors],
       ['/attention', attention],
       ['/identity', identity],
     ]);
@@ -145,6 +148,7 @@ export const __deps__ = Object.freeze({
   default: Object.freeze({
     fallback: 'Mindstream_Back_Web_Api_Fallback$',
     feedView: 'Mindstream_Back_Web_Api_FeedView$',
+    scoringVectors: 'Mindstream_Back_Web_Api_ScoringVectors$',
     attention: 'Mindstream_Back_Web_Api_Attention$',
     identity: 'Mindstream_Back_Web_Api_Identity$',
     logger: 'Mindstream_Back_Logger$',

@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/glossary.md`
 - Template Version: `20260605`
-- Changed: `20260829`
+- Changed: 20261207
 
 ## Purpose
 
@@ -25,7 +25,7 @@ Does NOT define:
 ## Term Groups
 
 - Corpus terms — publication, corpus, semantic representation, annotation, overview, embedding.
-- Participation terms — user context, user profile, profile UUID, demo mode.
+- Participation terms — user context, user profile, profile UUID.
 - Attention terms — attention signal, interest profile, interest vector, aggregated attention statistics.
 - Projection terms — feed, similarity, interest threshold.
 - Addressability terms — publication permalink.
@@ -42,20 +42,11 @@ Stable public URL that opens one processed publication from the shared corpus wi
 **Data Corpus**  
 Shared product-wide set of publications, semantic representations, and derived semantic data.
 
-**Demo Corpus**  
-Restricted subset of the corpus available without profile initialization.
-
-**Full Corpus**  
-Complete corpus surface available only to a user with an initialized profile UUID.
-
-**Demo Mode**  
-Product mode without profile UUID and without server-side transmission of attention signals.
-
 **User Context**  
 One browser-bound context of Mindstream use.
 
 **User Profile**  
-Product entity that binds one user context to participation in the shared statistical contour.
+Product entity that binds one user context to participation in the shared statistical contour through a UUID.
 
 **Profile UUID**  
 Unique identifier of a user profile used for profile distinction and aggregated attention participation, not for registration or authentication.
@@ -76,7 +67,7 @@ Vector representation of semantic meaning derived from annotation or overview.
 Positive user interaction fact such as reading an annotation, reading an overview, opening the original publication, or explicitly marking a publication positively.
 
 **Interest Profile**  
-Product-level preference state of one user context.
+Browser-local preference state of one user context, restored on startup or initialized with a zero vector if absent. A zero vector is an inactive interest profile; meaningful attention can activate it. This state is distinct from the browser UUID and is never a server-side interest profile.
 
 **Interest Vector**  
 Vector representation of user preference used for local feed formation.
@@ -107,7 +98,7 @@ User-visible vertical percentage indicator that shows the degree of corresponden
 ## Terminology Relations
 
 - Annotation and overview are kinds of semantic representation.
-- Demo corpus and full corpus are modes of corpus availability, not separate products.
+- The shared corpus is available to every reader independently of profile UUID.
 - User profile and profile UUID are related, but UUID is only the identifier of the profile.
 - Interest profile, interest vector, and feed describe different layers of one personal projection model.
 - Interest indicator is a UI projection of local publication scoring, not a separate product or architecture entity.

@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/architecture/integration.md`
 - Template Version: `20260605`
-- Changed: `20260907`
+- Changed: 20261207
 
 ## Purpose
 
@@ -30,6 +30,8 @@ Major internal contracts include:
 - storage-to-delivery contracts for read-model projection
 - publication-permalink read contracts that select one processed publication from the shared corpus
 - attention-signal contracts that connect browser-visible behavior to server-side attention processing
+
+Publication presentation and local scoring cross the delivery boundary separately. Feed and permalink projections omit embedding arrays while retaining publication metadata and pagination semantics. A bounded bulk read supplies at most one scoring vector per requested eligible publication, preferring a valid overview vector and falling back to a valid annotation vector. Its stable revision is available without downloading the vector and changes when the effective vector changes; it may also change when the other stored vector changes. Both reads use the same public publication eligibility rules, independent of UUID. Browser scoring remains local and does not change ranking or ingestion.
 
 Deeper contract details may live in existing architecture subdocuments when necessary.
 

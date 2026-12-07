@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/experience/attention/threshold-control.md`
 - Template Version: `20260619`
-- Changed: `20260727`
+- Changed: 20261207
 
 ## Purpose
 
@@ -23,7 +23,7 @@ The automatic algorithm computes the threshold from the relative spread of score
 
 ## Manual-Threshold Rule
 
-When the user sets a manual threshold `p%`, where `p` is an integer from `0` to `100`, a publication is highlighted if its visible interest-indicator value is `>= p%`. If local hiding is enabled and an interest profile exists, the same comparison determines visibility.
+When the user sets a manual threshold `p%`, where `p` is an integer from `0` to `100`, a publication is highlighted if its visible interest-indicator value is `>= p%`. If local hiding is enabled and an interest profile is active, the same comparison determines visibility.
 
 The internal rule exactly matches the visible indicator numbers:
 
@@ -41,7 +41,7 @@ The arrows:
 
 ## Return To Automatic Mode
 
-The user may reset the manual threshold, after which one threshold is computed by the automatic algorithm again. Highlighting immediately uses the computed threshold; optional hiding uses it after an interest profile exists.
+The user may reset the manual threshold, after which one threshold is computed by the automatic algorithm again. Highlighting immediately uses the computed threshold; optional hiding uses it after an interest profile becomes active.
 
 ## Behavior For A Uniform Set
 

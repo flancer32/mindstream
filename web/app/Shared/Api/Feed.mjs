@@ -31,17 +31,6 @@ export default class Mindstream_Shared_Api_Feed {
       if (!text) throw new TypeError(`${name} must be a non-empty string.`);
       return text;
     };
-    /** @param {unknown} value @param {string} name @returns {number[]} */
-    const vector = (value, name) => {
-      const values = Array.isArray(value)
-        ? value
-        : typeof value === 'string'
-          ? value.trim().replace(/^\[|\]$/gu, '').split(',').map((part) => part.trim()).filter(Boolean)
-          : null;
-      if (!values?.length) throw new TypeError(`${name} must be a non-empty numeric vector.`);
-      return values.map((entry) => requireNumber(entry, name));
-    };
-
     /** @param {unknown} value @returns {Mindstream_Shared_Api_Feed_Cursor|null} */
     this.createCursor = function (value) {
       if (value === undefined || value === null) return null;
@@ -56,7 +45,6 @@ export default class Mindstream_Shared_Api_Feed {
     /** @param {unknown} value @returns {Mindstream_Shared_Api_Feed_Item} */
     this.createItem = function (value) {
       const source = /** @type {Mindstream_Shared_Api_Feed_Item} */ (requireObject(value, 'Feed item'));
-      const embeddings = /** @type {Mindstream_Shared_Api_Feed_Item['embeddings']} */ (requireObject(source.embeddings, 'Feed item embeddings'));
       return Object.freeze({
         id: requireNumber(source.id, 'Feed item id'),
         sourceCode: requireText(source.sourceCode, 'Feed item sourceCode'),
@@ -65,10 +53,7 @@ export default class Mindstream_Shared_Api_Feed {
         publishedAt: optionalText(source.publishedAt, 'Feed item publishedAt'),
         annotation: requireText(source.annotation, 'Feed item annotation'),
         overview: requireText(source.overview, 'Feed item overview'),
-        embeddings: Object.freeze({
-          annotation: Object.freeze(vector(embeddings.annotation, 'Feed annotation embedding')),
-          overview: Object.freeze(vector(embeddings.overview, 'Feed overview embedding')),
-        }),
+        scoringVectorRevision: requireText(source.scoringVectorRevision, 'Feed item scoringVectorRevision'),
       });
     };
 

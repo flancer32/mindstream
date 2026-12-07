@@ -141,54 +141,6 @@ const normalizeUrl = function (value, name) {
     };
 
     /**
- * @param {unknown} value
- * @param {unknown} name
- * @returns {unknown}
- */
-/**
- * @param {unknown} value
- * @param {unknown} name
- * @returns {unknown}
- */
-const normalizeVector = function (value, name) {
-      if (Array.isArray(value)) {
-        const normalized = value.map((item) => {
-          const num = Math.fround(Number(item));
-          if (!Number.isFinite(num)) {
-            throw new Error(`${name} must contain only numbers.`);
-          }
-          return num;
-        });
-        if (normalized.length !== 1536) {
-          throw new Error(`${name} must contain exactly 1536 components.`);
-        }
-        return normalized;
-      }
-      if (typeof value === 'string') {
-        const trimmed = value.trim();
-        if (!trimmed) {
-          throw new Error(`${name} must be a non-empty vector string.`);
-        }
-        let raw = trimmed;
-        if (raw.startsWith('[') && raw.endsWith(']')) {
-          raw = raw.slice(1, -1);
-        }
-        const parts = raw.split(',').map((part) => part.trim()).filter(Boolean);
-        if (parts.length !== 1536) {
-          throw new Error(`${name} must contain exactly 1536 components.`);
-        }
-        return parts.map((part) => {
-          const num = Math.fround(Number(part));
-          if (!Number.isFinite(num)) {
-            throw new Error(`${name} must contain only numbers.`);
-          }
-          return num;
-        });
-      }
-      throw new Error(`${name} must be a vector array or string.`);
-    };
-
-    /**
  * @param {unknown} query
  * @param {unknown} cursor
  * @returns {unknown}
@@ -233,8 +185,7 @@ const applyCursorFilter = function (query, cursor) {
           'p.rss_published_at as published_at',
           's.annotation as annotation',
           's.overview as overview',
-          'e.annotation_embedding as annotation_embedding',
-          'e.overview_embedding as overview_embedding',
+          getKnex().raw("md5(coalesce(e.overview_embedding::text, '') || ':' || coalesce(e.annotation_embedding::text, '')) as scoring_vector_revision"),
           'src.code as source_code',
           'src.name as source_name',
           'src.url as source_url'
@@ -279,8 +230,7 @@ const mapRow = function (row) {
       const overview = normalizeText(row.overview, 'Overview');
       const publishedAt = normalizePublishedAt(row.published_at);
       const title = normalizeTitle(row.title);
-      const annotationEmbedding = normalizeVector(row.annotation_embedding, 'Annotation embedding');
-      const overviewEmbedding = normalizeVector(row.overview_embedding, 'Overview embedding');
+      const scoringVectorRevision = normalizeText(row.scoring_vector_revision, 'Scoring vector revision');
 
       return {
         cursorPublishedAt: row.published_at,
@@ -292,10 +242,7 @@ const mapRow = function (row) {
           publishedAt,
           annotation,
           overview,
-          embeddings: {
-            annotation: annotationEmbedding,
-            overview: overviewEmbedding,
-          },
+          scoringVectorRevision,
         },
         source: {
           code: sourceCode,

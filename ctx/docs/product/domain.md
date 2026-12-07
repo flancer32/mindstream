@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/domain.md`
 - Template Version: `20260605`
-- Changed: `20261124`
+- Changed: 20261207
 
 ## Purpose
 
@@ -30,7 +30,7 @@ Purpose: hold the shared product corpus of externally sourced publications and t
 
 Ownership: the corpus is a product-wide shared asset, not a per-user asset.
 
-Primary entities: publication, annotation, overview, embedding, data corpus, demo corpus, full corpus.
+Primary entities: publication, annotation, overview, embedding, data corpus.
 
 Retention: Mindstream retains each publication and its associated data for 100 days from the publication date. If that date is unavailable, the retention period starts when Mindstream first discovers the publication.
 
@@ -38,13 +38,13 @@ Relation to other areas: this area provides the material consumed by browser-sid
 
 ### User Participation
 
-Purpose: define how a user context joins the product either in demo mode or through a profile UUID.
+Purpose: define the local user profile and participation through a profile UUID.
 
 Ownership: the user owns their local browser context and resulting personal projection; the product uses UUID only as a profile identifier for participation in collective statistics.
 
-Primary entities: user context, user profile, profile UUID, demo mode.
+Primary entities: user context, user profile, profile UUID.
 
-Relation to other areas: this area determines which corpus surface is visible and whether attention signals may enter the shared statistical contour.
+Relation to other areas: all readers can access the corpus; registered profile participation allows attention signals to enter the shared statistical contour.
 
 ### Attention And Interest
 
@@ -70,7 +70,7 @@ Relation to other areas: this area depends on the corpus, semantic representatio
 
 - Publication — an externally sourced text item known to the product by reference.
 - Semantic Representation — a canonical compressed meaning projection of a publication.
-- User Profile — the product-side identity of one participating user context.
+- User Profile — the participation identity of one user context, distinct from its local interest profile.
 - Attention Signal — a positive user interaction fact relevant to preference formation.
 - Feed — the local projection of the corpus for one user context.
 

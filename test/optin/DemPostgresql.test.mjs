@@ -284,7 +284,7 @@ test('DEM-RDB fails before schema writes when pgvector is outside the applicatio
   });
 });
 
-test('PostgreSQL feed API pages canonical microsecond timestamps and decodes native vectors', async () => {
+test('PostgreSQL feed and scoring-vector APIs page canonical timestamps and decode native vectors', async () => {
   await withSchema(async ({ schema }) => {
     const { container, storage, backend } = await openStorage(schema);
     try {
@@ -294,6 +294,7 @@ test('PostgreSQL feed API pages canonical microsecond timestamps and decodes nat
       });
       container.register('Mindstream_Back_Logger$', { debug() {}, info() {}, exception() {} });
       const feedApi = await container.get('Mindstream_Back_Web_Api_FeedView$');
+      const scoringVectorsApi = await container.get('Mindstream_Back_Web_Api_ScoringVectors$');
       const sourceRepository = await backend.get({ path: '/mindstream/source' });
       const source = (await sourceRepository.create({ record: {
         code: 'feed-test', url: 'https://example.test/feed', name: 'Feed test', description: null,
@@ -302,8 +303,8 @@ test('PostgreSQL feed API pages canonical microsecond timestamps and decodes nat
       const publicationRepository = await backend.get({ path: '/mindstream/publication' });
       const summaryStore = await container.get('Mindstream_Back_Process_Publication_SummaryStore$');
       const embeddingStore = await container.get('Mindstream_Back_Process_Publication_EmbeddingStore$');
-      const overviewEmbedding = Array.from({ length: 1536 }, (_, index) => (index + 1) / 10);
-      const annotationEmbedding = overviewEmbedding.map((component) => -component);
+      const firstOverviewEmbedding = Array.from({ length: 1536 }, (_, component) => 1 + (component + 1) / 100);
+      const firstAnnotationEmbedding = firstOverviewEmbedding.map((component) => -component);
       const ids = [];
 
       for (let index = 0; index < 52; index++) {
@@ -319,6 +320,8 @@ test('PostgreSQL feed API pages canonical microsecond timestamps and decodes nat
           discovered_at: timestamp,
         } })).record;
         ids.push(publication.id);
+        const overviewEmbedding = Array.from({ length: 1536 }, (_, component) => (index + 1) + (component + 1) / 100);
+        const annotationEmbedding = overviewEmbedding.map((component) => -component);
         await summaryStore.saveSummary({
           publicationId: publication.id,
           overview: `Overview ${index}`,
@@ -339,8 +342,8 @@ test('PostgreSQL feed API pages canonical microsecond timestamps and decodes nat
       const retainedEmbedding = await embeddingStore.saveEmbeddings({
         publicationId: ids[0], overviewEmbedding: changedVector, annotationEmbedding: changedVector,
       });
-      assert.deepEqual(retainedEmbedding.overview_embedding, overviewEmbedding.map(Math.fround));
-      assert.deepEqual(retainedEmbedding.annotation_embedding, annotationEmbedding.map(Math.fround));
+      assert.deepEqual(retainedEmbedding.overview_embedding, firstOverviewEmbedding.map(Math.fround));
+      assert.deepEqual(retainedEmbedding.annotation_embedding, firstAnnotationEmbedding.map(Math.fround));
 
       const firstPage = await feedApi.getFeedView();
       assert.equal(firstPage.items.length, 50);
@@ -348,12 +351,27 @@ test('PostgreSQL feed API pages canonical microsecond timestamps and decodes nat
       assert.deepEqual(firstPage.items.map(({ id }) => id), expectedFirstPageIds);
       assert.equal(firstPage.cursor.id, Number(ids[50]));
       assert.equal(firstPage.cursor.publishedAt, '2026-11-23T12:34:56.123407Z');
+      assert.equal(Object.hasOwn(firstPage.items[0], 'embeddings'), false);
+      assert.ok(firstPage.items[0].scoringVectorRevision);
+      assert.notEqual(firstPage.items[0].scoringVectorRevision, firstPage.items[1].scoringVectorRevision);
 
       const secondPage = await feedApi.getFeedView({ cursor: firstPage.cursor });
       assert.deepEqual(secondPage.items.map(({ id }) => id), [Number(ids[49]), Number(ids[51])]);
       assert.equal(secondPage.cursor.publishedAt, '2026-11-23T12:34:56.123405Z');
-      assert.deepEqual(secondPage.items[0].embeddings.overview, overviewEmbedding.map(Math.fround));
-      assert.deepEqual(secondPage.items[0].embeddings.annotation, annotationEmbedding.map(Math.fround));
+
+      const scoringVectors = await scoringVectorsApi.getScoringVectors([Number(ids[49]), Number(ids[51]), 999999]);
+      assert.deepEqual(scoringVectors.items.map(({ publicationId }) => publicationId), [Number(ids[49]), Number(ids[51])]);
+      assert.notDeepEqual(scoringVectors.items[0].vector, scoringVectors.items[1].vector);
+      assert.notEqual(scoringVectors.items[0].vector[0], scoringVectors.items[1].vector[0]);
+      for (const item of scoringVectors.items) {
+        const digest = await storage.getClient().raw(
+          `SELECT md5(coalesce(overview_embedding::text, '') || ':' || coalesce(annotation_embedding::text, '')) AS revision
+           FROM mindstream_embedding WHERE publication_id = ?`,
+          [item.publicationId],
+        );
+        assert.equal(item.revision, digest.rows[0].revision);
+        assert.equal(item.vector.length, 1536);
+      }
 
       const permalink = await feedApi.getFeedView({ publicationId: Number(ids[51]) });
       assert.equal(permalink.items.length, 1);

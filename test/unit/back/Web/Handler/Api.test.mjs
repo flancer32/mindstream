@@ -56,6 +56,11 @@ test('Mindstream_Back_Web_Handler returns false for non-api path', async () => {
       throw new Error('Feed handler should not be called.');
     },
   });
+  container.register('Mindstream_Back_Web_Api_ScoringVectors$', {
+    async handle() {
+      throw new Error('Scoring-vectors handler should not be called.');
+    },
+  });
   container.register('Mindstream_Back_Web_Api_Fallback$', {
     async handle() {
       throw new Error('Fallback should not be called.');
@@ -80,6 +85,7 @@ test('Mindstream_Back_Web_Handler uses fallback for unknown endpoint', async () 
   container.register('Mindstream_Back_Web_Api_Attention$', {});
   container.register('Mindstream_Back_Web_Api_Identity$', {});
   container.register('Mindstream_Back_Web_Api_FeedView$', {});
+  container.register('Mindstream_Back_Web_Api_ScoringVectors$', {});
   container.register('Mindstream_Back_Web_Api_Fallback$', {
     async handle({ path }) {
       calls.push(path);
@@ -121,6 +127,7 @@ test('Mindstream_Back_Web_Handler dispatches to endpoint handler', async () => {
   container.register('Mindstream_Back_Web_Api_Attention$', attentionHandler);
   container.register('Mindstream_Back_Web_Api_Identity$', {});
   container.register('Mindstream_Back_Web_Api_FeedView$', {});
+  container.register('Mindstream_Back_Web_Api_ScoringVectors$', {});
   container.register('Mindstream_Back_Web_Api_Fallback$', {
     async handle() {
       throw new Error('Fallback should not be used.');
@@ -136,4 +143,24 @@ test('Mindstream_Back_Web_Handler dispatches to endpoint handler', async () => {
   assert.deepEqual(logger.calls[0]?.data, {
     method: 'GET', path: '/attention', clientIp: '2001:db8::1',
   });
+});
+
+test('Mindstream_Back_Web_Handler dispatches the scoring-vectors endpoint', async () => {
+  const container = await createTestContainer();
+  const calls = [];
+  container.register('Mindstream_Back_Logger$', buildLogger());
+  container.register('Mindstream_Back_Web_Api_Attention$', {});
+  container.register('Mindstream_Back_Web_Api_Identity$', {});
+  container.register('Mindstream_Back_Web_Api_FeedView$', {});
+  container.register('Mindstream_Back_Web_Api_ScoringVectors$', {
+    async handle({ path }) { calls.push(path); return true; },
+  });
+  container.register('Mindstream_Back_Web_Api_Fallback$', { async handle() { assert.fail('Unexpected fallback.'); } });
+
+  const handler = await container.get('Mindstream_Back_Web_Handler$');
+  const ctx = buildContext({ url: '/api/scoring-vectors?ids=4' });
+  await handler.handle(ctx);
+
+  assert.deepEqual(calls, ['/scoring-vectors']);
+  assert.equal(ctx.completed, true);
 });

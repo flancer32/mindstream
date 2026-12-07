@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { Buffer } from 'node:buffer';
 
 import { createTestContainer } from '../../../di-node.mjs';
 
@@ -52,6 +53,7 @@ const createQueryBuilder = function ({ rows } = {}) {
     whereNotNull: [],
     where: [],
     whereNested: [],
+    raw: [],
     orderBy: [],
     limit: [],
   };
@@ -64,6 +66,10 @@ const createQueryBuilder = function ({ rows } = {}) {
     select(...args) {
       calls.select.push(args);
       return builder;
+    },
+    raw(...args) {
+      calls.raw.push(args);
+      return args[0];
     },
     whereNotNull(...args) {
       calls.whereNotNull.push(args);
@@ -101,6 +107,10 @@ const createKnexStub = function ({ rows } = {}) {
     if (table === 'mindstream_publication as p') return builder;
     throw new Error(`Unexpected table "${table}".`);
   };
+  knex.raw = (...args) => {
+    calls.raw.push(args);
+    return args[0];
+  };
   return { knex, calls };
 };
 
@@ -114,8 +124,8 @@ const buildRow = function ({
   publishedAt = '2025-01-01T00:00:00.000Z',
   annotation = 'Annotation',
   overview = 'Overview',
-  annotationEmbedding = Array(1536).fill(0.1),
-  overviewEmbedding = JSON.stringify(Array(1536).fill(0.3))
+  annotationEmbedding = Array(1536).fill(id / 100),
+  overviewEmbedding = JSON.stringify(Array(1536).fill(id / 200))
 } = {}) {
   return {
     id,
@@ -129,6 +139,7 @@ const buildRow = function ({
     overview,
     annotation_embedding: annotationEmbedding,
     overview_embedding: overviewEmbedding,
+    scoring_vector_revision: `revision-${id}`,
   };
 };
 
@@ -165,15 +176,14 @@ test('Mindstream_Back_Web_Api_FeedView returns FeedView DTO structure', async ()
   const item = result.items[0];
   assert.deepEqual(
     Object.keys(item).sort(),
-    ['annotation', 'embeddings', 'id', 'overview', 'publishedAt', 'sourceCode', 'title', 'url'].sort()
+    ['annotation', 'id', 'overview', 'publishedAt', 'scoringVectorRevision', 'sourceCode', 'title', 'url'].sort()
   );
-  assert.ok(Array.isArray(item.embeddings.annotation));
-  assert.ok(Array.isArray(item.embeddings.overview));
-  assert.ok(item.embeddings.annotation.every(Number.isFinite));
-  assert.ok(item.embeddings.overview.every(Number.isFinite));
+  assert.equal(item.scoringVectorRevision, 'revision-10');
+  assert.equal(Object.hasOwn(item, 'embeddings'), false);
+  assert.equal(JSON.stringify(result).includes('embedding'), false);
 });
 
-test('Mindstream_Back_Web_Api_FeedView returns native vector components at float32 precision', async () => {
+test('Mindstream_Back_Web_Api_FeedView selects the vector revision without selecting vectors', async () => {
   const { api } = await getApi({
     rows: [buildRow({
       annotationEmbedding: Array(1536).fill(0.1),
@@ -183,8 +193,8 @@ test('Mindstream_Back_Web_Api_FeedView returns native vector components at float
 
   const result = await api.getFeedView();
 
-  assert.equal(result.items[0].embeddings.annotation[0], Math.fround(0.1));
-  assert.equal(result.items[0].embeddings.overview[0], Math.fround(0.1));
+  assert.equal(result.items[0].scoringVectorRevision, 'revision-1');
+  assert.deepEqual(result.items[0] && Object.keys(result.items[0]).filter((key) => /embedding/u.test(key)), []);
 });
 
 test('Mindstream_Back_Web_Api_FeedView enforces feed filters in query', async () => {
@@ -205,6 +215,38 @@ test('Mindstream_Back_Web_Api_FeedView enforces feed filters in query', async ()
     's.annotation',
     's.overview',
   ].sort());
+});
+
+test('Mindstream_Back_Web_Api_FeedView preserves metadata and reduces representative serialized JSON bytes', async () => {
+  const rows = Array.from({ length: 50 }, (_, index) => buildRow({ id: 50 - index }));
+  const { api } = await getApi({ rows });
+  const response = await api.getFeedView();
+  const legacyResponse = {
+    ...response,
+    items: response.items.map((item) => {
+      const row = rows.find((entry) => entry.id === item.id);
+      return {
+        id: item.id,
+        sourceCode: item.sourceCode,
+        title: item.title,
+        url: item.url,
+        publishedAt: item.publishedAt,
+        annotation: item.annotation,
+        overview: item.overview,
+        embeddings: {
+          annotation: Array(1536).fill(Math.fround(Number(row.annotation_embedding[0]))),
+          overview: Array(1536).fill(Math.fround(Number(JSON.parse(row.overview_embedding)[0]))),
+        },
+      };
+    }),
+  };
+  const legacyBytes = Buffer.byteLength(JSON.stringify(legacyResponse), 'utf8');
+  const feedBytes = Buffer.byteLength(JSON.stringify(response), 'utf8');
+
+  assert.equal(response.items.length, 50);
+  assert.equal(response.cursor.id, 1);
+  assert.equal(response.items[0].scoringVectorRevision, 'revision-50');
+  assert.ok(legacyBytes > feedBytes * 10, `Expected vector-free JSON (${feedBytes} bytes) to be at least 10x smaller than legacy JSON (${legacyBytes} bytes).`);
 });
 
 test('Mindstream_Back_Web_Api_FeedView applies sorting and cursor filter', async () => {

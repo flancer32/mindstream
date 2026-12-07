@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/code/browser/browser-app.md`
 - Template Version: `20260726`
-- Changed: `20260907`
+- Changed: 20261207
 
 ## Purpose
 
@@ -34,7 +34,7 @@ Interactive elements use native buttons, checkbox, range input, links, details, 
 
 ## Bootstrapping And Initialization
 
-The DI-managed browser application registers component classes created by DI definitions. The connected feed restores optional browser-local settings, creates its child identity-menu component, initializes observers, and requests the first feed page. The scoring service initializes from the first feed payload and restored local attention state.
+The DI-managed browser application registers component classes created by DI definitions. The connected feed restores optional browser-local settings, creates its child identity-menu component, initializes observers, and requests the first feed page. The scoring service uses separately fetched publication vectors and restored local attention state.
 
 ## UI Ownership And Module Boundary
 
@@ -61,6 +61,8 @@ Pure calculation, scoring, local-state, transport, and identity services remain 
 
 The feed component owns loaded publications, pagination, local projection state, permalink selection, and card rendering. It delegates HTTP request construction and response-contract validation to `Mindstream_Web_Transport_Feed`. A card header keeps source and date metadata separate from right-aligned icon-only original and permalink actions; matching actions remain in the Overview action row. A permalink selects one processed publication through the same validated feed response shape, keeps that focused card visible independently of local feed filtering, and opens its overview.
 
+Presentation responses contain no embeddings. The browser obtains scoring vectors through the bounded bulk contract and can compare their revisions with the revisions in publication presentation data without downloading vectors merely to check freshness. This contract does not require persistent vector caching.
+
 The identity-menu component owns its labeled header control, panel DOM, identity activation interaction, and the unified interest-threshold controls. It places its panel within the viewport, communicates setting changes through a browser event, and does not calculate publication scores or card visibility itself.
 
 Browser-local persistence is an implementation concern of the feed boundary. One stored manual threshold may be absent to represent automatic mode; the hiding toggle is stored independently because it enables a consumer of the threshold rather than defining another threshold.
@@ -69,4 +71,4 @@ Browser-local persistence is an implementation concern of the feed boundary. One
 
 Document-level dismissal listeners and observers must be removed when their owning component disconnects.
 
-The interface must remain usable before an interest profile exists: interest scores may be shown, but saved hiding state must not hide publications until the scoring service reports an active profile.
+At startup the application restores the local interest vector or initializes and persists a zero vector of 1536 dimensions without a server request or UUID. The interface must remain usable while this profile is inactive: saved hiding state must not hide publications until the scoring service reports an active profile.

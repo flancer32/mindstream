@@ -28,7 +28,7 @@ const feedResponse = Object.freeze({
     url: 'https://habr.com/post/4',
     annotation: 'Annotation',
     overview: 'Overview',
-    embeddings: { annotation: [1], overview: [1] },
+    scoringVectorRevision: 'rev-1',
   }],
   cursor: { id: 4 },
 });
@@ -57,6 +57,20 @@ test('Mindstream_Web_Transport_Feed requests one publication by its permalink id
   assert.equal(result.items[0].id, 4);
   assert.match(browser.calls[0].url, /publication=4/u);
   await assert.rejects(() => transport.getPublication(0), /positive integer/u);
+});
+
+test('Mindstream_Web_Transport_Feed requests bounded scoring vectors separately', async () => {
+  const browser = createBrowser({ response: { ok: true, json: async () => ({ items: [{ publicationId: 4, revision: 'rev-1', vector: Array(1536).fill(0.25) }] }) } });
+  const container = await createTestContainer();
+  container.register('Mindstream_Web_Platform_Browser$', browser);
+  const transport = await container.get('Mindstream_Web_Transport_Feed$');
+
+  const result = await transport.getScoringVectors([4]);
+
+  assert.equal(result.items[0].publicationId, 4);
+  assert.equal(result.items[0].vector.length, 1536);
+  assert.match(browser.calls[0].url, /\/api\/scoring-vectors\?ids=4/u);
+  await assert.rejects(() => transport.getScoringVectors(Array(51).fill(4)), /at most 50/u);
 });
 
 test('Mindstream_Web_Transport_Beacon sends only a transport payload', async () => {

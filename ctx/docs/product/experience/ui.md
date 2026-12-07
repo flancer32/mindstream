@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/experience/ui.md`
 - Template Version: `20260619`
-- Changed: `20260829`
+- Changed: 20261207
 
 ## Purpose
 
@@ -12,7 +12,7 @@ This document defines the visual applied form of the Mindstream MVP: which appli
 
 The Mindstream MVP has exactly one visual interaction surface.
 
-There are no separate screens for profile initialization or access-mode switching. All interaction forms exist within one unified reading and orientation surface. An optional bilingual About pop-up may briefly describe the application's purpose without explaining feed formation.
+There are no separate screens for profile initialization. All interaction forms exist within one unified reading and orientation surface. An optional bilingual About pop-up may briefly describe the application's purpose without explaining feed formation.
 
 ## Feed As The Base Form
 
@@ -63,14 +63,6 @@ Relative color interpretation of the interest indicator is allowed within the cu
 
 The rule for computing that range is defined in `ctx/docs/product/experience/attention/interest-indicator-coloring.md`.
 
-## Access Mode
-
-The UI explicitly signals which access mode the user is currently in: demo mode or full access.
-
-This signal is a property of the visual surface, not an independent applied entity.
-
-The structure and form of the feed remain the same. Mode differences appear only through the available corpus and the sources of the interest profile. The UI provides no controls for changing access modes and does not explain the differences between them.
-
 ## Empty And Allowed Forms
 
 An empty feed and a very small feed are normal visual forms in the MVP.
@@ -87,4 +79,4 @@ This document does not describe feed-formation or interest-profile algorithms, e
 
 ## Summary
 
-`product/experience/ui.md` defines the Mindstream MVP as a single reading surface in which publications are presented through title, annotation, overview, and transition to the original, with explicit visualization of user attention and access mode, and without control mechanisms, explainability, or reactive behavior.
+`product/experience/ui.md` defines the Mindstream MVP as a single reading surface in which publications are presented through title, annotation, overview, and transition to the original, with visualization of user attention and without recommendation explainability or reactive behavior.

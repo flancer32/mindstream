@@ -1,7 +1,7 @@
 # Code Storage Layer — Schema Declaration
 
 - Path: `ctx/docs/code/storage/schema.md`
-- Changed: `20261124`
+- Changed: `20261207`
 
 ## Model
 
@@ -34,7 +34,7 @@ The publication feed orders by `rss_published_at` descending and then `id` desce
 
 Declare both publication embedding attributes as `teqfw.dem_rdb.vector` with `dimensions: 1536`. Register the DEM-RDB type definition before compiling the model and bind its handler to the DEM runtime before opening the adapter. PostgreSQL stores both attributes as native pgvector `vector(1536)` columns. The adapter rejects malformed vectors and explicitly rounds components to float32 on write, which can lose precision relative to JavaScript numbers. On reopen, validate the physical type and dimension before writes.
 
-The feed API reads pgvector values through an application-owned PostgreSQL query. Normalize these components to float32 before exposing them so the API preserves the stored vector values represented by DEM-RDB reads.
+The scoring-vector API reads pgvector values through an application-owned PostgreSQL query. Normalize exposed components to float32 so the API preserves the stored vector values represented by DEM-RDB reads. Feed and permalink presentation responses do not expose vector components.
 
 ## Schema History
 

@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/code/browser/pages.md`
 - Template Version: `20260726`
-- Changed: `20260829`
+- Changed: 20261207
 
 ## Purpose
 
@@ -25,7 +25,7 @@ There are no additional browser pages in the MVP.
 
 ## Access And Visibility
 
-The page is available in demo and full-access modes. Corpus availability and attention-signal transmission differ by mode, but route and layout do not.
+The page and shared publication corpus are available independently of UUID. Server-bound attention requires a registered identity.
 
 ## Page-Specific Notes
 

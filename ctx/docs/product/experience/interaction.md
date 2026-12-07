@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/experience/interaction.md`
 - Template Version: `20260619`
-- Changed: `20260829`
+- Changed: 20261207
 
 ## Purpose
 
@@ -26,7 +26,7 @@ This action records initial contact with publications and is not treated as deep
 
 ### Interest-Threshold Adjustment
 
-The user may adjust one local interest threshold that controls bright indicator highlighting and, after an interest profile exists, may independently enable or disable hiding below that same threshold. These actions do not control scoring, ranking, or the shared corpus.
+The user may adjust one local interest threshold that controls bright indicator highlighting and, after an interest profile becomes active, may independently enable or disable hiding below that same threshold. These actions do not control scoring, ranking, or the shared corpus.
 
 ### Reading The Annotation
 

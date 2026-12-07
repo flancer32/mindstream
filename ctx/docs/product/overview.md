@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/overview.md`
 - Template Version: `20260605`
-- Changed: `20260907`
+- Changed: 20261207
 
 ## Product Identity
 
@@ -39,7 +39,7 @@ Detailed product meaning is distributed across `domain.md`, `roles.md`, `use-cas
 
 ## Core Lifecycle
 
-The product lifecycle begins with an available corpus of publications and their semantic representations. A user enters either in demo mode or through an initialized profile UUID, explores semantic representations, produces attention signals through reading actions, and receives a personal feed projection of the corpus in the browser.
+The product lifecycle begins with an available corpus of publications and their semantic representations. Every reader can access the shared corpus. On startup the browser restores the local interest profile or initializes it empty; reading actions produce attention signals and a personal feed projection in the browser.
 
 The useful result is not publication ownership or social interaction. The useful result is improved personal orientation in the corpus through a locally formed feed.
 
@@ -48,12 +48,12 @@ The useful result is not publication ownership or social interaction. The useful
 ### In Scope
 
 - Shared corpus of external publications and their semantic representations.
-- Demo access without profile initialization.
-- Full-corpus access for a user with an initialized profile UUID.
+- Shared corpus access for every reader, independent of profile UUID.
+- A browser-local interest profile initialized on startup when absent.
 - Positive attention signals as input to personal and aggregated projection logic.
 - Browser-local feed formation for one user context in MVP.
 - Stable public URLs for processed publications in the shared corpus.
-- One browser-local interest threshold for highlighting publications and, after the reader has an interest profile, optionally hiding and immediately restoring publications below that same threshold.
+- One browser-local interest threshold for highlighting publications and, after the reader has an active interest profile, optionally hiding and immediately restoring publications below that same threshold.
 
 ### Out of Scope
 
@@ -72,7 +72,7 @@ The MVP does not aim for full multi-device identity, fine-grained personalizatio
 ## Product Invariants
 
 - All users operate against one shared corpus, but each feed is a local personal projection rather than a global system object.
-- Full-corpus participation requires an initialized profile UUID, while demo use remains possible without one.
+- Corpus access does not require a profile UUID; server-side attention participation requires a registered UUID.
 - Attention modeling is positive-only at the product level.
 - Semantic work is based on annotations and overviews as canonical compressed representations, not on exposing full-text internals as product objects.
 

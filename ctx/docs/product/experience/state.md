@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/experience/state.md`
 - Template Version: `20260619`
-- Changed: `20260829`
+- Changed: 20261207
 
 ## Purpose
 
@@ -16,31 +16,17 @@ Causes, events, transitions, and triggers are not described here.
 
 ## Basic Experience States
 
-### Reading In Demo Mode
+### Reading The Shared Corpus
 
-The user reads publications from the demo corpus.
+The user reads publications from the shared corpus.
 
 State characteristics:
 
-- the user profile is not initialized and no UUID exists;
+- a local interest vector is restored or initialized to zero;
 - the personal feed is formed locally;
-- attention signals are recorded and used locally;
-- there is no participation in server-side statistics.
+- attention signals are used locally and may enter server-side statistics after identity registration.
 
 This state is valid and self-sufficient.
-
-### Reading In Full-Access Mode
-
-The user reads publications from the full data corpus.
-
-State characteristics:
-
-- the user profile is initialized and a UUID exists;
-- the personal feed is formed locally using available server data;
-- attention signals participate in aggregated statistics;
-- the access mode is visually indicated.
-
-This state is valid and requires no additional confirmation.
 
 ## Feed States
 

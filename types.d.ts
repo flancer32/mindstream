@@ -19,10 +19,10 @@ declare global {
   };
   type Mindstream_Shared_Api_Feed_Item = {
     annotation: string;
-    embeddings: { annotation: readonly number[]; overview: readonly number[] };
     id: number;
     overview: string;
     publishedAt?: string;
+    scoringVectorRevision: string;
     sourceCode: string;
     title?: string;
     url: string;
@@ -37,6 +37,13 @@ declare global {
     name: string;
     url: string;
   };
+  type Mindstream_Shared_Api_ScoringVectors_Request = { publicationIds: readonly number[] };
+  type Mindstream_Shared_Api_ScoringVectors_Item = {
+    publicationId: number;
+    revision: string;
+    vector: readonly number[];
+  };
+  type Mindstream_Shared_Api_ScoringVectors_Response = { items: readonly Mindstream_Shared_Api_ScoringVectors_Item[] };
   type Mindstream_Shared_Api_Identity_Registration = { identity: string };
   type Mindstream_Back_App_Configuration = typeof import("./src/App/Configuration.mjs").default;
   type Mindstream_Back_App_Configuration$ = InstanceType<Mindstream_Back_App_Configuration>;
@@ -106,12 +113,16 @@ declare global {
   type Mindstream_Back_Web_Api_FeedView$ = InstanceType<Mindstream_Back_Web_Api_FeedView>;
   type Mindstream_Back_Web_Api_Identity = typeof import("./src/Web/Api/Identity.mjs").default;
   type Mindstream_Back_Web_Api_Identity$ = InstanceType<Mindstream_Back_Web_Api_Identity>;
+  type Mindstream_Back_Web_Api_ScoringVectors = typeof import("./src/Web/Api/ScoringVectors.mjs").default;
+  type Mindstream_Back_Web_Api_ScoringVectors$ = InstanceType<Mindstream_Back_Web_Api_ScoringVectors>;
   type Mindstream_Back_Web_Handler = typeof import("./src/Web/Handler.mjs").default;
   type Mindstream_Back_Web_Handler$ = InstanceType<Mindstream_Back_Web_Handler>;
   type Mindstream_Shared_Api_Attention = typeof import("./web/app/Shared/Api/Attention.mjs").default;
   type Mindstream_Shared_Api_Attention$ = InstanceType<Mindstream_Shared_Api_Attention>;
   type Mindstream_Shared_Api_Feed = typeof import("./web/app/Shared/Api/Feed.mjs").default;
   type Mindstream_Shared_Api_Feed$ = InstanceType<Mindstream_Shared_Api_Feed>;
+  type Mindstream_Shared_Api_ScoringVectors = typeof import("./web/app/Shared/Api/ScoringVectors.mjs").default;
+  type Mindstream_Shared_Api_ScoringVectors$ = InstanceType<Mindstream_Shared_Api_ScoringVectors>;
   type Mindstream_Shared_Api_Identity = typeof import("./web/app/Shared/Api/Identity.mjs").default;
   type Mindstream_Shared_Api_Identity$ = InstanceType<Mindstream_Shared_Api_Identity>;
   type Mindstream_Web_App = typeof import("./web/app/Web/App.mjs").default;

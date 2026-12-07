@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/code/browser/ui-states.md`
 - Template Version: `20260726`
-- Changed: `20260907`
+- Changed: 20261207
 
 ## Purpose
 
@@ -21,7 +21,7 @@ Offline, forbidden, and not-found are not separate in-page states in the current
 
 ## Page-Level States
 
-Before an interest profile exists, all loaded cards remain visible regardless of the saved hiding toggle, and numeric interest indicators are absent rather than presenting an unformed profile as zero interest. After a profile exists, hiding uses the same resolved cutoff as bright indicator highlighting. Reading actions show a session-local confirmation on the article.
+While the interest profile is inactive, all loaded cards remain visible regardless of the saved hiding toggle, and numeric interest indicators are absent rather than presenting an unformed profile as zero interest. After the profile becomes active, hiding uses the same resolved cutoff as bright indicator highlighting. Reading actions show a session-local confirmation on the article.
 
 The filtered-empty state reports the active cutoff and offers a “show all” action. The action disables hiding and immediately restores loaded cards.
 

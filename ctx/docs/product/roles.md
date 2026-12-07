@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/roles.md`
 - Template Version: `20260605`
-- Changed: `20260619`
+- Changed: 20261207
 
 ## Purpose
 
@@ -24,25 +24,15 @@ Does NOT define:
 
 ## Role Categories
 
-### Reader In Demo Mode
+### Reader
 
-Purpose: explore the product without profile initialization.
+Purpose: read the shared corpus through one browser context.
 
-Product authority: may browse only the demo corpus and may read semantic representations locally.
-
-Owned product areas or objects: none in the shared product contour.
-
-Relation to other roles: this role is an entry role that can transition to a participating profiled reader by initializing a profile UUID.
-
-### Profiled Reader
-
-Purpose: use the full product model through one initialized browser profile.
-
-Product authority: may access the full corpus surface available to profiled participation and may produce attention signals that enter the shared statistical contour.
+Product authority: may access the shared corpus and produce attention signals that enter the shared statistical contour after UUID registration.
 
 Owned product areas or objects: local interest profile, local feed projection, participation identity through profile UUID.
 
-Relation to other roles: extends the demo reader by joining the collective attention contour.
+Relation to other roles: consumes the shared corpus and may join the collective attention contour.
 
 ### Product Runtime
 
@@ -52,36 +42,34 @@ Product authority: may ingest publications, derive semantic representations, and
 
 Owned product areas or objects: shared corpus and aggregated product-level semantic assets.
 
-Relation to other roles: serves both reader roles without taking over personal reading decisions.
+Relation to other roles: serves readers without taking over personal reading decisions.
 
 ## Core Roles
 
-- Demo Reader
-- Profiled Reader
+- Reader
 - Product Runtime
 
 ## Authority Principles
 
-- Only the profiled reader may contribute attention signals to the shared aggregated contour.
+- Attention signals require a registered UUID before entering the shared aggregated contour.
 - The product runtime owns the shared corpus and shared semantic derivatives.
 - The local browser context owns the final visible feed projection for the current user context.
 - No role in the product model owns a social moderation or editorial authority over user-to-user interaction because such interaction is out of scope.
 
 ## Ownership Boundaries
 
-- Demo readers do not own participation state in the shared contour.
-- Profiled readers do not own the shared corpus or other users' projections.
+- Readers do not own the shared corpus or other users' projections.
 - The product runtime does not own the user's reading intention; it prepares shared context but does not claim final feed authority.
 
 ## Participation Relations
 
-- A user may start as a demo reader and become a profiled reader by initializing a profile UUID.
-- Profiled readers interact with the product runtime by consuming the shared corpus and emitting attention signals.
+- A local interest profile exists from startup; a participation UUID is registered before any server-bound attention signal.
+- Readers interact with the product runtime by consuming the shared corpus and emitting attention signals.
 - The product runtime aggregates shared statistics that may influence but do not replace local user projection.
 
 ## Role Invariants
 
-- Demo use remains possible without registration-style identity.
+- Corpus access remains possible without account registration or authentication.
 - Profile participation must not be described as a classic account model.
 - Shared runtime authority over the corpus must not be confused with authority over an individual user's final reading decision.
 

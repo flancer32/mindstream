@@ -15,7 +15,7 @@ Mindstream не является рекомендательным сервисо
 - Лента формируется в браузере как персональная проекция корпуса.
 - Смысловые представления публикации: аннотация и обзор.
 - Сигналы внимания только положительные.
-- Два режима доступа: демо-режим и полный доступ через UUID профиля.
+- Общедоступный корпус публикаций и локальный профиль интересов в браузере.
 
 ## Что не входит в MVP
 
@@ -81,6 +81,10 @@ Generation commands use an external LLM API and require the `MINDSTREAM__LLM_*` 
 Для старых дампов используйте [проверенный коммит с миграцией](https://github.com/flancer32/mindstream/tree/b4ec5e8bde63dae23b7cf4642094e9b5e3e2ef3c). В его README описан переход в `public`. Команда `npm run db:migrate-legacy -- --source-schema public` из того коммита копирует данные в отдельную пустую целевую схему DEM-RDB. Восстанавливайте и проверяйте дамп в изолированной базе.
 
 При деплое сервер удаляет ZIP-архивы релизов и одноразовые миграционные дампы по достижении 183 дней. Для обычных дампов действует отдельная ротация в 30 дней.
+
+## Publication delivery
+
+The feed and publication permalink return presentation data without embedding arrays. The browser requests scoring vectors from `/api/scoring-vectors` in batches of at most 50 publication IDs. Each available vector has a revision that can be checked without downloading the vector; the overview vector is preferred, with the annotation vector as a fallback. The vector read uses the feed's public publication eligibility criteria. Scoring and the interest vector remain local to the browser; the browser UUID is separate and must be registered before server-bound attention events.
 
 ## Attention API (MVP)
 

@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/code/shared-contracts.md`
 - Template Version: `20260727`
-- Changed: `20260829`
+- Changed: 20261207
 
 ## Purpose
 
@@ -16,11 +16,14 @@ Defines the code-level contract boundary shared by the Node.js backend and brows
 
 ## Current Contract Catalogue
 
-- `Mindstream_Shared_Api_Feed` creates a validated feed response, its sources, publication items, embeddings, and pagination cursor; the same response shape represents a single processed publication selected by a permalink.
+- `Mindstream_Shared_Api_Feed` creates a validated presentation response with sources, publication metadata, title, date, annotation, overview, links, an opaque `scoringVectorRevision` string, and pagination cursor; the same response shape represents a single processed publication selected by a permalink. Neither response contains embedding arrays.
+- The shared scoring-vector contract validates requests of at most 50 publication IDs and a bulk response with `items` of `{publicationId, revision, vector}` for requested eligible publications with an available valid vector. Overview is preferred; annotation is the fallback. Omit unavailable or inaccessible publications. The server computes the revision as a stable digest of both stored vectors; it changes when either vector changes, even when the effective selection remains the same.
 - `Mindstream_Shared_Api_Identity` creates an anonymous identity-registration DTO.
 - `Mindstream_Shared_Api_Attention` creates and validates attention-signal DTOs, including the browser-event to persisted-event mapping.
 
 Contract DTOs are immutable after creation. Invalid external data must be rejected at the boundary before it enters a platform-specific service.
+
+Feed ordering and cursor behavior apply unchanged. The separate scoring read enforces the same public publication eligibility and never returns vectors for IDs outside it. Server and browser contract changes must be delivered together.
 
 ## Evolution Rules
 

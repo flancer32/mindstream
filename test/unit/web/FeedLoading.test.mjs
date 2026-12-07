@@ -15,7 +15,7 @@ async function setup(/** @type {object} */ transport, href = 'https://mindstream
   container.register('Mindstream_Web_Transport_Feed$', transport);
   container.register('Mindstream_Web_InterestFilter$', {defaults: {enabled: false}});
   container.register('Mindstream_Web_InterestIndicator$', {});
-  container.register('Mindstream_Web_InterestScore$', {initAttention() {}, hasInterestProfile: () => false});
+  container.register('Mindstream_Web_InterestScore$', {initAttention() {}, setScoringVectors() {}, hasInterestProfile: () => false});
   const Feed = await container.get('Mindstream_Web_Component_Feed$');
   const feed = new Feed();
   feed._status = new Element();
@@ -27,7 +27,7 @@ async function setup(/** @type {object} */ transport, href = 'https://mindstream
 test('failed pagination retains articles and cursor, then permits an explicit retry', async () => {
   let calls = 0;
   const cursor = {id: 1, publishedAt: '2026-09-07T00:00:00Z'};
-  const feed = await setup({getPage: async (/** @type {{cursor?: object}} */ options) => {
+  const feed = await setup({getScoringVectors: async (ids) => ({items: ids.map((publicationId) => ({publicationId, revision: `revision-${publicationId}`, vector: Array(1536).fill(publicationId / 100)}))}), getPage: async (/** @type {{cursor?: object}} */ options) => {
     calls++;
     if (calls === 1) return {sources: [], items: [{id: 1}], cursor};
     assert.deepEqual(options.cursor, cursor);
@@ -47,9 +47,30 @@ test('failed pagination retains articles and cursor, then permits an explicit re
   assert.equal(feed._state.done, true);
 });
 
+test('scoring-vector request failure keeps the loaded article and pagination cursor', async () => {
+  const cursor = {id: 1, publishedAt: '2026-09-07T00:00:00Z'};
+  const feed = await setup({
+    getPage: async () => ({sources: [], items: [{id: 1}], cursor}),
+    getScoringVectors: async () => { throw new Error('Scoring service unavailable'); },
+  });
+  const originalError = console.error;
+  console.error = () => {};
+  try {
+    await feed._loadMore();
+  } finally {
+    console.error = originalError;
+  }
+
+  assert.equal(feed._state.items.has(1), true);
+  assert.deepEqual(feed._state.cursor, cursor);
+  assert.equal(feed._state.done, false);
+  assert.equal(feed._state.scoringError, true);
+  assert.match(feed._status.textContent, /interest scores are unavailable/u);
+});
+
 test('permalink view never loads a feed page and can recover from a failed request', async () => {
   let calls = 0;
-  const feed = await setup({getPage: () => assert.fail('permalink must not paginate'), getPublication: async (/** @type {number} */ id) => {
+  const feed = await setup({getScoringVectors: async (ids) => ({items: ids.map((publicationId) => ({publicationId, revision: `revision-${publicationId}`, vector: Array(1536).fill(publicationId / 100)}))}), getPage: () => assert.fail('permalink must not paginate'), getPublication: async (/** @type {number} */ id) => {
     assert.equal(id, 7);
     if (++calls === 1) throw new Error('Connection lost');
     return {sources: [], items: [{id: 7}]};

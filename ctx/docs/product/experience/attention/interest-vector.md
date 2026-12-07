@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/experience/attention/interest-vector.md`
 - Template Version: `20260619`
-- Changed: `20260727`
+- Changed: 20261207
 
 ## Purpose
 
@@ -31,8 +31,8 @@ It is **not** part of global UI state and is **not exposed directly** to externa
 
 When the frontend application starts:
 
-- the attention module attempts to restore the interest vector from browser-local storage;
-- if no saved data exists, the interest vector is initialized as zero.
+- at browser application startup, the attention module restores the interest vector from browser-local storage;
+- if no saved data exists, it immediately initializes and persists a zero vector using the shared 1536-dimensional scoring contract, independently of UUID and server requests.
 
 Initialization:
 
@@ -112,7 +112,7 @@ Scores:
 - are cached until the next attention event;
 - are used by the UI without direct access to the interest vector.
 
-The UI may receive only scores and a derived indication that an interest profile exists. A zero vector leaves all publications visible even when the saved hiding toggle is enabled. Once a profile exists, highlighting and optional hiding compare scores with the same resolved interest threshold.
+The UI may receive only scores and a derived indication that an interest profile is active. A zero vector is inactive and leaves all publications visible even when the saved hiding toggle is enabled. Once the profile is active, highlighting and optional hiding compare scores with the same resolved interest threshold.
 
 ## Interaction With The UI
 

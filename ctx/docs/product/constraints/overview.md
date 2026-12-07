@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/constraints/overview.md`
 - Template Version: `20260619`
-- Changed: `20260727`
+- Changed: 20261207
 
 ## Purpose
 
@@ -23,7 +23,7 @@ When a capability, mode, or behavior is not explicitly allowed inside the MVP co
 The active constraint areas for Mindstream are:
 
 - MVP scope remains limited to validating personal projection of a shared publication corpus.
-- access is limited to demo mode and full-access mode tied to UUID-based participation.
+- all readers can access the shared corpus; UUID-based participation is required for server-side attention.
 - semantic processing is limited to annotation, overview, and their embeddings.
 - attention signals are positive-only and must not create global reactive learning loops.
 - UI remains read-oriented and does not expose personalization controls or recommendation explanations.

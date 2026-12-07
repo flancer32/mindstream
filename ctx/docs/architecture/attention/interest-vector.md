@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/architecture/attention/interest-vector.md`
 - Template Version: `20260619`
-- Changed: `20260726`
+- Changed: 20261207
 
 ## Purpose
 
@@ -47,6 +47,7 @@ In the MVP:
 - the interest vector is formed and used **only on the frontend**;
 - it is stored in the local frontend context and survives application reloads;
 - the server does not receive, store, or interpret the interest vector;
+- the browser restores the local vector at startup or initializes an empty zero vector if none exists; this state is distinct from the browser UUID and server identity registration;
 - the interest vector is not canonical state and may be lost completely without breaking system integrity.
 
 Loss of the local interest vector is treated as an acceptable loss of derived state.
