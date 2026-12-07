@@ -18,3 +18,7 @@ jobs:
             nvm use node >/dev/null
             pm2 ls
             ss -ltnp
+            for port in 3000 3001 5002 5004; do
+              printf 'Port %s: ' "$port"
+              curl -sS --max-time 5 -o /dev/null -w '%{http_code}\n' "http://127.0.0.1:$port/api/feed" || true
+            done
