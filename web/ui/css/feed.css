@@ -37,9 +37,14 @@ mindstream-feed#feed {
 }
 
 .feed-header {
+  position: sticky;
+  top: 0;
+  z-index: 110;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
+  padding: 6px 0;
+  background: var(--bg);
   margin-bottom: 8px;
 }
 
@@ -80,6 +85,22 @@ mindstream-feed#feed {
   border-color: var(--accent);
 }
 
+.feed-refresh__icon {
+  display: inline-block;
+}
+
+.feed-refresh:disabled {
+  cursor: wait;
+}
+
+.feed-refresh:disabled .feed-refresh__icon {
+  animation: feed-loading 1s linear infinite;
+}
+
+@keyframes feed-loading {
+  to { transform: rotate(360deg); }
+}
+
 .feed-home-link {
   display: block;
   color: inherit;
@@ -98,7 +119,7 @@ mindstream-feed#feed {
 
 .feed-title {
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 1.8rem;
+  font-size: 1.4rem;
   font-weight: 600;
   margin: 0;
 }
@@ -796,7 +817,7 @@ noscript p {
 }
 
 .feed-editorial-note {
-  margin: 8px 0 12px;
+  margin: 0;
   font-size: 0.8rem;
   color: var(--muted);
 }
@@ -826,6 +847,7 @@ noscript p {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
+    animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
   }

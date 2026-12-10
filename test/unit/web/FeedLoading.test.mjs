@@ -44,15 +44,18 @@ test('active filtering keeps a new initial page unpublished while vectors are pe
     getScoringVectors: () => new Promise((resolve) => { releaseVectors = resolve; }),
   }, 'https://mindstream.test/', true, () => vectorsReady ? 0.5 : null);
   feed._state.filterEnabled = true;
+  feed._refreshButton = new Element();
 
   const loading = feed._loadMore();
   await new Promise((resolve) => setImmediate(resolve));
 
+  assert.equal(feed._refreshButton.disabled, true, 'Refresh is disabled while feed data is loading');
   assert.equal(feed.children.length, 1);
   assert.equal(feed.children[0].hidden, true, 'new card stays hidden until the projection is ready');
   vectorsReady = true;
   releaseVectors({items: [{publicationId: 1, revision: 'revision-1', vector: Array(1536).fill(0.01)}]});
   await loading;
+  assert.equal(feed._refreshButton.disabled, false, 'Refresh becomes available after loading');
   assert.equal(feed.children[0].hidden, false, 'completed projection publishes the card');
 });
 
