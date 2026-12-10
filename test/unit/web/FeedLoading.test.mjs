@@ -32,7 +32,7 @@ async function setup(/** @type {object} */ transport, href = 'https://mindstream
   feed._state.attentionReady = hasInterestProfile;
   feed._status = new Element();
   feed._renderItem = (/** @type {{id: number}} */ item) => { const card = new Element(); feed._state.markers.set(item.id, {card, root: new Element(), fill: new Element(), value: new Element()}); return card; };
-  feed._refreshProjection = () => { for (const card of feed._state.cards.values()) card.hidden = false; feed._updateStatus(''); };
+  feed._refreshProjection = () => { for (const card of feed._state.cards.values()) card.hidden = false; if (feed._state.scoringError) feed._showScoringUnavailable(); else feed._updateStatus(''); };
   return feed;
 }
 
@@ -264,4 +264,76 @@ test('successful Refresh continues pagination when its recovered batch stays hid
   assert.equal(pageRequests, 2, 'retry resumes sequential pagination after the recovered batch stays hidden');
   assert.equal(feed._state.items.has(2), true);
   assert.equal(feed._state.cards.get(2).hidden, false);
+});
+
+test('Refresh continues after a hidden failed page even when an earlier page is visible', async () => {
+  let pageRequests = 0;
+  let vectorRequests = 0;
+  const ready = new Set();
+  const feed = await setup({
+    getPage: async () => { const id = ++pageRequests; return {sources: [], items: [{id}], cursor: id < 3 ? {id, publishedAt: `2026-09-0${id}T00:00:00Z`} : null}; },
+    getScoringVectors: async (ids) => {
+      if (++vectorRequests === 2) throw new Error('Second page vectors unavailable');
+      for (const id of ids) ready.add(id);
+      return {items: ids.map((publicationId) => ({publicationId, revision: `revision-${publicationId}`, vector: Array(1536).fill(0.01)}))};
+    },
+  }, 'https://mindstream.test/', true, (item) => ready.has(item.id) ? (item.id === 2 ? 0.1 : 0.9) : null);
+  feed._state.filterEnabled = true;
+  feed._state.manualThreshold = 50;
+  feed._refreshProjection = () => { for (const [id, card] of feed._state.cards) card.hidden = !ready.has(id) || id === 2; };
+  await feed._loadMore();
+  const originalError = console.error;
+  console.error = () => {};
+  try { await feed._loadMore(); } finally { console.error = originalError; }
+  assert.equal(pageRequests, 2);
+  assert.equal(feed._state.cards.get(1).hidden, false, 'earlier card remains visible');
+
+  await feed._status.children.at(-1).events.get('click')();
+
+  assert.equal(pageRequests, 3, 'Refresh continues from the recovered batch despite the earlier visible card');
+  assert.equal(feed._state.cards.get(2).hidden, true);
+  assert.equal(feed._state.cards.get(3).hidden, false);
+});
+
+test('disabling hiding retains scoring Refresh feedback and allows pagination', async () => {
+  let pageRequests = 0;
+  let vectorRequests = 0;
+  const ready = new Set();
+  const feed = await setup({
+    getPage: async () => { const id = ++pageRequests; return {sources: [], items: [{id}], cursor: id < 3 ? {id, publishedAt: `2026-09-0${id}T00:00:00Z`} : null}; },
+    getScoringVectors: async (ids) => { if (++vectorRequests === 2) throw new Error('Scoring unavailable'); for (const id of ids) ready.add(id); return {items: ids.map((publicationId) => ({publicationId, revision: `revision-${publicationId}`, vector: Array(1536).fill(0.01)}))}; },
+  }, 'https://mindstream.test/', true, (item) => ready.has(item.id) ? 0.9 : null);
+  feed._state.filterEnabled = true;
+  feed._render();
+  await feed._loadMore();
+  const originalError = console.error;
+  console.error = () => {};
+  try { await feed._loadMore(); } finally { console.error = originalError; }
+  await feed._identityMenu.events.get('interest-settings-change')({detail: {filterEnabled: false, thresholdPercent: 50}});
+  assert.equal(feed._status.children.at(-1).getAttribute('aria-label'), 'Refresh');
+
+  await feed._loadMore();
+
+  assert.equal(pageRequests, 3, 'turning hiding off removes the scoring failure pagination gate');
+  assert.equal(feed._state.cards.get(2).hidden, false);
+  assert.equal(feed._status.children.at(-1).getAttribute('aria-label'), 'Refresh', 'scoring feedback remains actionable');
+});
+
+test('enabling hiding after a failed background request waits for explicit Refresh', async () => {
+  let pageRequests = 0;
+  let vectorRequests = 0;
+  let rejectVectors;
+  const feed = await setup({
+    getPage: async () => { pageRequests++; return {sources: [], items: [{id: 1}], cursor: {id: 1, publishedAt: '2026-09-07T00:00:00Z'} }; },
+    getScoringVectors: (ids) => { vectorRequests++; if (vectorRequests === 1) return new Promise((resolve, reject) => { rejectVectors = reject; }); return Promise.resolve({items: ids.map((publicationId) => ({publicationId, revision: `revision-${publicationId}`, vector: Array(1536).fill(0.01)}))}); },
+  }, 'https://mindstream.test/', true, () => null);
+  feed._render();
+  await feed._loadMore();
+  const originalError = console.error;
+  console.error = () => {};
+  try { rejectVectors(new Error('Background scoring failed')); await new Promise((resolve) => setImmediate(resolve)); } finally { console.error = originalError; }
+  await feed._identityMenu.events.get('interest-settings-change')({detail: {filterEnabled: true, thresholdPercent: 50}});
+
+  assert.equal(vectorRequests, 1, 'enabling hiding does not automatically retry a failed background request');
+  assert.equal(feed._status.children.at(-1).getAttribute('aria-label'), 'Refresh');
 });
