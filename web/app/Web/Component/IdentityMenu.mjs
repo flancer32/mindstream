@@ -257,7 +257,7 @@ export default class Mindstream_Web_Component_IdentityMenu {
         this._toggle.setAttribute('aria-label', 'Reading settings');
         this._toggle.title = 'Reading settings';
         this._toggle.setAttribute('aria-expanded', 'false');
-        this._toggle.textContent = 'Settings';
+        this._toggle.textContent = '⚙';
         this._panel = document.createElement('div');
         this._panel.className = 'identity-menu__panel';
         this._panel.hidden = true;

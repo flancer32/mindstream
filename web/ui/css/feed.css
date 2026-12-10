@@ -57,6 +57,29 @@ mindstream-feed#feed {
   gap: 6px;
 }
 
+.feed-header-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.feed-refresh {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--link);
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.feed-refresh:hover,
+.feed-refresh:focus {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
 .feed-home-link {
   display: block;
   color: inherit;
@@ -100,13 +123,14 @@ mindstream-feed#feed {
   justify-content: center;
   flex-direction: row;
   gap: 4px;
-  min-width: 84px;
+  min-width: 44px;
   height: 44px;
   border-radius: 6px;
   border: 1px solid var(--border);
   background: color-mix(in srgb, var(--card) 76%, transparent);
   backdrop-filter: blur(8px);
   color: var(--link);
+  font-size: 1.25rem;
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;

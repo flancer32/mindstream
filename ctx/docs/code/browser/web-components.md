@@ -41,7 +41,7 @@ Role: identity-panel and interest-control owner.
 
 Responsibilities:
 
-- present a labeled Settings control in the header and keep its open panel within the viewport;
+- present an icon-only Settings control with an accessible name and hint in the header and keep its open panel within the viewport;
 - open and dismiss `identity-menu__panel`;
 - present the first section of the browser-bound profile UUID, copy its full value, or activate the identity when it is absent;
 - present an About action that opens a bilingual static application-purpose dialog;

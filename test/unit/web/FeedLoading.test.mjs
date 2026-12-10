@@ -241,6 +241,30 @@ test('fully hidden pages continue sequentially until a visible page or the feed 
   assert.equal(feed._state.done, true);
 });
 
+test('pagination rechecks a sentinel still in range after a visible page', async () => {
+  let requests = 0;
+  let nextCheck;
+  const feed = await setup({
+    getPage: async () => {
+      const id = ++requests;
+      return {sources: [], items: [{id}], cursor: id < 2 ? {id, publishedAt: '2026-09-07T00:00:00Z'} : null};
+    },
+    getScoringVectors: async () => {},
+  }, 'https://mindstream.test/', true, () => 0.9);
+  feed._state.filterEnabled = true;
+  feed._sentinel = new Element();
+  feed._pageObserver = {
+    unobserve(target) { assert.equal(target, feed._sentinel); },
+    observe(target) { assert.equal(target, feed._sentinel); nextCheck = feed._loadMore(); },
+  };
+
+  await feed._loadMore();
+  await nextCheck;
+
+  assert.equal(requests, 2, 'a visible but short page must not leave the sentinel without another check');
+  assert.equal(feed._state.done, true);
+});
+
 test('successful Refresh continues pagination when its recovered batch stays hidden', async () => {
   let pageRequests = 0;
   let vectorRequests = 0;
