@@ -139,6 +139,7 @@ mindstream-feed#feed {
 }
 
 .identity-menu__toggle {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -186,10 +187,15 @@ mindstream-feed#feed {
   outline: none;
 }
 
-.identity-menu--filter-enabled .identity-menu__toggle {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 18%, var(--card));
-  color: var(--accent);
+.identity-menu--filter-enabled .identity-menu__toggle::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .identity-menu__panel {
@@ -843,6 +849,18 @@ noscript p {
   margin: 0;
   color: var(--muted);
   font-size: 0.8rem;
+}
+
+mindstream-feed button[class] {
+  color: var(--link);
+  border-color: var(--border);
+  background: var(--card);
+}
+
+mindstream-feed button[class]:is(:hover, :focus-visible):not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--card);
 }
 
 @media (prefers-reduced-motion: reduce) {
