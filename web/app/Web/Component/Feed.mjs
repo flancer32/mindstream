@@ -160,7 +160,10 @@ async _resolveScoringItems(items) {
   } catch (error) {
     console.error(error);
     this._state.scoringError = true;
-    this._scoringFailureItems = items;
+    const failedById = new Map((this._scoringFailureItems ?? []).map((item) => [item.id, item]));
+    for (const item of items) failedById.set(item.id, item);
+    this._scoringFailureItems = Array.from(failedById.values());
+    this._scoringContinuationItems = items;
     this._showScoringUnavailable();
   }
 }
@@ -191,7 +194,7 @@ async _resolveLoadedScores() {
       if (this._state.done && !this._hasVisibleCards()) this._showFilteredEmptyStatus();
       else if (!this._state.done && !this._hasVisibleCards()) await this._loadMore();
     }
-  } catch (error) { console.error(error); this._state.scoringError = true; this._scoringFailureItems = unresolved; this._showScoringUnavailable(); }
+  } catch (error) { console.error(error); this._state.scoringError = true; this._scoringFailureItems = unresolved; this._scoringContinuationItems = unresolved; this._showScoringUnavailable(); }
 }
 
 _showScoringUnavailable() {
@@ -210,8 +213,8 @@ _showScoringUnavailable() {
 async _retryScoringVectors() {
   if (this._retryingScoring) return;
   this._retryingScoring = true;
-  const recoveredBatch = this._scoringFailureItems ?? Array.from(this._state.items.values()).filter((item) => interestScores.scoreItem(item) === null);
-  const unresolved = recoveredBatch.filter((item) => interestScores.scoreItem(item) === null);
+  const recoveredBatch = this._scoringContinuationItems ?? this._scoringFailureItems ?? [];
+  const unresolved = Array.from(this._state.items.values()).filter((item) => interestScores.scoreItem(item) === null);
   this.setAttribute('aria-busy', 'true');
   try {
     await interestScores.resolveVectors(unresolved);
@@ -224,8 +227,12 @@ async _retryScoringVectors() {
   } finally {
     this._retryingScoring = false;
     this.setAttribute('aria-busy', 'false');
-    if (this._state.scoringError) { this._scoringFailureItems = unresolved; this._showScoringUnavailable(); }
-    else if (this._state.filterEnabled && this._hasInterestProfile() && !this._state.done && recoveredBatch.length && !recoveredBatch.some((item) => !this._state.cards.get(item.id)?.hidden)) await this._loadMore();
+    if (this._state.scoringError) { this._scoringFailureItems = Array.from(this._state.items.values()).filter((item) => interestScores.scoreItem(item) === null); this._showScoringUnavailable(); }
+    else {
+      this._scoringFailureItems = [];
+      this._scoringContinuationItems = null;
+      if (this._state.filterEnabled && this._hasInterestProfile() && !this._state.done && recoveredBatch.length && !recoveredBatch.some((item) => !this._state.cards.get(item.id)?.hidden)) await this._loadMore();
+    }
   }
 }
       /**

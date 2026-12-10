@@ -337,3 +337,36 @@ test('enabling hiding after a failed background request waits for explicit Refre
   assert.equal(vectorRequests, 1, 'enabling hiding does not automatically retry a failed background request');
   assert.equal(feed._status.children.at(-1).getAttribute('aria-label'), 'Refresh');
 });
+
+test('Refresh resolves all loaded pages after multiple background scoring failures', async () => {
+  let pageRequests = 0;
+  const vectorCalls = [];
+  const ready = new Set();
+  const feed = await setup({
+    getPage: async () => { const id = ++pageRequests; return {sources: [], items: [{id}], cursor: id === 1 ? {id: 1, publishedAt: '2026-09-07T00:00:00Z'} : null}; },
+    getScoringVectors: async (ids) => {
+      vectorCalls.push(ids);
+      if (vectorCalls.length <= 2) throw new Error('Background scoring unavailable');
+      for (const id of ids) ready.add(id);
+      return {items: ids.map((publicationId) => ({publicationId, revision: `revision-${publicationId}`, vector: Array(1536).fill(0.01)}))};
+    },
+  }, 'https://mindstream.test/', true, (item) => ready.has(item.id) ? (item.id === 1 ? 0.1 : 0.9) : null);
+  feed._render();
+  const originalError = console.error;
+  console.error = () => {};
+  try {
+    await feed._loadMore();
+    await new Promise((resolve) => setImmediate(resolve));
+    await feed._loadMore();
+    await new Promise((resolve) => setImmediate(resolve));
+  } finally { console.error = originalError; }
+  assert.deepEqual(vectorCalls, [[1], [2]]);
+
+  await feed._identityMenu.events.get('interest-settings-change')({detail: {filterEnabled: true, thresholdPercent: 50}});
+  await feed._status.children.at(-1).events.get('click')();
+
+  assert.deepEqual(vectorCalls, [[1], [2], [1, 2]], 'Refresh retries every unresolved loaded publication');
+  assert.equal(ready.has(1), true);
+  assert.equal(ready.has(2), true);
+  assert.equal(feed._state.scoringError, false);
+});
