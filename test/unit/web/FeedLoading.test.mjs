@@ -8,6 +8,7 @@ class Element {
   set textContent(value) { this._text = String(value); this.children = []; }
   setAttribute(/** @type {string} */ name, /** @type {string} */ value) { this.attributes.set(name, value); }
   getAttribute(/** @type {string} */ name) { return this.attributes.get(name) ?? null; }
+  remove() { this.removed = true; }
   append(/** @type {Element} */ child) { this.children.push(child); }
   insertBefore(/** @type {Element} */ child) { this.children.push(...child.children); }
   addEventListener(/** @type {string} */ name, /** @type {() => unknown} */ callback) { this.events.set(name, callback); }
@@ -137,6 +138,30 @@ test('header filter button and settings share one saved filter state', async () 
   assert.equal(feed._filterButton.getAttribute('aria-pressed'), 'false');
   assert.equal(feed._filterOffMark.style.display, '');
   assert.equal(saved, 2);
+});
+
+test('Refresh reloads the feed from its first page without reloading the document', async () => {
+  const cursors = [];
+  const feed = await setup({getPage: async ({cursor}) => { cursors.push(cursor); return {sources: [], items: [{id: cursors.length}], cursor: null}; }});
+  await feed._loadMore();
+  const oldCard = feed._state.cards.get(1);
+  await feed._refreshFeed();
+  assert.deepEqual(cursors, [null, null]);
+  assert.equal(oldCard.removed, true);
+  assert.deepEqual([...feed._state.items.keys()], [2]);
+});
+
+test('failed Refresh keeps previously readable publications', async () => {
+  let requests = 0;
+  const feed = await setup({getPage: async () => { if (++requests === 1) return {sources: [], items: [{id: 1}], cursor: null}; throw new Error('Refresh failed'); }});
+  await feed._loadMore();
+  const card = feed._state.cards.get(1);
+  const originalError = console.error;
+  console.error = () => {};
+  try { await feed._refreshFeed(); } finally { console.error = originalError; }
+  assert.equal(feed._state.cards.get(1), card);
+  assert.equal(card.removed, undefined);
+  assert.equal(feed._refreshFailed, true);
 });
 
 test('active profile with hiding disabled loads vectors without delaying feed publication', async () => {
