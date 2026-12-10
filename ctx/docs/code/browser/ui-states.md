@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/code/browser/ui-states.md`
 - Template Version: `20260726`
-- Changed: 20261210
+- Changed: `20261210`
 
 ## Purpose
 

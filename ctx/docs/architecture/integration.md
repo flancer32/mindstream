@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/architecture/integration.md`
 - Template Version: `20260605`
-- Changed: 20261207
+- Changed: `20261207`
 
 ## Purpose
 

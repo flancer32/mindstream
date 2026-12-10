@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/code/shared-contracts.md`
 - Template Version: `20260727`
-- Changed: 20261207
+- Changed: `20261207`
 
 ## Purpose
 

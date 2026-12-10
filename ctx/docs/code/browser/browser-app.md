@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/code/browser/browser-app.md`
 - Template Version: `20260726`
-- Changed: 20261207
+- Changed: `20261207`
 
 ## Purpose
 

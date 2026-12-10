@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/experience/attention/interest-vector.md`
 - Template Version: `20260619`
-- Changed: 20261207
+- Changed: `20261207`
 
 ## Purpose
 
