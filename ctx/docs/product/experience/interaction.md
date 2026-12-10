@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/experience/interaction.md`
 - Template Version: `20260619`
-- Changed: `20261207`
+- Changed: `20261210`
 
 ## Purpose
 
@@ -50,12 +50,6 @@ This action is a form of explicit attention and reflects movement toward the sou
 
 The user may open or share a stable URL for one processed publication. This action addresses the shared publication representation and does not expose or transfer a personal feed projection.
 
-### Positive Mark On A Publication
-
-The user explicitly records a positive attitude toward a publication as a form of attention.
-
-This action is an independent positive mark and does not replace the access sequence of other publication interactions.
-
 ## Hierarchy Of Attention Actions
 
 The actions that reflect access and attention deepening form an ordered hierarchy of increasing attention:
@@ -66,8 +60,6 @@ The actions that reflect access and attention deepening form an ordered hierarch
 4. opening the original publication.
 
 This hierarchy reflects the sequence of user access to a publication and belongs to the applied level, not the architectural processing of attention signals.
-
-A positive mark is a separate attention action and may accompany any form of access.
 
 ## Missing Actions
 

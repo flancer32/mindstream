@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/experience/attention/interest-vector.md`
 - Template Version: `20260619`
-- Changed: `20261207`
+- Changed: `20261210`
 
 ## Purpose
 
@@ -83,21 +83,7 @@ The contribution from the link after overview has higher priority than a standal
 
 ## Decay
 
-In the MVP:
-
-- the interest vector accumulates and normalizes;
-- explicit contribution decay **may be absent**.
-
-Architecturally, this means:
-
-- without storing contribution statistics, the interest vector may stabilize around the user's current interests;
-- decay mechanisms may be added later without changing external composition.
-
-If decay is used:
-
-- it is applied **when the interest vector is updated**;
-- it requires no background process;
-- it is not numerically fixed at the composition level.
+In the MVP, the interest vector accumulates and normalizes without explicit time-based decay.
 
 ## Use Of The Interest Vector
 

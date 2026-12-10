@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/architecture/anonymous-identity/invariants.md`
 - Template Version: `20260619`
-- Changed: `20260619`
+- Changed: `20261210`
 
 ## Purpose
 
@@ -38,6 +38,8 @@ Registration invariants:
 - Events received without a registered identity are invalid and must not be accepted.
 - Implicit identity registration through the first event is prohibited.
 - Re-registering an existing UUID is idempotent and does not change system state.
+- The browser sends attention only after receiving a successful response confirming registration. A request accepted for delivery alone is not confirmation; registration failure must not be reported as success.
+- Local attention processing and personalization remain independent of registration and network availability.
 
 Identity registration records only the existence of the UUID and does not create additional data.
 

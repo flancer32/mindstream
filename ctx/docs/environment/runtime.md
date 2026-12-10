@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/environment/runtime.md`
 - Template Version: `20260619`
-- Changed: `20261124`
+- Changed: `20261210`
 
 ## Purpose
 
@@ -64,10 +64,10 @@ The runtime context describes:
 ## Data Storage
 
 - Server storage: **PostgreSQL**.
-- Client local storage: **localStorage**.
-- The system uses one shared server-side store for all users and one local store per user.
+- Client local storage: **localStorage** for browser-local state and **IndexedDB** for publication vectors.
+- The system uses one shared server-side store for all users and browser-local stores per user.
 - Data is separated by physical location:
-- local data in localStorage;
+- local data in localStorage and IndexedDB;
 - remote data in PostgreSQL.
 
 ### PostgreSQL And Extensions
@@ -88,11 +88,11 @@ Server-side publication embeddings use native PostgreSQL vectors through the req
 ## LLM And Embeddings
 
 - LLMs are used **through an API**.
-- The **openai** library is used.
+- The OpenAI-compatible API is accessed using native fetch.
 - The LLM provider may be any provider compatible with the API.
 - Embeddings are stored:
 - on the server in PostgreSQL;
-- on the client in localStorage.
+- on the client in IndexedDB.
 
 ---
 

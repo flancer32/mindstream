@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/experience/state.md`
 - Template Version: `20260619`
-- Changed: `20261207`
+- Changed: `20261210`
 
 ## Purpose
 
@@ -69,10 +69,7 @@ Only positive forms of user attention are allowed in the MVP:
 
 - attention recorded at the annotation level;
 - attention recorded at the overview level;
-- attention recorded through opening the original;
-- attention recorded through a positive publication mark.
-
-A positive mark is an independent form of attention and may accompany any form of access.
+- attention recorded through opening the original.
 
 Absence of attention to a publication is a normal state.
 

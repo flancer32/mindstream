@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/architecture/attention/interest-vector.md`
 - Template Version: `20260619`
-- Changed: `20261207`
+- Changed: `20261210`
 
 ## Purpose
 
@@ -20,7 +20,7 @@ The vector is **not**:
 - canonical system state;
 - a personality model or long-term-intent model.
 
-It reflects **current and accumulated attention**, including decay of past contributions.
+It reflects **current and accumulated attention**.
 
 ## Responsibility Boundary
 
@@ -29,7 +29,7 @@ This document defines:
 - the architectural role of the interest vector;
 - the sources of attention signals;
 - qualitative signal priorities;
-- accumulation and decay principles;
+- accumulation principles;
 - storage and usage boundaries in the MVP.
 
 This document does **not** define:
@@ -63,22 +63,9 @@ The vector is an aggregate derivative of:
 - semantic representations of publications;
 - user attention acts.
 
-## Accumulation And Decay
+## Accumulation
 
-The interest vector is **accumulating but decaying state**.
-
-Architectural principles:
-
-- the contribution of each attention signal is preserved over time;
-- signal contribution **decreases as time passes from the interaction moment**;
-- the interest vector reflects current interests rather than the full interaction history.
-
-Decay mechanisms are:
-
-- local;
-- deterministic within the frontend;
-- not synchronized with the server;
-- not numerically fixed at the architectural level.
+The interest vector accumulates attention contributions and is normalized after each update. Explicit time-based decay is outside the MVP.
 
 ## Attention Signals
 
@@ -170,7 +157,7 @@ Browser UI code receives scores and a derived indication that an interest profil
 - The interest vector is not synchronized across devices.
 - There is no server-side interpretation of the interest vector.
 - There is no shared user profile.
-- Decay mechanics are not numerically normalized.
+- There is no explicit time-based decay.
 - Loss of local state is acceptable.
 
 All of these constraints are **architectural properties of the MVP**.
@@ -182,7 +169,6 @@ All of these constraints are **architectural properties of the MVP**.
 - Absence of actions does not change the vector.
 - Showing text is not an attention signal.
 - The annotation does not participate in interest-vector calculation.
-- Signal contribution decreases over time.
 - Combining actions strengthens contribution but does not cancel previous contributions.
 
 ## Related Documents

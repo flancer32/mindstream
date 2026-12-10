@@ -1,11 +1,11 @@
 # Code Storage Layer — Overview
 
 - Path: `ctx/docs/code/storage/overview.md`
-- Changed: `20261124`
+- Changed: `20261210`
 
 ## Boundary
 
-The server-side storage layer realizes the existing PostgreSQL Storage contour without changing product behavior. Browser state remains in `localStorage`; DEM-IDB is outside this scope.
+The server-side storage layer realizes the existing PostgreSQL Storage contour without changing product behavior. Browser-local state uses `localStorage`, and the publication-vector cache uses IndexedDB; DEM-IDB is outside this scope.
 
 The storage layer introduces no architectural contour or data flow. It provides reproducible schema and persistence operations for canonical entities, but does not interpret attention signals or form the personal feed. Normal operation preserves the architecture's monotonic storage behavior. Destructive schema operations are explicit maintenance actions, never automatic runtime behavior.
 

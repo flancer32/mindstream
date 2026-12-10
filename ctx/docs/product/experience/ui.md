@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/experience/ui.md`
 - Template Version: `20260619`
-- Changed: `20261207`
+- Changed: `20261210`
 
 ## Purpose
 
@@ -18,7 +18,7 @@ There are no separate screens for profile initialization. All interaction forms 
 
 The feed is the primary visual form of the product and is presented as a list of publications.
 
-Each publication is shown in the feed with a title, meta information, and visual signs of user attention, including a positive publication mark.
+Each publication is shown in the feed with a title, meta information, and visual signs of user attention.
 
 The feed has no controls for sorting. It provides one interest-threshold control and one narrow local hiding toggle for already loaded publications.
 
@@ -53,7 +53,7 @@ The fact of transition is counted as a form of user attention and has visual rep
 
 ## Visualization Of User Attention
 
-The UI visually reflects which publications attracted user attention and which forms that attention took, including reading the annotation, reading the overview, opening the original, and marking the publication positively.
+The UI visually reflects which publications attracted user attention and which forms that attention took, including reading the annotation, reading the overview, and opening the original.
 
 Attention visualization applies only to the current user and does not reveal collective statistics.
 

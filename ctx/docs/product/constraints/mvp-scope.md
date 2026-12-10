@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/constraints/mvp-scope.md`
 - Template Version: `20260619`
-- Changed: `20261207`
+- Changed: `20261210`
 
 ## Purpose
 
@@ -20,7 +20,7 @@ The MVP implements a strictly limited set of product entities sufficient to demo
 
 Every reader may access the shared publication corpus without a profile UUID. Profile participation does not restrict publication visibility.
 
-The UUID is not a registration, account, authentication mechanism, or proof of identity and is not tied to personal user data.
+The UUID is not an account registration, account, authentication mechanism, or proof of identity and is not tied to personal user data.
 
 ## User Context And Profile
 
@@ -46,7 +46,7 @@ Generating embeddings for full publication text is prohibited in the MVP.
 
 ## Attention Signals
 
-The MVP records only positive attention signals, including reading an annotation, reading an overview, opening the original publication, and explicitly marking a publication positively.
+The MVP records only positive attention signals, including reading an annotation, reading an overview, and opening the original publication. Explicit positive publication marking is outside the MVP.
 
 Negative attention signals, dislikes, and negative ratings are prohibited in the MVP.
 

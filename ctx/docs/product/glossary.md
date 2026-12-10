@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/glossary.md`
 - Template Version: `20260605`
-- Changed: `20261207`
+- Changed: `20261210`
 
 ## Purpose
 
@@ -49,7 +49,7 @@ One browser-bound context of Mindstream use.
 Product entity that binds one user context to participation in the shared statistical contour through a UUID.
 
 **Profile UUID**  
-Unique identifier of a user profile used for profile distinction and aggregated attention participation, not for registration or authentication.
+Unique identifier of a user profile used for profile distinction and aggregated attention participation, not for account registration or authentication.
 
 **Semantic Representation**  
 Canonical compressed meaning projection of a publication.
@@ -64,7 +64,7 @@ Higher-clarity semantic representation used for deeper orientation before openin
 Vector representation of semantic meaning derived from annotation or overview.
 
 **Attention Signal**  
-Positive user interaction fact such as reading an annotation, reading an overview, opening the original publication, or explicitly marking a publication positively.
+Positive user interaction fact such as reading an annotation, reading an overview, or opening the original publication.
 
 **Interest Profile**  
 Browser-local preference state of one user context, restored on startup or initialized with a zero vector if absent. A zero vector is an inactive interest profile; meaningful attention can activate it. This state is distinct from the browser UUID and is never a server-side interest profile.
