@@ -25,6 +25,8 @@ While the interest profile is inactive, all loaded cards remain visible regardle
 
 When scoring vectors are unresolved, the browser must not present them as zero scores or conclude that no publications meet the threshold. With active hiding, visibility decisions wait for the required vectors. Vector retrieval failures remain distinguishable from an empty or completed feed, while already readable publication content remains available. A permalink remains readable independently of vector retrieval.
 
+If vector retrieval for a new batch fails while hiding is active, do not show the new cards. Keep already displayed cards readable and offer an explicit retry of the failed load.
+
 For initial loading and each subsequent page with an active profile and hiding enabled, receive presentation data and resolve the required vectors before publishing the updated feed projection. Compute scores, the shared threshold, visibility, and indicator markers for the complete loaded set together; do not display new cards in an intermediate unfiltered state. Keep publication order chronological. Changes in attention or threshold may change the visibility of previously loaded cards, including when a new page changes the automatic threshold. When a batch is fully hidden and more pages remain, continue loading one page at a time even if the pagination sentinel remains in range; retain the backend cursor semantics.
 
 The filtered-empty state reports the active cutoff and offers a “show all” action. The action disables hiding and immediately restores loaded cards.
