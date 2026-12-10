@@ -69,7 +69,8 @@ mindstream-feed#feed {
 }
 
 .feed-refresh,
-.feed-filter {
+.feed-filter,
+.feed-about {
   width: 44px;
   height: 44px;
   border: 1px solid var(--border);
@@ -83,7 +84,9 @@ mindstream-feed#feed {
 .feed-refresh:hover,
 .feed-refresh:focus,
 .feed-filter:hover,
-.feed-filter:focus {
+.feed-filter:focus,
+.feed-about:hover,
+.feed-about:focus {
   color: var(--accent);
   border-color: var(--accent);
 }
@@ -847,6 +850,12 @@ noscript p {
   margin: 0;
   color: var(--muted);
   font-size: 0.8rem;
+}
+
+@media (max-width: 420px) {
+  .feed-header-top { gap: 4px; }
+  .feed-header-actions { gap: 2px; }
+  .feed-title { font-size: 1rem; }
 }
 
 mindstream-feed button[class] {

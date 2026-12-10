@@ -24,7 +24,7 @@ The feed has no controls for sorting. It provides one interest-threshold control
 
 The settings panel contains one numeric interest threshold used by both interest-indicator highlighting and optional local feed hiding. Their shared rule is defined in `ctx/docs/product/experience/attention/threshold-control.md`; hiding behavior is refined in `ctx/docs/product/experience/attention/feed-filter-control.md`.
 
-Buttons use recognizable icons rather than visible text labels and share the same color scheme. Hints may describe their actions, and every button has an accessible name. The feed header always provides Refresh, filter, and Settings actions.
+Buttons use recognizable icons rather than visible text labels and share the same color scheme. Hints may describe their actions, and every button has an accessible name. The feed header always provides Refresh, filter, About, and Settings actions. About opens the existing bilingual description popup.
 
 ## Forms Of Publication Presence
 

@@ -68,7 +68,7 @@ export default class Mindstream_Web_Component_IdentityMenu {
           if (event.key === 'Escape') {
             if (!this._aboutPanel.hidden) {
               this._aboutPanel.hidden = true;
-              this._aboutButton.focus();
+              this._aboutTrigger?.focus();
             } else if (!this._panel.hidden) {
               this.close();
               this._toggle.focus();
@@ -154,10 +154,9 @@ export default class Mindstream_Web_Component_IdentityMenu {
           this._emitSettingsChange();
         });
         this._identityCopy.addEventListener('click', () => this._copyIdentity());
-        this._aboutButton.addEventListener('click', () => this._openAbout());
         this._aboutClose.addEventListener('click', () => {
           this._aboutPanel.hidden = true;
-          this._aboutButton.focus();
+          this._aboutTrigger?.focus();
         });
         this._aboutEnglish.addEventListener('click', () => this._setAboutLanguage('en'));
         this._aboutRussian.addEventListener('click', () => this._setAboutLanguage('ru'));
@@ -194,7 +193,9 @@ export default class Mindstream_Web_Component_IdentityMenu {
         }));
       }
 
-      _openAbout() {
+      openAbout(trigger) {
+        this.close();
+        this._aboutTrigger = trigger;
         this._aboutPanel.hidden = false;
         this._aboutClose.focus();
       }
@@ -278,13 +279,7 @@ export default class Mindstream_Web_Component_IdentityMenu {
         this._identityCopy.textContent = '⧉';
         this._identityCopy.setAttribute('aria-label', 'Copy full identity');
         this._identityCopy.title = 'Copy full identity';
-        this._aboutButton = document.createElement('button');
-        this._aboutButton.className = 'identity-menu__about-button';
-        this._aboutButton.type = 'button';
-        this._aboutButton.textContent = 'About';
-        this._aboutButton.setAttribute('aria-label', 'About Mindstream');
-        this._aboutButton.title = 'About Mindstream';
-        identityHeader.append(this._identityValue, this._identityCopy, this._aboutButton);
+        identityHeader.append(this._identityValue, this._identityCopy);
         const divider = document.createElement('hr');
         divider.className = 'identity-menu__divider';
         const section = document.createElement('div');

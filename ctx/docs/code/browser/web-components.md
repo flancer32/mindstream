@@ -44,7 +44,7 @@ Responsibilities:
 - present an icon-only Settings control with an accessible name and hint in the header and keep its open panel within the viewport;
 - open and dismiss `identity-menu__panel`;
 - present the first section of the browser-bound profile UUID, copy its full value, or activate the identity when it is absent;
-- present an About action that opens a bilingual static application-purpose dialog;
+- expose the bilingual static application-purpose dialog to the feed header's About action;
 - present one interest-threshold slider, one-percent step actions, and automatic reset;
 - present the independent checkbox that enables hiding below the same threshold;
 - reflect externally assigned `thresholdPercent` and `filterEnabled` properties.
