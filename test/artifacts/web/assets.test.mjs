@@ -52,6 +52,10 @@ test('publication cards expose a stable permalink', async () => {
   assert.match(content, /Open original publication/u);
   assert.match(content, /detailsActions\.append\(detailsPermalink, detailsOpen, close\)/u);
   assert.match(content, /details\.open = this\._state\.permalinkId === item\.id/u);
+  assert.match(content, /summary\.addEventListener\('click'/u);
+  assert.doesNotMatch(content, /details\.addEventListener\('toggle'/u);
+  assert.match(content, /detailsPermalink\.textContent = '⌁'/u);
+  assert.match(content, /detailsOpen\.textContent = '↗'/u);
 });
 
 test('feed heading links back to the home feed', async () => {
@@ -88,6 +92,16 @@ test('identity menu shows a short identity and can copy its full value', async (
 
   assert.match(content, /currentIdentity\.split\('-'\)\[0\]\}-\.\.\./u);
   assert.match(content, /clipboard\?\.writeText\(currentIdentity\)/u);
+});
+
+test('identity menu action buttons use icons with accessible names and hints', async () => {
+  const source = path.join(projectRoot, 'web', 'app', 'Web', 'Component', 'IdentityMenu.mjs');
+  const content = await fs.readFile(source, 'utf8');
+
+  assert.match(content, /_identityAction\.setAttribute\('aria-label', 'Activate reading profile'\)/u);
+  assert.match(content, /_identityAction\.title = 'Activate this browser/u);
+  assert.match(content, /_reset\.setAttribute\('aria-label', 'Reset to default'\)/u);
+  assert.match(content, /_reset\.title = 'Reset to automatic threshold'/u);
 });
 
 test('reading settings occupy the header with a viewport-positioned panel', async () => {

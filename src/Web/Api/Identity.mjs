@@ -92,6 +92,13 @@ const respondNoContent = function (res) {
       res.end('');
     };
 
+    const respondFailure = function (res, status) {
+      if (!res?.writeHead || !res?.end) return;
+      if (res.headersSent || res.writableEnded) return;
+      res.writeHead(status);
+      res.end('');
+    };
+
     /**
  * @param {unknown} deps
  * @param {unknown} deps.req
@@ -105,21 +112,23 @@ const respondNoContent = function (res) {
  * @returns {Promise<unknown>}
  */
 this.handle = async function ({ req, res }) {
+      let registration;
       try {
         const raw = await readBody(req);
-        let payload;
         try {
-          payload = JSON.parse(raw);
+          registration = identityContract.createRegistration(JSON.parse(raw));
         } catch {
-          payload = null;
+          respondFailure(res, 400);
+          return true;
         }
-        const registration = identityContract.createRegistration(payload);
         await storeIdentity(registration.identity);
       } catch (err) {
         const error = ensureError(err);
         if (logger?.exception) {
           logger.exception(NAMESPACE, error);
         }
+        respondFailure(res, 500);
+        return true;
       }
       respondNoContent(res);
       return true;

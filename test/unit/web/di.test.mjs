@@ -11,6 +11,7 @@ const createStorage = (initialValues = {}) => {
 const createBrowser = (initialValues) => {
   const storage = createStorage(initialValues);
   const beacons = [];
+  const fetchRequests = [];
   const definitions = new Map();
   class Element { constructor() { this.classList = { add() {}, toggle() {} }; } }
   const customElements = { get: (name) => definitions.get(name), define: (name, value) => definitions.set(name, value) };
@@ -21,7 +22,7 @@ const createBrowser = (initialValues) => {
     Blob,
     crypto: { randomUUID: () => '00000000-0000-4000-8000-000000000000' },
     document: {},
-    fetch: async () => ({ ok: true, json: async () => ({}) }),
+    fetch: async (url, options) => { fetchRequests.push({ url, options }); return { ok: true, json: async () => ({}) }; },
     getStorage: () => storage,
     getNavigator: () => ({ sendBeacon: (url) => { beacons.push(url); return true; } }),
     getLocation: () => ({ origin: 'https://mindstream.test' }),
@@ -31,6 +32,7 @@ const createBrowser = (initialValues) => {
     definitions,
     storage,
     beacons,
+    fetchRequests,
   };
 };
 
@@ -63,9 +65,15 @@ test('browser application links services and component definitions through DI', 
 
   const attention = await container.get('Mindstream_Web_Attention$');
   attention.init({ dim: 2 });
-  await attention.recordAttention({ type: 'overview_open', pubId: 7 }, [1, 0]);
+  await attention.recordAttention({ type: 'source_click', pubId: 7 }, [1, 0]);
+  const firstScore = attention.scorePublication([1, 0]);
+  await attention.recordAttention({ type: 'source_click', pubId: 7 }, [0, 1]);
+  await identity.ensureIdentityRegistered();
+  await Promise.resolve();
+  assert.ok(attention.scorePublication([1, 0]) < firstScore);
   assert.ok(attention.hasInterestProfile());
-  assert.ok(attention.scorePublication([1, 0]) > .5);
+  assert.equal(browser.fetchRequests[0].url, '/api/identity');
+  assert.ok(browser.fetchRequests.length > 0);
 });
 
 test('browser application restores an existing local interest vector at startup', async () => {

@@ -99,7 +99,7 @@ test('Mindstream_Back_Web_Api_Identity stores valid identity and returns 204', a
   assert.equal(inserted[0].identity_uuid, payload.identity);
 });
 
-test('Mindstream_Back_Web_Api_Identity ignores invalid json and returns 204', async () => {
+test('Mindstream_Back_Web_Api_Identity rejects invalid json', async () => {
   const { handler, inserted } = await getHandler();
 
   const req = createRequest({ body: '{invalid' });
@@ -107,11 +107,11 @@ test('Mindstream_Back_Web_Api_Identity ignores invalid json and returns 204', as
   const result = await handler.handle({ req, res });
 
   assert.equal(result, true);
-  assert.equal(res.status, 204);
+  assert.equal(res.status, 400);
   assert.equal(inserted.length, 0);
 });
 
-test('Mindstream_Back_Web_Api_Identity ignores invalid uuid and returns 204', async () => {
+test('Mindstream_Back_Web_Api_Identity rejects invalid uuid', async () => {
   const payload = buildPayload({ identity: 'not-a-uuid' });
   const { handler, inserted } = await getHandler();
 
@@ -120,8 +120,22 @@ test('Mindstream_Back_Web_Api_Identity ignores invalid uuid and returns 204', as
   const result = await handler.handle({ req, res });
 
   assert.equal(result, true);
-  assert.equal(res.status, 204);
+  assert.equal(res.status, 400);
   assert.equal(inserted.length, 0);
+});
+
+test('Mindstream_Back_Web_Api_Identity reports a failed registration write', async () => {
+  const container = await createTestContainer();
+  container.register('Mindstream_Back_Storage_Database$', { getBackend: () => ({ get: async () => ({ create: async () => { throw new Error('database unavailable'); } }) }) });
+  container.register('Mindstream_Back_Logger$', buildLogger());
+  container.register('TeqFw_Web_Back_Helper_Respond$', createRespondStub());
+  const handler = await container.get('Mindstream_Back_Web_Api_Identity$');
+  const req = createRequest({ body: JSON.stringify(buildPayload()) });
+  const res = createResponse();
+
+  await handler.handle({ req, res });
+
+  assert.equal(res.status, 500);
 });
 
 test('Mindstream_Back_Web_Api_Identity handles beacon-style request without writable response', async () => {

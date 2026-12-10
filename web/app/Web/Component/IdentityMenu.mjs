@@ -267,7 +267,8 @@ export default class Mindstream_Web_Component_IdentityMenu {
         this._identityAction = document.createElement('button');
         this._identityAction.className = 'identity-menu__action';
         this._identityAction.type = 'button';
-        this._identityAction.textContent = 'Activate reading profile';
+        this._identityAction.textContent = '👤';
+        this._identityAction.setAttribute('aria-label', 'Activate reading profile');
         this._identityAction.title = 'Activate this browser’s anonymous reading profile';
         const identityHeader = document.createElement('div');
         identityHeader.className = 'identity-menu__identity-header';
@@ -315,7 +316,8 @@ export default class Mindstream_Web_Component_IdentityMenu {
         this._reset = document.createElement('button');
         this._reset.className = 'identity-menu__threshold-reset';
         this._reset.type = 'button';
-        this._reset.textContent = 'Reset to default';
+        this._reset.textContent = '↺';
+        this._reset.setAttribute('aria-label', 'Reset to default');
         this._reset.title = 'Reset to automatic threshold';
         const filterLabel = document.createElement('label');
         filterLabel.className = 'identity-menu__filter-toggle';

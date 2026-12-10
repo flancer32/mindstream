@@ -63,9 +63,7 @@ this.recordAttention = async (payload = {}, itemEmbedding, options = {}) => {
       const { type, pubId } = payload;
       const { visiblePublications = [] } = options;
       ensure(); embedding(itemEmbedding);
-      const sourceSeen = history.some((entry) => entry.pubId === pubId && entry.type !== 'overview_open');
-      const effective = type === 'source_click' && history.some((entry) => entry.pubId === pubId && entry.type === 'overview_open') && !sourceSeen ? 'source_click_after_overview' : type;
-      if (history.some((entry) => entry.pubId === pubId && (entry.type === effective || (effective !== 'overview_open' && entry.type !== 'overview_open')))) return;
+      const effective = type === 'source_click' && history.some((entry) => entry.pubId === pubId && entry.type === 'overview_open') ? 'source_click_after_overview' : type;
       vector.forEach((v, i) => { vector[i] = v + itemEmbedding[i] * (weights[effective] ?? weights.source_click); });
       normalize(); history.push({ type: effective, pubId }); history = history.slice(-100); persist(); identity.sendAttentionSignal({ type: effective, pubId });
       for (const entry of visiblePublications) scores.set(entry.pubId, score(entry.embedding));

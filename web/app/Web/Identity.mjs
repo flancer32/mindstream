@@ -13,7 +13,8 @@ constructor({ browser, beacon, attentionContract, identityContract }) {
     const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
     let cachedIdentity = null;
     let identityLoaded = false;
-    let registeredInSession = false;
+    let registration = null;
+    let registrationIdentity = null;
     /**
  * @returns {unknown}
  */
@@ -38,10 +39,29 @@ const load = () => {
  * @returns {unknown}
  */
 const register = (identity) => {
-      if (identity && !registeredInSession) {
-        registeredInSession = true;
-        beacon.sendJson('/api/identity', identityContract.createRegistration({ identity }));
-      }
+      if (!identity) return Promise.resolve(false);
+      if (registration && registrationIdentity === identity) return registration;
+      registrationIdentity = identity;
+      const request = (async () => {
+        try {
+          const response = await browser.fetch('/api/identity', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(identityContract.createRegistration({ identity })),
+          });
+          return response?.status === 204;
+        } catch {
+          return false;
+        }
+      })();
+      registration = request.then((confirmed) => {
+        if (!confirmed && registrationIdentity === identity) {
+          registration = null;
+          registrationIdentity = null;
+        }
+        return confirmed;
+      });
+      return registration;
     };
     /**
  * @returns {unknown}
@@ -67,23 +87,24 @@ this.activateIdentity = () => {
       cachedIdentity = identity;
       identityLoaded = true;
       try { storage()?.setItem(STORAGE_IDENTITY_KEY, identity); } catch {}
-      register(identity);
+      void register(identity);
       return identity;
     };
     /**
  * @returns {unknown}
  */
-this.ensureIdentityRegistered = () => { const identity = load(); register(identity); return identity; };
+this.ensureIdentityRegistered = async () => { const identity = load(); return identity && await register(identity) ? identity : null; };
     /**
  * @param {unknown} payload
  * @returns {unknown}
  */
-this.sendAttentionSignal = (payload = {}) => {
+this.sendAttentionSignal = async (payload = {}) => {
       const { type, pubId } = payload;
       const identity = load();
       const publicationId = Number(pubId);
       if (!identity || !Number.isFinite(publicationId)) return false;
-      register(identity);
+      if (!await register(identity)) return false;
+      if (load() !== identity) return false;
       try {
         return beacon.sendJson('/api/attention', attentionContract.createClientSignal({ identity, pubId: publicationId, type }));
       } catch {
@@ -103,6 +124,8 @@ this.watchIdentity = (onChange) => {
 const handler = (event) => {
         if (event?.key && event.key !== STORAGE_IDENTITY_KEY) return;
         identityLoaded = false;
+        registration = null;
+        registrationIdentity = null;
         onChange(load());
       };
       browser.addEventListener('storage', handler);

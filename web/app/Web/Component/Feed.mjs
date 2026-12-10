@@ -113,11 +113,12 @@ async _loadMore(prefetched = null) {
       await this._loadMore();
       return;
     }
-    if (!this._loadFailed && this._state.done && this._state.items.size) {
-      if (this._state.scoringError) this._showScoringUnavailable();
+    if (!this._loadFailed && !this._state.scoringError) {
+      if (!this._state.done) this._updateStatus('');
+      else if (!this._state.items.size) { if (!this._status.textContent) this._updateStatus('No articles yet. Check back soon.'); }
       else if (!this._hasVisibleCards() && this._state.filterEnabled && this._hasInterestProfile()) this._showFilteredEmptyStatus();
       else this._updateStatus('You’re all caught up.');
-    }
+    } else if (!this._loadFailed && this._state.scoringError) this._showScoringUnavailable();
     this._observePagination();
   }
 }
@@ -134,19 +135,43 @@ _setBusy(busy) {
   if (this._refreshButton) this._refreshButton.disabled = busy;
 }
 
+async _waitForPendingScoring() {
+  while (this._scoringPendingById?.size) await Promise.allSettled(new Set(this._scoringPendingById.values()));
+}
+
 async _refreshFeed() {
   if (this._state.loading || this._retryingScoring) return;
   this._state.loading = true;
   this._setBusy(true);
   this._updateStatus('Loading articles…');
   try {
-    if (this._pendingScoringPromise) await this._pendingScoringPromise;
     const payload = this._state.permalinkId
       ? await feedTransport.getPublication(this._state.permalinkId)
       : await feedTransport.getPage({cursor: null});
-    if (!this._state.permalinkId && this._hasInterestProfile() && this._state.filterEnabled) {
-      await interestScores.resolveVectors(payload.items);
+    const filterBeforeCommit = !this._state.permalinkId && this._hasInterestProfile() && this._state.filterEnabled;
+    if (filterBeforeCommit) {
+      await this._waitForPendingScoring();
+      await this._resolveVectorsTracked(payload.items);
       if (payload.items.some((item) => interestScores.scoreItem(item) === null)) throw new Error('Scoring vectors are unavailable for the refreshed feed.');
+    }
+    if (filterBeforeCommit) {
+      const oldCards = Array.from(this._state.cards.values());
+      this._state.cards = new Map();
+      this._state.items = new Map();
+      this._state.markers = new Map();
+      this._state.sources = new Map(payload.sources.map((source) => [source.code, source]));
+      this._state.cursor = payload.cursor || null;
+      this._state.done = !payload.cursor;
+      this._state.scoringError = false;
+      this._loadFailed = false;
+      this._refreshFailed = false;
+      this._appendItems(payload.items);
+      this._state.loading = false;
+      this._refreshProjection();
+      for (const card of oldCards) card.remove();
+      if (!payload.items.length) this._updateStatus('No articles yet. Check back soon.');
+      if (!this._state.done) this._observePagination();
+      return;
     }
     for (const card of this._state.cards.values()) card.remove();
     this._state.cards.clear();
@@ -195,7 +220,9 @@ _showLoadFailure() {
   const retry = document.createElement('button');
   retry.type = 'button';
   retry.className = 'feed-status__action';
-  retry.textContent = 'Try again';
+  retry.textContent = '↻';
+  retry.setAttribute('aria-label', 'Try again');
+  retry.title = 'Try again';
   retry.addEventListener('click', () => {
     this._loadFailed = false;
     return this._refreshFailed ? this._refreshFeed() : this._state.permalinkId ? this._loadInitial() : this._loadMore();
@@ -211,9 +238,7 @@ async _loadScoringVectors(items) {
   }
   if (!this._state.filterEnabled) {
     this._refreshProjection();
-    const pending = this._resolveScoringItems(items);
-    this._pendingScoringPromise = pending;
-    void pending.finally(() => { if (this._pendingScoringPromise === pending) this._pendingScoringPromise = null; });
+    void this._resolveScoringItems(items);
     return;
   }
   await this._resolveScoringItems(items);
@@ -221,29 +246,40 @@ async _loadScoringVectors(items) {
 
 async _resolveScoringItems(items) {
   try {
-    await interestScores.resolveVectors(items);
-    this._state.scoringError = Array.from(this._state.items.values()).some((item) => interestScores.scoreItem(item) === null);
-    this._scoringFailureItems = this._state.scoringError ? Array.from(this._state.items.values()).filter((item) => interestScores.scoreItem(item) === null) : [];
-    this._refreshProjection();
-    if (this._state.scoringError) this._showScoringUnavailable();
+    await this._resolveVectorsTracked(items);
   } catch (error) {
     console.error(error);
-    this._state.scoringError = true;
     const failedById = new Map((this._scoringFailureItems ?? []).map((item) => [item.id, item]));
     for (const item of items) failedById.set(item.id, item);
     this._scoringFailureItems = Array.from(failedById.values());
     this._scoringContinuationItems = items;
-    this._showScoringUnavailable();
   }
+  const unresolved = Array.from(this._state.items.values()).filter((item) => interestScores.scoreItem(item) === null);
+  const pendingIds = new Set(this._scoringPendingById.keys());
+  this._state.scoringError = unresolved.some((item) => !pendingIds.has(item.id));
+  if (!this._state.scoringError) this._scoringFailureItems = [];
+  this._refreshProjection();
+  if (this._state.scoringError) this._showScoringUnavailable();
 }
 
+async _resolveVectorsTracked(items) {
+  this._scoringPendingById ??= new Map();
+  const prior = new Set(items.map((item) => this._scoringPendingById.get(item.id)).filter(Boolean));
+  const request = prior.size
+    ? Promise.allSettled(prior).then(() => interestScores.resolveVectors(items))
+    : interestScores.resolveVectors(items);
+  for (const item of items) this._scoringPendingById.set(item.id, request);
+  try {
+    return await request;
+  } finally { for (const item of items) if (this._scoringPendingById.get(item.id) === request) this._scoringPendingById.delete(item.id); }
+}
 async _resolveLoadedScores() {
   let unresolved = Array.from(this._state.items.values()).filter((item) => interestScores.scoreItem(item) === null);
   if (!unresolved.length) { this._refreshProjection(); return; }
-  for (const item of unresolved) { const card = this._state.cards.get(item.id); if (card) card.hidden = true; }
+  if (this._state.filterEnabled) for (const item of unresolved) { const card = this._state.cards.get(item.id); if (card) card.hidden = true; }
   if (this._state.scoringError) { this._showScoringUnavailable(); return; }
-  if (this._pendingScoringPromise) {
-    await this._pendingScoringPromise;
+  if (this._scoringPendingById?.size) {
+    await this._waitForPendingScoring();
     if (this._state.scoringError) { this._showScoringUnavailable(); return; }
     unresolved = Array.from(this._state.items.values()).filter((item) => interestScores.scoreItem(item) === null);
     if (!unresolved.length) {
@@ -255,8 +291,9 @@ async _resolveLoadedScores() {
     }
   }
   try {
-    await interestScores.resolveVectors(unresolved);
-    this._state.scoringError = Array.from(this._state.items.values()).some((item) => interestScores.scoreItem(item) === null);
+    await this._resolveVectorsTracked(unresolved);
+    const pendingIds = new Set(this._scoringPendingById.keys());
+    this._state.scoringError = Array.from(this._state.items.values()).some((item) => interestScores.scoreItem(item) === null && !pendingIds.has(item.id));
     if (this._state.scoringError) this._showScoringUnavailable();
     else {
       this._refreshProjection();
@@ -286,9 +323,10 @@ async _retryScoringVectors() {
   const unresolved = Array.from(this._state.items.values()).filter((item) => interestScores.scoreItem(item) === null);
   this._setBusy(true);
   try {
-    await interestScores.resolveVectors(unresolved);
-    this._state.scoringError = Array.from(this._state.items.values()).some((item) => interestScores.scoreItem(item) === null);
-    this._scoringFailureItems = this._state.scoringError ? Array.from(this._state.items.values()).filter((item) => interestScores.scoreItem(item) === null) : [];
+    await this._resolveVectorsTracked(unresolved);
+    const pendingIds = new Set(this._scoringPendingById.keys());
+    this._state.scoringError = Array.from(this._state.items.values()).some((item) => interestScores.scoreItem(item) === null && !pendingIds.has(item.id));
+    this._scoringFailureItems = this._state.scoringError ? Array.from(this._state.items.values()).filter((item) => interestScores.scoreItem(item) === null && !pendingIds.has(item.id)) : [];
     if (!this._state.scoringError) this._refreshProjection();
   } catch (error) {
     console.error(error);
@@ -315,11 +353,36 @@ _appendItems(items) { const fragment = document.createDocumentFragment(); const 
  * @param {Mindstream_Shared_Api_Feed_Item} item
  * @returns {Promise<unknown>}
  */
-async _recordAttention(payload, item) { try { const items = [item, ...Array.from(this._state.items.values()).filter((entry) => entry.id !== item.id)]; await interestScores.resolveVectors(items); this._state.scoringError = Array.from(this._state.items.values()).some((entry) => interestScores.scoreItem(entry) === null); if (interestScores.scoreItem(item) === null) throw new Error(`Scoring vector is unavailable for publication ${item.id}.`); await interestScores.recordAttention(payload, item, { items }); const status = this._state.cards.get(item.id)?.querySelector('.feed-reading-status'); if (status) { status.hidden = false; if (status.textContent !== 'Original opened') status.textContent = payload.type === 'source_click' ? 'Original opened' : 'Overview read'; } this._refreshProjection(); if (this._state.scoringError) this._showScoringUnavailable(); } catch (error) { console.error(error); this._state.scoringError = true; this._updateStatus('Articles loaded, but interest scores are unavailable.'); throw error; } }
+async _recordAttention(payload, item) {
+  try {
+    if (interestScores.scoreItem(item) === null) {
+      this._attentionVectorRequests ??= new Map();
+      let pending = this._attentionVectorRequests.get(item.id);
+      if (!pending) {
+        pending = interestScores.resolveVectors([item]);
+        this._attentionVectorRequests.set(item.id, pending);
+        void pending.then(() => { if (this._attentionVectorRequests.get(item.id) === pending) this._attentionVectorRequests.delete(item.id); }, () => { if (this._attentionVectorRequests.get(item.id) === pending) this._attentionVectorRequests.delete(item.id); });
+      }
+      await pending;
+    }
+    if (interestScores.scoreItem(item) === null) throw new Error(`Scoring vector is unavailable for publication ${item.id}.`);
+    await interestScores.recordAttention(payload, item, { items: Array.from(this._state.items.values()) });
+    const status = this._state.cards.get(item.id)?.querySelector('.feed-reading-status');
+    if (status) { status.hidden = false; if (status.textContent !== 'Original opened') status.textContent = payload.type === 'source_click' ? 'Original opened' : 'Overview read'; }
+    this._refreshProjection();
+    const unresolved = Array.from(this._state.items.values()).filter((entry) => interestScores.scoreItem(entry) === null);
+    if (unresolved.length && this._hasInterestProfile()) void this._resolveLoadedScores();
+  } catch (error) {
+    console.error(error);
+    this._state.scoringError = true;
+    this._updateStatus('Articles loaded, but interest scores are unavailable.');
+    throw error;
+  }
+}
       /**
  * @returns {unknown}
  */
-_refreshProjection() { if (!this._state.attentionReady) return; const allScores = []; const unresolved = []; for (const [pubId, item] of this._state.items) { const score = interestScores.getScore(pubId, item.scoringVectorRevision) ?? interestScores.scoreItem(item); if (score === null) unresolved.push(pubId); else allScores.push({ pubId, score }); } if (unresolved.length && this._hasInterestProfile() && this._state.filterEnabled && !this._state.permalinkId) return; if (!allScores.length) { for (const [pubId, marker] of this._state.markers) { marker.root.hidden = true; marker.value.hidden = true; marker.card.hidden = pubId !== this._state.permalinkId && this._hasInterestProfile() && this._state.filterEnabled; } if (this._state.scoringError) this._showScoringUnavailable(); return; } const result = this._state.manualThreshold === null ? interestIndicator.resolveTopInterestRange(allScores) : interestIndicator.resolveTopInterestRangeManual(allScores, this._state.manualThreshold); this._state.resolvedThresholdPercent = result.threshold * 100; const scoreById = new Map(allScores.map(({ pubId, score }) => [pubId, score])); for (const [pubId, marker] of this._state.markers) { const itemScore = scoreById.get(pubId); if (itemScore === undefined) { marker.root.hidden = true; marker.value.hidden = true; marker.card.hidden = pubId !== this._state.permalinkId && this._hasInterestProfile() && this._state.filterEnabled; continue; } marker.root.hidden = !this._hasInterestProfile(); marker.value.hidden = !this._hasInterestProfile(); marker.card.classList.toggle('feed-card--unscored', !this._hasInterestProfile()); const percent = interestIndicator.scoreToPercent(itemScore); marker.fill.style.height = `${percent}%`; marker.value.textContent = `${percent}%`; marker.value.title = 'Match to your reading interests'; const top = result.topIds.has(pubId); marker.root.classList.toggle('interest-marker--top', top); marker.value.classList.toggle('interest-marker__value--top', top); marker.card.hidden = pubId !== this._state.permalinkId && !interestFilter.shouldShowPublication({ enabled: this._state.filterEnabled, hasInterestProfile: this._hasInterestProfile(), score: itemScore, thresholdPercent: this._state.resolvedThresholdPercent }); } if (this._loadFailed) this._showLoadFailure(); else if (this._state.scoringError) this._showScoringUnavailable(); else if (this._state.done && !this._hasVisibleCards() && this._hasInterestProfile() && this._state.filterEnabled) this._showFilteredEmptyStatus(); else this._updateStatus(''); }
+_refreshProjection() { if (!this._state.attentionReady) return; const allScores = []; const unresolved = []; for (const [pubId, item] of this._state.items) { const score = interestScores.getScore(pubId, item.scoringVectorRevision) ?? interestScores.scoreItem(item); if (score === null) unresolved.push(pubId); else allScores.push({ pubId, score }); } if (unresolved.length && this._hasInterestProfile() && this._state.filterEnabled && !this._state.permalinkId) return; if (!allScores.length) { for (const [pubId, marker] of this._state.markers) { marker.root.hidden = true; marker.value.hidden = true; marker.card.hidden = pubId !== this._state.permalinkId && this._hasInterestProfile() && this._state.filterEnabled; } if (this._state.scoringError) this._showScoringUnavailable(); else if (!this._state.loading) this._updateStatus(this._state.done && this._state.items.size ? 'You’re all caught up.' : ''); return; } const result = this._state.manualThreshold === null ? interestIndicator.resolveTopInterestRange(allScores) : interestIndicator.resolveTopInterestRangeManual(allScores, this._state.manualThreshold); this._state.resolvedThresholdPercent = result.threshold * 100; const scoreById = new Map(allScores.map(({ pubId, score }) => [pubId, score])); for (const [pubId, marker] of this._state.markers) { const itemScore = scoreById.get(pubId); if (itemScore === undefined) { marker.root.hidden = true; marker.value.hidden = true; marker.card.hidden = pubId !== this._state.permalinkId && this._hasInterestProfile() && this._state.filterEnabled; continue; } marker.root.hidden = !this._hasInterestProfile(); marker.value.hidden = !this._hasInterestProfile(); marker.card.classList.toggle('feed-card--unscored', !this._hasInterestProfile()); const percent = interestIndicator.scoreToPercent(itemScore); marker.fill.style.height = `${percent}%`; marker.value.textContent = `${percent}%`; marker.value.title = 'Match to your reading interests'; const top = result.topIds.has(pubId); marker.root.classList.toggle('interest-marker--top', top); marker.value.classList.toggle('interest-marker__value--top', top); marker.card.hidden = pubId !== this._state.permalinkId && !interestFilter.shouldShowPublication({ enabled: this._state.filterEnabled, hasInterestProfile: this._hasInterestProfile(), score: itemScore, thresholdPercent: this._state.resolvedThresholdPercent }); } if (this._loadFailed) this._showLoadFailure(); else if (this._state.scoringError) this._showScoringUnavailable(); else if (this._state.done && !this._hasVisibleCards() && this._hasInterestProfile() && this._state.filterEnabled) this._showFilteredEmptyStatus(); else this._updateStatus(''); }
       /**
  * @returns {unknown}
  */
@@ -328,7 +391,7 @@ _render() { const header = document.createElement('section'); header.className =
  * @param {Mindstream_Shared_Api_Feed_Item} item
  * @returns {unknown}
  */
-_renderItem(item) { const source = item.sourceCode ? this._state.sources.get(item.sourceCode) : null; const card = document.createElement('article'); card.className = 'feed-card'; card.id = `publication-${item.id}`; const cardHeader = document.createElement('header'); cardHeader.className = 'feed-card-header'; const meta = document.createElement('div'); meta.className = 'feed-meta'; const sourceLink = document.createElement('a'); sourceLink.className = 'feed-source'; sourceLink.href = source?.url || '#'; sourceLink.target = '_blank'; sourceLink.rel = 'noopener noreferrer'; sourceLink.textContent = source?.name || item.sourceCode || 'Unknown source'; const date = document.createElement('div'); date.className = 'feed-date'; date.textContent = this._formatDate(item.publishedAt); meta.append(sourceLink, date); const headerActions = document.createElement('div'); headerActions.className = 'feed-card-actions'; const open = document.createElement('a'); open.className = 'feed-action-link'; open.href = item.url; open.target = '_blank'; open.rel = 'noopener noreferrer'; open.textContent = '↗'; open.setAttribute('aria-label', 'Open original publication'); open.title = 'Open original publication'; open.addEventListener('click', () => this._recordAttention({ type: 'source_click', pubId: item.id }, item).catch(console.error)); const permalink = document.createElement('a'); permalink.className = 'feed-action-link'; permalink.href = new browser.URL(`/?publication=${item.id}`, browser.getLocation().origin).toString(); permalink.textContent = '⌁'; permalink.setAttribute('aria-label', 'Open publication permalink'); permalink.title = 'Open publication permalink'; headerActions.append(open, permalink); cardHeader.append(meta, headerActions); const title = document.createElement('h2'); title.className = 'feed-item-title'; title.textContent = item.title || 'Untitled publication'; const annotation = document.createElement('p'); annotation.className = 'feed-annotation'; annotation.textContent = item.annotation; const content = document.createElement('div'); content.className = 'feed-body-content'; content.append(title, annotation); const marker = document.createElement('div'); marker.className = 'interest-marker'; const fill = document.createElement('div'); fill.className = 'interest-marker__fill'; marker.append(fill); const value = document.createElement('div'); value.className = 'interest-marker__value'; const body = document.createElement('div'); body.className = 'feed-body'; body.append(marker, value, content); const details = document.createElement('details'); details.className = 'feed-details'; details.open = this._state.permalinkId === item.id; const summary = document.createElement('summary'); summary.textContent = 'Read overview'; const overview = document.createElement('p'); overview.textContent = item.overview; const detailsActions = document.createElement('div'); detailsActions.className = 'feed-actions'; const detailsPermalink = document.createElement('a'); detailsPermalink.className = 'feed-action-link'; detailsPermalink.href = permalink.href; detailsPermalink.textContent = 'Article link'; detailsPermalink.setAttribute('aria-label', 'Open publication permalink'); detailsPermalink.title = 'Open publication permalink'; const detailsOpen = document.createElement('a'); detailsOpen.className = 'feed-action-link'; detailsOpen.href = item.url; detailsOpen.target = '_blank'; detailsOpen.rel = 'noopener noreferrer'; detailsOpen.textContent = 'Read original ↗'; detailsOpen.setAttribute('aria-label', 'Open original publication'); detailsOpen.title = 'Open original publication'; detailsOpen.addEventListener('click', () => this._recordAttention({ type: 'source_click', pubId: item.id }, item).catch(console.error)); const close = document.createElement('button'); close.className = 'feed-action-button'; close.type = 'button'; close.textContent = 'Close'; close.setAttribute('aria-label', 'Close overview'); close.title = 'Close overview'; close.addEventListener('click', () => { details.open = false; summary.focus(); }); details.addEventListener('toggle', () => { if (details.open) this._recordAttention({ type: 'overview_open', pubId: item.id }, item).catch(console.error); }); detailsActions.append(detailsPermalink, detailsOpen, close); details.append(summary, overview, detailsActions); const readingStatus = document.createElement('p'); readingStatus.className = 'feed-reading-status'; readingStatus.hidden = true; card.append(cardHeader, body, details, readingStatus); this._state.markers.set(item.id, { card, root: marker, fill, value }); return card; }
+_renderItem(item) { const source = item.sourceCode ? this._state.sources.get(item.sourceCode) : null; const card = document.createElement('article'); card.className = 'feed-card'; card.id = `publication-${item.id}`; const cardHeader = document.createElement('header'); cardHeader.className = 'feed-card-header'; const meta = document.createElement('div'); meta.className = 'feed-meta'; const sourceLink = document.createElement('a'); sourceLink.className = 'feed-source'; sourceLink.href = source?.url || '#'; sourceLink.target = '_blank'; sourceLink.rel = 'noopener noreferrer'; sourceLink.textContent = source?.name || item.sourceCode || 'Unknown source'; const date = document.createElement('div'); date.className = 'feed-date'; date.textContent = this._formatDate(item.publishedAt); meta.append(sourceLink, date); const headerActions = document.createElement('div'); headerActions.className = 'feed-card-actions'; const open = document.createElement('a'); open.className = 'feed-action-link'; open.href = item.url; open.target = '_blank'; open.rel = 'noopener noreferrer'; open.textContent = '↗'; open.setAttribute('aria-label', 'Open original publication'); open.title = 'Open original publication'; open.addEventListener('click', () => this._recordAttention({ type: 'source_click', pubId: item.id }, item).catch(console.error)); const permalink = document.createElement('a'); permalink.className = 'feed-action-link'; permalink.href = new browser.URL(`/?publication=${item.id}`, browser.getLocation().origin).toString(); permalink.textContent = '⌁'; permalink.setAttribute('aria-label', 'Open publication permalink'); permalink.title = 'Open publication permalink'; headerActions.append(open, permalink); cardHeader.append(meta, headerActions); const title = document.createElement('h2'); title.className = 'feed-item-title'; title.textContent = item.title || 'Untitled publication'; const annotation = document.createElement('p'); annotation.className = 'feed-annotation'; annotation.textContent = item.annotation; const content = document.createElement('div'); content.className = 'feed-body-content'; content.append(title, annotation); const marker = document.createElement('div'); marker.className = 'interest-marker'; const fill = document.createElement('div'); fill.className = 'interest-marker__fill'; marker.append(fill); const value = document.createElement('div'); value.className = 'interest-marker__value'; const body = document.createElement('div'); body.className = 'feed-body'; body.append(marker, value, content); const details = document.createElement('details'); details.className = 'feed-details'; details.open = this._state.permalinkId === item.id; const summary = document.createElement('summary'); summary.textContent = 'Read overview'; const overview = document.createElement('p'); overview.textContent = item.overview; const detailsActions = document.createElement('div'); detailsActions.className = 'feed-actions'; const detailsPermalink = document.createElement('a'); detailsPermalink.className = 'feed-action-link'; detailsPermalink.href = permalink.href; detailsPermalink.textContent = '⌁'; detailsPermalink.setAttribute('aria-label', 'Open publication permalink'); detailsPermalink.title = 'Open publication permalink'; const detailsOpen = document.createElement('a'); detailsOpen.className = 'feed-action-link'; detailsOpen.href = item.url; detailsOpen.target = '_blank'; detailsOpen.rel = 'noopener noreferrer'; detailsOpen.textContent = '↗'; detailsOpen.setAttribute('aria-label', 'Open original publication'); detailsOpen.title = 'Open original publication'; detailsOpen.addEventListener('click', () => this._recordAttention({ type: 'source_click', pubId: item.id }, item).catch(console.error)); const close = document.createElement('button'); close.className = 'feed-action-button'; close.type = 'button'; close.textContent = '×'; close.setAttribute('aria-label', 'Close overview'); close.title = 'Close overview'; close.addEventListener('click', () => { details.open = false; summary.focus(); }); summary.addEventListener('click', () => { if (!details.open) this._recordAttention({ type: 'overview_open', pubId: item.id }, item).catch(console.error); }); detailsActions.append(detailsPermalink, detailsOpen, close); details.append(summary, overview, detailsActions); const readingStatus = document.createElement('p'); readingStatus.className = 'feed-reading-status'; readingStatus.hidden = true; card.append(cardHeader, body, details, readingStatus); this._state.markers.set(item.id, { card, root: marker, fill, value }); return card; }
       /**
  * @returns {unknown}
  */
@@ -336,7 +399,7 @@ _saveSettings() { try { this._state.manualThreshold === null ? storage().removeI
       /**
  * @returns {unknown}
  */
-_showFilteredEmptyStatus() { this._status.textContent = `No publications match your interests at ${Math.round(this._state.resolvedThresholdPercent)}% or above.`; const button = document.createElement('button'); button.className = 'feed-status__action'; button.type = 'button'; button.textContent = 'Show all'; button.title = 'Show all publications'; button.addEventListener('click', () => { this._setFilterEnabled(false); }); this._status.append(button); this._status.hidden = false; }
+_showFilteredEmptyStatus() { this._status.textContent = `No publications match your interests at ${Math.round(this._state.resolvedThresholdPercent)}% or above.`; const button = document.createElement('button'); button.className = 'feed-status__action'; button.type = 'button'; button.textContent = '◉'; button.setAttribute('aria-label', 'Show all publications'); button.title = 'Show all publications'; button.addEventListener('click', () => { this._setFilterEnabled(false); }); this._status.append(button); this._status.hidden = false; }
       /**
  * @param {unknown} text
  * @returns {unknown}
