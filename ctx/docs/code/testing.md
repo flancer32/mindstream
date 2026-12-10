@@ -1,8 +1,8 @@
 # Code Testing — Invariants
 
 - Path: `ctx/docs/code/testing.md`
-- Template Version: `20260619`
-- Changed: `20261207`
+- Template Version: `20261205`
+- Changed: `20261210`
 
 ## Purpose
 
@@ -16,6 +16,8 @@ behavior through bounded observations against applicable specifications in the
 not establish product conformance. Select checks for the changed responsibility
 and report their scope, missing prerequisites and remaining coverage; preserve the
 specific project requirements below.
+
+Tests exercise product behavior, verification assesses implementation and tests against accepted context, and readiness checks assess a specific operational action. Report each command's actual purpose and evidence limits; operational readiness requirements belong to the Environment level.
 
 Stable publication-addressing behavior must be covered at the backend read-model boundary, the browser transport boundary, and the card presentation boundary, including rejection of an invalid publication identifier, matching header and Overview link actions, and the expanded permalink overview.
 

@@ -1,7 +1,7 @@
 # Architecture Supervision
 
 - Path: `ctx/docs/architecture/supervision.md`
-- Template Version: `20260605`
+- Template Version: `20260702`
 - Changed: `20260619`
 
 ## Purpose

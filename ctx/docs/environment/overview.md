@@ -1,7 +1,7 @@
 # Environment Overview
 
 - Path: `ctx/docs/environment/overview.md`
-- Template Version: `20260605`
+- Template Version: `20261205`
 - Changed: `20260619`
 
 ## Purpose

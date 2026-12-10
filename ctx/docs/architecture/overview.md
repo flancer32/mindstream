@@ -1,7 +1,7 @@
 # Mindstream — Architecture Overview
 
 - Path: `ctx/docs/architecture/overview.md`
-- Template Version: `20260619`
+- Template Version: `20260702`
 - Changed: `20260727`
 
 ## Purpose

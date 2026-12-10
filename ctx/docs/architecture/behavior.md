@@ -1,7 +1,7 @@
 # Architecture Behavior
 
 - Path: `ctx/docs/architecture/behavior.md`
-- Template Version: `20260605`
+- Template Version: `20261105`
 - Changed: `20260829`
 
 ## Purpose

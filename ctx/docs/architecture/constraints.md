@@ -1,8 +1,8 @@
 # Architecture Constraints
 
 - Path: `ctx/docs/architecture/constraints.md`
-- Template Version: `20260605`
-- Changed: `20260619`
+- Template Version: `20260702`
+- Changed: `20261210`
 
 ## Purpose
 
@@ -29,3 +29,7 @@ The following always require human approval:
 - new persistent state
 - new external integrations
 - new major system boundaries
+
+## Human Review Use
+
+Check whether a proposed change preserves the one-way pipeline and explicit storage authority, respects product and integration boundaries, and requires approval under the change constraints above.

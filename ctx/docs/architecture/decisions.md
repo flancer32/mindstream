@@ -1,8 +1,8 @@
 # Architecture Decisions
 
 - Path: `ctx/docs/architecture/decisions.md`
-- Template Version: `20260605`
-- Changed: `20260619`
+- Template Version: `20261118`
+- Changed: `20261210`
 
 ## Purpose
 
@@ -13,10 +13,10 @@ Record durable architecture decisions in a short ADR-like form.
 Use short entries that contain:
 
 - the decision
-- rejected alternatives
 - reasoning
+- rejected alternatives only when they remain active design constraints
 
-Keep only durable architecture decisions here.
+Keep only current decisions and relevant rationale here. Git preserves superseded decisions.
 
 Do not use this document as a changelog or backlog.
 

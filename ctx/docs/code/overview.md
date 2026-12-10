@@ -1,7 +1,7 @@
 # Code Layer — Overview
 
 - Path: `ctx/docs/code/overview.md`
-- Template Version: `20260619`
+- Template Version: `20261205`
 - Changed: `20261124`
 
 ## Purpose
