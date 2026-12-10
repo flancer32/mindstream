@@ -139,12 +139,6 @@ mindstream-feed#feed {
   margin: 0;
 }
 
-.feed-subtitle {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.95rem;
-}
-
 .identity-menu {
   position: relative;
   display: inline-flex;
