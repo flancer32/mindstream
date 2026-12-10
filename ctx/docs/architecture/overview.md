@@ -2,13 +2,15 @@
 
 - Path: `ctx/docs/architecture/overview.md`
 - Template Version: `20260702`
-- Changed: `20260727`
+- Changed: `20261210`
 
 ## Purpose
 
 This document defines the architectural form of the Mindstream MVP: its architectural axes, contours, the boundary between the system and the external environment, and the base flow invariants, without moving into implementation, API, SQL, or user interface details.
 
 The architecture is derived from product meaning and MVP constraints and does not introduce new product entities.
+
+For architectural boundaries, behavior, state authority, integrations, decisions, and supervision, follow the document map in [AGENTS.md](AGENTS.md).
 
 ---
 

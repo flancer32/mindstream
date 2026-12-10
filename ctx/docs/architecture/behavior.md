@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/architecture/behavior.md`
 - Template Version: `20261105`
-- Changed: `20260829`
+- Changed: `20261210`
 
 ## Purpose
 
@@ -37,6 +37,8 @@ For the main flows:
 Architectural failure handling is expected to keep ingestion, enrichment, and attention processing isolated enough that one failing route does not silently redefine system truth.
 
 Recovery should preserve traceability back to authoritative stored state rather than normalize inconsistent derived artifacts.
+
+Describe visible failure behavior and handling required by accepted requirements, demonstrated problems, or meaningful identified risks. Preserve security, integrity, and accepted invariants; do not introduce speculative recovery mechanisms.
 
 ## Product Dependency
 

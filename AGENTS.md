@@ -2,7 +2,7 @@
 
 - Path: `AGENTS.md`
 - Template Version: `20261114`
-- Changed: `20261123`
+- Changed: `20261210`
 
 ## Boundary
 
@@ -17,6 +17,8 @@ A task may cover multiple repositories. Coordinate affected contracts and consum
 ## Development Policy
 
 Default to Rapid Evolution by Default, Reliability by Requirement: deliver the essential happy path for fast feedback, fail visibly on unexpected conditions, and avoid speculative defenses and backward compatibility unless justified by accepted requirements, demonstrated problems, or meaningful identified risks. Verify essential contracts and increase verification when risk or observed defects justify it. Accepted context defines the target; humans determine acceptable risk and may strengthen or replace this default. Preserve security, integrity, and explicit invariants. Consult the `adsm-ctx` skill for the policy.
+
+Make meaningful transitions and failures observable in proportion to the feature and its risks, so feedback identifies the last successful boundary and known cause. Distinguish unknown outcomes from demonstrated success or failure.
 
 This default includes fresh integration of trusted, actively developed first-party dependencies without separate opt-in. Accepted requirements or human instructions may override it; preserve required security, integrity, offline operation, and reproducibility, particularly for releases and deployments. Follow the skill's dependency guidance.
 

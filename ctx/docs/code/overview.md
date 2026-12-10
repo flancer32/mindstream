@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/code/overview.md`
 - Template Version: `20261205`
-- Changed: `20261124`
+- Changed: `20261210`
 
 ## Purpose
 
@@ -11,6 +11,8 @@ This document describes the **meaning, role, and stable form of the code layer**
 Its purpose is to define **what counts as the code layer as a system object**, regardless of the current development iteration, task set, or agent composition.
 
 The document does not define procedures or agent behavior. It defines **code-form invariants** within which iterative implementation may happen.
+
+The [code document map](AGENTS.md) routes engineering and package-related constraints; [testing.md](testing.md) owns executable test conventions and their verification boundary.
 
 ---
 

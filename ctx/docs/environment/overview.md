@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/environment/overview.md`
 - Template Version: `20261205`
-- Changed: `20260619`
+- Changed: `20261210`
 
 ## Purpose
 
@@ -13,6 +13,8 @@ Describe the runtime and operational environment required by the system.
 The project runs as a Node.js-based application with server-side execution, browser-delivered web assets, and supporting data storage infrastructure.
 
 Operationally, the environment separates local development concerns, runtime web-serving concerns, and persistent database-backed processing concerns.
+
+Runtime prerequisites and deployment constraints are specified in [runtime.md](runtime.md) and [deployment.md](deployment.md), respectively.
 
 ## External Dependencies
 
