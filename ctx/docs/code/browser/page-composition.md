@@ -18,7 +18,7 @@ Connects the browser page to its layout regions and widgets.
 
 The `mindstream-feed` element owns the layout. It contains one `mindstream-identity-menu` as a labeled header control and renders publication cards as feed data arrives.
 
-The product title is a home link to `/`. It remains available on both the paginated feed and a focused permalink view, so a focused card never removes the reader's return path to the feed.
+The About icon sits at the left edge of the header, immediately before the product title. The title is a home link to `/`. Both remain available on the paginated feed and a focused permalink view.
 
 Interest threshold changes flow from Identity Menu to Feed. Score calculation and publication visibility never flow back into the menu as a second threshold; the menu reflects only the manual value or automatic mode.
 

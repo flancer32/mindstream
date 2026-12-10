@@ -10,6 +10,7 @@ class Element {
   getAttribute(/** @type {string} */ name) { return this.attributes.get(name) ?? null; }
   remove() { this.removed = true; }
   append(/** @type {Element} */ child) { this.children.push(child); }
+  prepend(/** @type {Element} */ child) { this.children.unshift(child); }
   insertBefore(/** @type {Element} */ child) { this.children.push(...child.children); }
   addEventListener(/** @type {string} */ name, /** @type {() => unknown} */ callback) { this.events.set(name, callback); }
 }
