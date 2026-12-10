@@ -28,16 +28,18 @@ Buttons use recognizable icons rather than visible text labels and share the sam
 
 ## Forms Of Publication Presence
 
-Each publication appears in the MVP in these sequential visual forms:
+Each publication provides these visual forms:
 
 1. title and meta information as the base form of feed presence;
-2. annotation as the mandatory first form of semantic orientation;
-3. overview as the mandatory deeper form opened from the annotation;
+2. annotation as a form of semantic orientation;
+3. overview as a deeper form opened from the annotation;
 4. transition to the original as the applied exit to the external publication.
 
 The publication card header presents source and date as metadata on the left, alongside right-aligned actions for the original publication and the permalink. The same actions remain available in the overview as contextual controls. Opening the permalink presents the same card as the focused reading surface, using the established feed visual language with its overview already open.
 
 Absence of any of these forms is not allowed in the MVP.
+
+The reader may open the original directly from the card without first opening the overview.
 
 ## Annotation And Overview
 
@@ -53,7 +55,7 @@ The fact of transition is counted as a form of user attention and has visual rep
 
 ## Visualization Of User Attention
 
-The UI visually reflects which publications attracted user attention and which forms that attention took, including reading the annotation, reading the overview, and opening the original.
+The UI visually reflects which publications attracted user attention and which forms that attention took: deliberate opening of the overview and opening the original. Reading the annotation is not an attention signal.
 
 Attention visualization applies only to the current user and does not reveal collective statistics.
 

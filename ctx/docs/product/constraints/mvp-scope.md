@@ -46,7 +46,7 @@ Generating embeddings for full publication text is prohibited in the MVP.
 
 ## Attention Signals
 
-The MVP records only positive attention signals, including reading an annotation, reading an overview, and opening the original publication. Explicit positive publication marking is outside the MVP.
+The MVP records only positive attention signals from deliberately opening an overview or the original publication. Reading an annotation is not an attention signal. Explicit positive publication marking is outside the MVP.
 
 Negative attention signals, dislikes, and negative ratings are prohibited in the MVP.
 

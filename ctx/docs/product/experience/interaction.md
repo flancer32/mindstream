@@ -32,34 +32,27 @@ The user may adjust one local interest threshold that controls bright indicator 
 
 The user reads the publication annotation.
 
-This is the first form of semantic deepening and marks the shift from orientation to attention.
+This is a form of semantic orientation and does not produce an attention signal.
 
 ### Reading The Overview
 
 The user reads the publication overview.
 
-This action reflects a higher level of semantic attention and a deeper stage of reading after the annotation.
+Deliberately opening the overview expresses attention to its semantic content.
 
 ### Opening The Original Publication
 
 The user opens the original external publication.
 
-This action is a form of explicit attention and reflects movement toward the source material.
+This action is a form of explicit attention and reflects movement toward the source material. The reader may open the original without first opening the overview.
 
 ### Opening A Publication Permalink
 
 The user may open or share a stable URL for one processed publication. This action addresses the shared publication representation and does not expose or transfer a personal feed projection.
 
-## Hierarchy Of Attention Actions
+## Attention Actions
 
-The actions that reflect access and attention deepening form an ordered hierarchy of increasing attention:
-
-1. feed orientation;
-2. reading the annotation;
-3. reading the overview;
-4. opening the original publication.
-
-This hierarchy reflects the sequence of user access to a publication and belongs to the applied level, not the architectural processing of attention signals.
+Opening the overview and opening the original are independent attention actions. Opening the original after the overview is a stronger combined expression of attention; the overview is not a prerequisite for opening the original.
 
 ## Missing Actions
 
@@ -78,4 +71,4 @@ This document does not describe UX sequences or user scenarios, visual mechanics
 
 ## Summary
 
-`product/experience/interaction.md` defines the permitted user actions of the Mindstream MVP as a bounded set of applied activity facts that form a hierarchy of access-to-attention forms, without moving into mechanics, implementation, or architecture.
+`product/experience/interaction.md` defines the permitted user actions of the Mindstream MVP as a bounded set of applied activity facts, without moving into mechanics, implementation, or architecture.

@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/use-cases.md`
 - Template Version: `20260605`
-- Changed: `20261207`
+- Changed: `20261210`
 
 ## Purpose
 
@@ -54,7 +54,7 @@ User goal: understand whether a publication is relevant before opening the origi
 
 Participating roles: reader.
 
-Expected product outcome: the user reads annotation and overview representations and decides whether to continue to the original source.
+Expected product outcome: the user can read annotation and overview representations to decide whether to continue to the original source, or open the original directly.
 
 Related domain areas: publication corpus, semantic representation.
 
@@ -100,7 +100,7 @@ Lifecycle position: recurring reading-orientation stage.
 
 - Explore the shared corpus without a profile UUID.
 - Register a profile UUID for attention participation.
-- Read semantic representations of a publication before opening the original source.
+- Read semantic representations of a publication or open the original source directly.
 - Generate positive attention signals through meaningful reading actions.
 - Receive a locally formed feed projection of the shared corpus.
 - Set one local interest threshold for publication highlighting and optional feed hiding.

@@ -64,7 +64,7 @@ Higher-clarity semantic representation used for deeper orientation before openin
 Vector representation of semantic meaning derived from annotation or overview.
 
 **Attention Signal**  
-Positive user interaction fact such as reading an annotation, reading an overview, or opening the original publication.
+Positive user interaction fact such as deliberately opening an overview or the original publication. Reading an annotation is not an attention signal.
 
 **Interest Profile**  
 Browser-local preference state of one user context, restored on startup or initialized with a zero vector if absent. A zero vector is an inactive interest profile; meaningful attention can activate it. This state is distinct from the browser UUID and is never a server-side interest profile.

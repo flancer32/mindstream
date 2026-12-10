@@ -50,26 +50,23 @@ A small feed does not require explanation and is not considered interface degrad
 
 A publication may also be present as the single focused item opened by its permalink, with its overview already open. This is a valid reading form and is independent of the reader's local feed filtering.
 
-For each publication, the following user-experience state forms exist in the MVP and reflect sequential deepening of attention:
+For each publication, the following user-experience state forms exist in the MVP:
 
 - the publication is present in the feed with title and meta information;
 - the annotation has been read;
 - the overview has been read;
 - the original publication has been opened.
 
-These states form an ordered sequence of increasing attention.
-
-This sequence belongs to the applied user experience and does not describe the architectural attention-signal model.
-
-Each later state is possible only after the previous one is reached, and deeper attention does not cancel or replace earlier forms of attention.
+The reader may open the original directly without first opening the overview. Attention to an overview and the original can coexist without replacing either form.
 
 ## User Attention States
 
 Only positive forms of user attention are allowed in the MVP:
 
-- attention recorded at the annotation level;
 - attention recorded at the overview level;
 - attention recorded through opening the original.
+
+Reading the annotation does not record an attention signal.
 
 Absence of attention to a publication is a normal state.
 
