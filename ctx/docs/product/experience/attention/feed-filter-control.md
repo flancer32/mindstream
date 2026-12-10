@@ -12,6 +12,8 @@ Defines the reader-facing toggle that hides already loaded publications below th
 
 Hiding is enabled by default. It has no independent numeric value. The displayed percentage, range adjustment, one-percent steps, and automatic reset all belong to the unified interest-threshold control defined in `threshold-control.md`.
 
+One icon-only button in the feed header toggles hiding. It occupies the same place in both states and uses distinct icons for enabled and disabled filtering; its accessible name and hint describe the available action. The existing settings control reflects the same saved state.
+
 A publication is shown when its local score is equal to or above the active threshold. That exact comparison also determines bright highlighting, including equality at the boundary.
 
 ## Profile And Highlighting Relationship

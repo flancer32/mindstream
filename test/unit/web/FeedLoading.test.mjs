@@ -15,7 +15,7 @@ class Element {
 
 async function setup(/** @type {object} */ transport, href = 'https://mindstream.test/', hasInterestProfile = false, scoreItem = () => null) {
   const container = await createTestContainer();
-  container.register('Mindstream_Web_Platform_Browser$', {HTMLElement: Element, URL, getLocation: () => ({href, origin: new URL(href).origin}), document: {createElement: () => new Element(), createDocumentFragment: () => new Element()}});
+  container.register('Mindstream_Web_Platform_Browser$', {HTMLElement: Element, URL, getLocation: () => ({href, origin: new URL(href).origin}), document: {createElement: () => new Element(), createElementNS: () => new Element(), createDocumentFragment: () => new Element()}});
   container.register('Mindstream_Web_Transport_Feed$', transport);
   container.register('Mindstream_Web_InterestFilter$', {defaults: {enabled: false}});
   container.register('Mindstream_Web_InterestIndicator$', {});
@@ -118,6 +118,25 @@ test('feed without an interest profile renders without requesting scoring vector
   assert.equal(feed._state.items.has(1), true);
   assert.equal(vectorRequests, 0);
   assert.equal(feed._state.scoringError, false);
+});
+
+test('header filter button and settings share one saved filter state', async () => {
+  const feed = await setup({}, 'https://mindstream.test/', false);
+  feed._identityMenu = {};
+  feed._filterButton = new Element();
+  feed._filterOffMark = new Element();
+  let saved = 0;
+  feed._saveSettings = () => { saved++; };
+
+  feed._setFilterEnabled(true);
+  assert.equal(feed._identityMenu.filterEnabled, true);
+  assert.equal(feed._filterButton.getAttribute('aria-pressed'), 'true');
+  assert.equal(feed._filterOffMark.style.display, 'none');
+  feed._setFilterEnabled(false);
+  assert.equal(feed._identityMenu.filterEnabled, false);
+  assert.equal(feed._filterButton.getAttribute('aria-pressed'), 'false');
+  assert.equal(feed._filterOffMark.style.display, '');
+  assert.equal(saved, 2);
 });
 
 test('active profile with hiding disabled loads vectors without delaying feed publication', async () => {

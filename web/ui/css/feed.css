@@ -68,7 +68,8 @@ mindstream-feed#feed {
   gap: 8px;
 }
 
-.feed-refresh {
+.feed-refresh,
+.feed-filter {
   width: 44px;
   height: 44px;
   border: 1px solid var(--border);
@@ -80,9 +81,23 @@ mindstream-feed#feed {
 }
 
 .feed-refresh:hover,
-.feed-refresh:focus {
+.feed-refresh:focus,
+.feed-filter:hover,
+.feed-filter:focus {
   color: var(--accent);
   border-color: var(--accent);
+}
+
+.feed-filter svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .feed-refresh__icon {
@@ -185,17 +200,6 @@ mindstream-feed#feed {
   border-color: var(--accent);
   background: rgba(0, 0, 0, 0.04);
   outline: none;
-}
-
-.identity-menu--filter-enabled .identity-menu__toggle::after {
-  content: '';
-  position: absolute;
-  right: 4px;
-  top: 4px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: currentColor;
 }
 
 .identity-menu__panel {

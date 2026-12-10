@@ -95,7 +95,7 @@ test('reading settings occupy the header with a viewport-positioned panel', asyn
 
   assert.match(content, /\.identity-menu\s*\{[^}]*position:\s*relative\s*;/u);
   assert.match(content, /\.identity-menu__panel\s*\{[^}]*position:\s*fixed\s*;/u);
-  assert.match(content, /\.identity-menu--filter-enabled \.identity-menu__toggle/u);
+  assert.match(content, /\.feed-filter svg/u);
 });
 
 test('about dialog uses a compact mobile header layout', async () => {

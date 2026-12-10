@@ -134,6 +134,24 @@ _setBusy(busy) {
   if (this._refreshButton) this._refreshButton.disabled = busy;
 }
 
+_setFilterEnabled(enabled) {
+  this._state.filterEnabled = enabled;
+  this._identityMenu.filterEnabled = enabled;
+  this._syncFilterButton();
+  this._saveSettings();
+  if (enabled && this._hasInterestProfile()) void this._resolveLoadedScores();
+  else { this._refreshProjection(); this._observePagination(); }
+}
+
+_syncFilterButton() {
+  if (!this._filterButton) return;
+  const enabled = this._state.filterEnabled;
+  this._filterButton.setAttribute('aria-pressed', String(enabled));
+  this._filterButton.setAttribute('aria-label', enabled ? 'Disable interest filter' : 'Enable interest filter');
+  this._filterButton.title = enabled ? 'Disable interest filter' : 'Enable interest filter';
+  this._filterOffMark.style.display = enabled ? 'none' : '';
+}
+
 _showLoadFailure() {
   this._updateStatus(this._state.items.size ? 'Could not load more articles. You can keep reading.' : 'Could not load articles. Check your connection and try again.');
   const retry = document.createElement('button');
@@ -267,7 +285,7 @@ _refreshProjection() { if (!this._state.attentionReady) return; const allScores 
       /**
  * @returns {unknown}
  */
-_render() { const header = document.createElement('section'); header.className = 'feed-header'; const top = document.createElement('div'); top.className = 'feed-header-top'; const text = document.createElement('div'); text.className = 'feed-header-text'; const homeLink = document.createElement('a'); homeLink.className = 'feed-home-link'; homeLink.href = '/'; homeLink.setAttribute('aria-label', 'Return to Mindstream Feed'); const title = document.createElement('h1'); title.className = 'feed-title'; title.textContent = 'Mindstream'; const subtitle = document.createElement('p'); subtitle.className = 'feed-subtitle'; subtitle.textContent = 'Find your next worthwhile read.'; homeLink.append(title, subtitle); text.append(homeLink); this._identityMenu = document.createElement('mindstream-identity-menu'); this._identityMenu.filterEnabled = this._state.filterEnabled; this._identityMenu.thresholdPercent = this._state.manualThreshold; this._identityMenu.addEventListener('interest-settings-change', (event) => { this._state.filterEnabled = event.detail.filterEnabled; this._state.manualThreshold = normalizeThreshold(event.detail.thresholdPercent); this._saveSettings(); if (this._state.filterEnabled && this._hasInterestProfile()) this._resolveLoadedScores(); else this._refreshProjection(); }); const actions = document.createElement('div'); actions.className = 'feed-header-actions'; this._refreshButton = document.createElement('button'); this._refreshButton.type = 'button'; this._refreshButton.className = 'feed-refresh'; const refreshIcon = document.createElement('span'); refreshIcon.className = 'feed-refresh__icon'; refreshIcon.textContent = '↻'; refreshIcon.setAttribute('aria-hidden', 'true'); this._refreshButton.append(refreshIcon); this._refreshButton.setAttribute('aria-label', 'Refresh'); this._refreshButton.title = 'Refresh'; this._refreshButton.addEventListener('click', () => { if (this._state.scoringError) return this._retryScoringVectors(); if (this._loadFailed) { this._loadFailed = false; return this._state.permalinkId ? this._loadInitial() : this._loadMore(); } browser.getLocation().reload(); }); actions.append(this._refreshButton, this._identityMenu); top.append(text, actions); const note = document.createElement('p'); note.className = 'feed-editorial-note'; note.textContent = 'AI summaries · Check the original for full context'; header.append(top, note); this._status = document.createElement('div'); this._status.className = 'feed-status'; this._status.setAttribute('role', 'status'); this._sentinel = document.createElement('div'); this._sentinel.className = 'feed-sentinel'; this.append(header, this._status, this._sentinel); }
+_render() { const header = document.createElement('section'); header.className = 'feed-header'; const top = document.createElement('div'); top.className = 'feed-header-top'; const text = document.createElement('div'); text.className = 'feed-header-text'; const homeLink = document.createElement('a'); homeLink.className = 'feed-home-link'; homeLink.href = '/'; homeLink.setAttribute('aria-label', 'Return to Mindstream Feed'); const title = document.createElement('h1'); title.className = 'feed-title'; title.textContent = 'Mindstream'; const subtitle = document.createElement('p'); subtitle.className = 'feed-subtitle'; subtitle.textContent = 'Find your next worthwhile read.'; homeLink.append(title, subtitle); text.append(homeLink); this._identityMenu = document.createElement('mindstream-identity-menu'); this._identityMenu.filterEnabled = this._state.filterEnabled; this._identityMenu.thresholdPercent = this._state.manualThreshold; this._identityMenu.addEventListener('interest-settings-change', (event) => { this._state.manualThreshold = normalizeThreshold(event.detail.thresholdPercent); this._setFilterEnabled(event.detail.filterEnabled); }); const actions = document.createElement('div'); actions.className = 'feed-header-actions'; this._refreshButton = document.createElement('button'); this._refreshButton.type = 'button'; this._refreshButton.className = 'feed-refresh'; const refreshIcon = document.createElement('span'); refreshIcon.className = 'feed-refresh__icon'; refreshIcon.textContent = '↻'; refreshIcon.setAttribute('aria-hidden', 'true'); this._refreshButton.append(refreshIcon); this._refreshButton.setAttribute('aria-label', 'Refresh'); this._refreshButton.title = 'Refresh'; this._refreshButton.addEventListener('click', () => { if (this._state.scoringError) return this._retryScoringVectors(); if (this._loadFailed) { this._loadFailed = false; return this._state.permalinkId ? this._loadInitial() : this._loadMore(); } browser.getLocation().reload(); }); this._filterButton = document.createElement('button'); this._filterButton.type = 'button'; this._filterButton.className = 'feed-filter'; const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); const funnel = document.createElementNS('http://www.w3.org/2000/svg', 'path'); funnel.setAttribute('d', 'M3 4h18l-7 8v7l-4 2v-9z'); this._filterOffMark = document.createElementNS('http://www.w3.org/2000/svg', 'path'); this._filterOffMark.setAttribute('d', 'M3 3l18 18'); svg.append(funnel, this._filterOffMark); this._filterButton.append(svg); this._syncFilterButton(); this._filterButton.addEventListener('click', () => this._setFilterEnabled(!this._state.filterEnabled)); actions.append(this._refreshButton, this._filterButton, this._identityMenu); top.append(text, actions); const note = document.createElement('p'); note.className = 'feed-editorial-note'; note.textContent = 'AI summaries · Check the original for full context'; header.append(top, note); this._status = document.createElement('div'); this._status.className = 'feed-status'; this._status.setAttribute('role', 'status'); this._sentinel = document.createElement('div'); this._sentinel.className = 'feed-sentinel'; this.append(header, this._status, this._sentinel); }
       /**
  * @param {Mindstream_Shared_Api_Feed_Item} item
  * @returns {unknown}
@@ -280,7 +298,7 @@ _saveSettings() { try { this._state.manualThreshold === null ? storage().removeI
       /**
  * @returns {unknown}
  */
-_showFilteredEmptyStatus() { this._status.textContent = `No publications match your interests at ${Math.round(this._state.resolvedThresholdPercent)}% or above.`; const button = document.createElement('button'); button.className = 'feed-status__action'; button.type = 'button'; button.textContent = 'Show all'; button.title = 'Show all publications'; button.addEventListener('click', () => { this._state.filterEnabled = false; this._identityMenu.filterEnabled = false; this._saveSettings(); this._refreshProjection(); }); this._status.append(button); this._status.hidden = false; }
+_showFilteredEmptyStatus() { this._status.textContent = `No publications match your interests at ${Math.round(this._state.resolvedThresholdPercent)}% or above.`; const button = document.createElement('button'); button.className = 'feed-status__action'; button.type = 'button'; button.textContent = 'Show all'; button.title = 'Show all publications'; button.addEventListener('click', () => { this._setFilterEnabled(false); }); this._status.append(button); this._status.hidden = false; }
       /**
  * @param {unknown} text
  * @returns {unknown}
