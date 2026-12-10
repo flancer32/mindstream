@@ -3,7 +3,9 @@ import test from 'node:test';
 import { createTestContainer } from '../di-node.mjs';
 
 class Element {
-  constructor() { this.hidden = false; this.textContent = ''; this.children = /** @type {Element[]} */ ([]); this.events = new Map(); this.attributes = new Map(); this.className = ''; this.classList = {toggle() {}}; this.style = {}; }
+  constructor() { this.hidden = false; this._text = ''; this.children = /** @type {Element[]} */ ([]); this.events = new Map(); this.attributes = new Map(); this.className = ''; this.classList = {toggle() {}}; this.style = {}; }
+  get textContent() { return this._text; }
+  set textContent(value) { this._text = String(value); this.children = []; }
   setAttribute(/** @type {string} */ name, /** @type {string} */ value) { this.attributes.set(name, value); }
   getAttribute(/** @type {string} */ name) { return this.attributes.get(name) ?? null; }
   append(/** @type {Element} */ child) { this.children.push(child); }
@@ -36,10 +38,11 @@ async function setup(/** @type {object} */ transport, href = 'https://mindstream
 
 test('active filtering keeps a new initial page unpublished while vectors are pending', async () => {
   let releaseVectors;
+  let vectorsReady = false;
   const feed = await setup({
     getPage: async () => ({sources: [], items: [{id: 1}], cursor: null}),
     getScoringVectors: () => new Promise((resolve) => { releaseVectors = resolve; }),
-  }, 'https://mindstream.test/', true);
+  }, 'https://mindstream.test/', true, () => vectorsReady ? 0.5 : null);
   feed._state.filterEnabled = true;
 
   const loading = feed._loadMore();
@@ -47,6 +50,7 @@ test('active filtering keeps a new initial page unpublished while vectors are pe
 
   assert.equal(feed.children.length, 1);
   assert.equal(feed.children[0].hidden, true, 'new card stays hidden until the projection is ready');
+  vectorsReady = true;
   releaseVectors({items: [{publicationId: 1, revision: 'revision-1', vector: Array(1536).fill(0.01)}]});
   await loading;
   assert.equal(feed.children[0].hidden, false, 'completed projection publishes the card');
@@ -55,12 +59,13 @@ test('active filtering keeps a new initial page unpublished while vectors are pe
 test('active filtering keeps a new next page unpublished while vectors are pending', async () => {
   let releaseVectors;
   let page = 0;
+  let vectorsReady = false;
   const feed = await setup({
     getPage: async () => ({sources: [], items: [{id: ++page}], cursor: page === 1 ? {id: 1, publishedAt: '2026-09-07T00:00:00Z'} : null}),
     getScoringVectors: (ids) => page === 1
-      ? Promise.resolve({items: ids.map((publicationId) => ({publicationId, revision: `revision-${publicationId}`, vector: Array(1536).fill(0.01)}))})
+      ? (vectorsReady = true, Promise.resolve({items: ids.map((publicationId) => ({publicationId, revision: `revision-${publicationId}`, vector: Array(1536).fill(0.01)}))}))
       : new Promise((resolve) => { releaseVectors = resolve; }),
-  }, 'https://mindstream.test/', true);
+  }, 'https://mindstream.test/', true, () => vectorsReady ? 0.5 : null);
   feed._state.filterEnabled = true;
   await feed._loadMore();
 
@@ -69,6 +74,7 @@ test('active filtering keeps a new next page unpublished while vectors are pendi
 
   assert.equal(feed.children.length, 2);
   assert.equal(feed.children[1].hidden, true, 'new card stays hidden until the projection is ready');
+  vectorsReady = true;
   releaseVectors({items: [{publicationId: 2, revision: 'revision-2', vector: Array(1536).fill(0.02)}]});
   await loading;
   assert.equal(feed.children[1].hidden, false, 'completed projection publishes the next-page card');
@@ -111,17 +117,18 @@ test('feed without an interest profile renders without requesting scoring vector
   assert.equal(feed._state.scoringError, false);
 });
 
-test('active profile with hiding disabled does not delay feed publication for vectors', async () => {
+test('active profile with hiding disabled loads vectors without delaying feed publication', async () => {
   let vectorRequests = 0;
+  let vectorsReady = false;
   const feed = await setup({
     getPage: async () => ({sources: [], items: [{id: 1}], cursor: null}),
-    getScoringVectors: async () => { vectorRequests++; throw new Error('must not fetch vectors'); },
-  }, 'https://mindstream.test/', true);
+    getScoringVectors: async (ids) => { vectorRequests++; vectorsReady = true; return {items: ids.map((publicationId) => ({publicationId, revision: 'revision-1', vector: Array(1536).fill(0.01)}))}; },
+  }, 'https://mindstream.test/', true, () => vectorsReady ? 0.5 : null);
 
   await feed._loadMore();
 
   assert.equal(feed.children[0].hidden, false);
-  assert.equal(vectorRequests, 0);
+  assert.equal(vectorRequests, 1);
 });
 
 test('scoring-vector failure preserves readable cards and Refresh publishes the staged page', async () => {
@@ -131,7 +138,7 @@ test('scoring-vector failure preserves readable cards and Refresh publishes the 
   const feed = await setup({
     getPage: async () => {
       const id = ++pageRequests;
-      return {sources: [], items: [{id}], cursor: id < 3 ? {id, publishedAt: `2026-09-0${id}T00:00:00Z`} : null};
+      return {sources: [], items: [{id}], cursor: id < 2 ? {id, publishedAt: `2026-09-0${id}T00:00:00Z`} : null};
     },
     getScoringVectors: async (ids) => {
       if (++vectorRequests === 2) throw new Error('Scoring service unavailable');
@@ -152,13 +159,14 @@ test('scoring-vector failure preserves readable cards and Refresh publishes the 
 
   assert.equal(feed._state.items.has(1), true);
   assert.equal(feed._state.items.has(2), true);
-  assert.deepEqual(feed._state.cursor, {id: 2, publishedAt: '2026-09-02T00:00:00Z'});
-  assert.equal(feed._state.done, false);
+  assert.equal(feed._state.cursor, null);
+  assert.equal(feed._state.done, true);
   assert.equal(feed._state.scoringError, true);
   assert.match(feed._status.textContent, /interest scores are unavailable/u);
   assert.equal(feed._state.cards.get(1).hidden, false, 'previously published card stays readable');
   assert.equal(feed._state.cards.get(2).hidden, true, 'new card stays staged while its score is unresolved');
   assert.equal(feed._status.children.at(-1).getAttribute('aria-label'), 'Refresh');
+  assert.equal(feed._status.children.length, 1, 'final-page status retains exactly one Refresh action');
 
   await feed._status.children.at(-1).events.get('click')();
   assert.equal(vectorRequests, 3);
@@ -182,6 +190,31 @@ test('permalink view never loads a feed page and can recover from a failed reque
   assert.equal(feed._state.items.has(7), true);
   assert.equal(feed.children[0].hidden, false, 'permalink publication remains readable');
   assert.equal(vectorRequests, 0, 'permalink publication does not wait for vectors');
+  assert.equal(feed._status.textContent, '', 'successful permalink clears the loading announcement');
+});
+
+test('enabling hiding resolves vectors for the complete loaded feed', async () => {
+  let vectorRequests = 0;
+  let releaseVectors;
+  let vectorsReady = false;
+  const feed = await setup({
+    getPage: async () => ({sources: [], items: [{id: 1}, {id: 2}], cursor: null}),
+    getScoringVectors: (ids) => { vectorRequests++; assert.deepEqual(ids, [1, 2]); return new Promise((resolve) => { releaseVectors = () => { vectorsReady = true; resolve({items: ids.map((publicationId) => ({publicationId, revision: `revision-${publicationId}`, vector: Array(1536).fill(0.01)}))}); }; }); },
+  }, 'https://mindstream.test/', true, () => vectorsReady ? 0.6 : null);
+  await feed._loadMore();
+  assert.equal(feed._state.items.size, 2);
+  assert.equal(vectorRequests, 1, 'hiding-disabled startup begins loading scores in the background');
+  assert.equal(feed._state.cards.get(1).hidden, false, 'cards are published while scores are pending');
+
+  feed._state.filterEnabled = true;
+  const filtering = feed._resolveLoadedScores();
+  assert.equal(feed._state.cards.get(1).hidden, true, 'unscored cards are staged as soon as hiding is enabled');
+  releaseVectors();
+  await new Promise((resolve) => setImmediate(resolve));
+  await filtering;
+
+  assert.equal(vectorRequests, 1);
+  assert.equal(feed._state.scoringError, false);
 });
 
 test('fully hidden pages continue sequentially until a visible page or the feed end', async () => {
@@ -206,4 +239,29 @@ test('fully hidden pages continue sequentially until a visible page or the feed 
   assert.equal(feed._state.cards.get(2).hidden, true);
   assert.equal(feed._state.cards.get(3).hidden, false);
   assert.equal(feed._state.done, true);
+});
+
+test('successful Refresh continues pagination when its recovered batch stays hidden', async () => {
+  let pageRequests = 0;
+  let vectorRequests = 0;
+  let ready = false;
+  const feed = await setup({
+    getPage: async () => { const id = ++pageRequests; return {sources: [], items: [{id}], cursor: id === 1 ? {id: 1, publishedAt: '2026-09-07T00:00:00Z'} : null}; },
+    getScoringVectors: async (ids) => { if (++vectorRequests === 1) throw new Error('Scoring unavailable'); ready = true; return {items: ids.map((publicationId) => ({publicationId, revision: `revision-${publicationId}`, vector: Array(1536).fill(0.01)}))}; },
+  }, 'https://mindstream.test/', true, (item) => ready ? (item.id === 1 ? 0.1 : 0.9) : null);
+  feed._state.filterEnabled = true;
+  feed._refreshProjection = () => { for (const [id, card] of feed._state.cards) card.hidden = id === 1; };
+  const originalError = console.error;
+  console.error = () => {};
+  try { await feed._loadMore(); } finally { console.error = originalError; }
+  assert.equal(pageRequests, 1);
+  assert.equal(feed._state.scoringError, true);
+  await feed._loadMore();
+  assert.equal(pageRequests, 1, 'observer pagination remains gated while the batch needs Refresh');
+
+  await feed._status.children.at(-1).events.get('click')();
+
+  assert.equal(pageRequests, 2, 'retry resumes sequential pagination after the recovered batch stays hidden');
+  assert.equal(feed._state.items.has(2), true);
+  assert.equal(feed._state.cards.get(2).hidden, false);
 });

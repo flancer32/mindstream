@@ -54,7 +54,7 @@ disconnectedCallback() { this._pageObserver?.disconnect(); this._pageObserver = 
             return;
           }
           this._appendItems(payload.items);
-          // A permalink is readable independently of local scoring availability.
+          this._updateStatus('');
         } catch (error) {
           console.error(error);
           this._loadFailed = true;
@@ -82,14 +82,16 @@ _hasVisibleCards() { return Array.from(this._state.cards.values()).some((card) =
  * @returns {Promise<unknown>}
  */
 async _loadMore() {
-  if (this._state.permalinkId || this._state.loading || this._state.done || this._loadFailed) return;
+  if (this._state.permalinkId || this._state.loading || this._state.done || this._loadFailed || this._state.scoringError) return;
   this._state.loading = true;
+  let batchItems = [];
   this.setAttribute('aria-busy', 'true');
   this._updateStatus('Loading articles…');
   try {
     const payload = await feedTransport.getPage({ cursor: this._state.cursor });
     for (const source of payload.sources) this._state.sources.set(source.code, source);
     const items = payload.items;
+    batchItems = items;
     if (!items.length) {
       this._state.done = true;
       this._updateStatus(this._state.items.size ? 'You’re all caught up.' : 'No articles yet. Check back soon.');
@@ -107,12 +109,12 @@ async _loadMore() {
   } finally {
     this._state.loading = false;
     this.setAttribute('aria-busy', 'false');
-    if (!this._loadFailed && !this._state.done && !this._state.scoringError && this._state.filterEnabled && this._hasInterestProfile() && !this._hasVisibleCards()) {
+    if (!this._loadFailed && !this._state.done && !this._state.scoringError && this._state.filterEnabled && this._hasInterestProfile() && batchItems.length && !batchItems.some((item) => !this._state.cards.get(item.id)?.hidden)) {
       await this._loadMore();
       return;
     }
     if (!this._loadFailed && this._state.done && this._state.items.size) {
-      if (this._state.scoringError) this._updateStatus('Articles loaded, but interest scores are unavailable.');
+      if (this._state.scoringError) this._showScoringUnavailable();
       else if (!this._hasVisibleCards() && this._state.filterEnabled && this._hasInterestProfile()) this._showFilteredEmptyStatus();
       else this._updateStatus('You’re all caught up.');
     }
@@ -134,10 +136,21 @@ _showLoadFailure() {
 
 /** @param {readonly Mindstream_Shared_Api_Feed_Item[]} items @returns {Promise<void>} */
 async _loadScoringVectors(items) {
-  if (!this._hasInterestProfile() || !this._state.filterEnabled || this._state.permalinkId) {
+  if (!this._hasInterestProfile() || this._state.permalinkId) {
     this._refreshProjection();
     return;
   }
+  if (!this._state.filterEnabled) {
+    this._refreshProjection();
+    const pending = this._resolveScoringItems(items);
+    this._pendingScoringPromise = pending;
+    void pending.finally(() => { if (this._pendingScoringPromise === pending) this._pendingScoringPromise = null; });
+    return;
+  }
+  await this._resolveScoringItems(items);
+}
+
+async _resolveScoringItems(items) {
   try {
     await interestScores.resolveVectors(items);
     this._state.scoringError = Array.from(this._state.items.values()).some((item) => interestScores.scoreItem(item) === null);
@@ -148,6 +161,33 @@ async _loadScoringVectors(items) {
     this._state.scoringError = true;
     this._showScoringUnavailable();
   }
+}
+
+async _resolveLoadedScores() {
+  let unresolved = Array.from(this._state.items.values()).filter((item) => interestScores.scoreItem(item) === null);
+  if (!unresolved.length) { this._refreshProjection(); return; }
+  for (const item of unresolved) { const card = this._state.cards.get(item.id); if (card) card.hidden = true; }
+  if (this._pendingScoringPromise) {
+    await this._pendingScoringPromise;
+    unresolved = Array.from(this._state.items.values()).filter((item) => interestScores.scoreItem(item) === null);
+    if (!unresolved.length) {
+      this._state.scoringError = false;
+      this._refreshProjection();
+      if (this._state.done && !this._hasVisibleCards()) this._showFilteredEmptyStatus();
+      else if (!this._state.done && !this._hasVisibleCards()) await this._loadMore();
+      return;
+    }
+  }
+  try {
+    await interestScores.resolveVectors(unresolved);
+    this._state.scoringError = Array.from(this._state.items.values()).some((item) => interestScores.scoreItem(item) === null);
+    if (this._state.scoringError) this._showScoringUnavailable();
+    else {
+      this._refreshProjection();
+      if (this._state.done && !this._hasVisibleCards()) this._showFilteredEmptyStatus();
+      else if (!this._state.done && !this._hasVisibleCards()) await this._loadMore();
+    }
+  } catch (error) { console.error(error); this._state.scoringError = true; this._showScoringUnavailable(); }
 }
 
 _showScoringUnavailable() {
@@ -179,6 +219,7 @@ async _retryScoringVectors() {
     this._retryingScoring = false;
     this.setAttribute('aria-busy', 'false');
     if (this._state.scoringError) this._showScoringUnavailable();
+    else if (this._state.filterEnabled && this._hasInterestProfile() && !this._state.done && !this._hasVisibleCards()) await this._loadMore();
   }
 }
       /**
@@ -199,7 +240,7 @@ _refreshProjection() { if (!this._state.attentionReady) return; const allScores 
       /**
  * @returns {unknown}
  */
-_render() { const header = document.createElement('section'); header.className = 'feed-header'; const top = document.createElement('div'); top.className = 'feed-header-top'; const text = document.createElement('div'); text.className = 'feed-header-text'; const homeLink = document.createElement('a'); homeLink.className = 'feed-home-link'; homeLink.href = '/'; homeLink.setAttribute('aria-label', 'Return to Mindstream Feed'); const title = document.createElement('h1'); title.className = 'feed-title'; title.textContent = 'Mindstream'; const subtitle = document.createElement('p'); subtitle.className = 'feed-subtitle'; subtitle.textContent = 'Find your next worthwhile read.'; homeLink.append(title, subtitle); text.append(homeLink); this._identityMenu = document.createElement('mindstream-identity-menu'); this._identityMenu.filterEnabled = this._state.filterEnabled; this._identityMenu.thresholdPercent = this._state.manualThreshold; this._identityMenu.addEventListener('interest-settings-change', (event) => { this._state.filterEnabled = event.detail.filterEnabled; this._state.manualThreshold = normalizeThreshold(event.detail.thresholdPercent); this._saveSettings(); this._refreshProjection(); }); top.append(text, this._identityMenu); const note = document.createElement('p'); note.className = 'feed-editorial-note'; note.textContent = 'AI summaries · Check the original for full context'; header.append(top, note); this._status = document.createElement('div'); this._status.className = 'feed-status'; this._status.setAttribute('role', 'status'); this._sentinel = document.createElement('div'); this._sentinel.className = 'feed-sentinel'; this.append(header, this._status, this._sentinel); }
+_render() { const header = document.createElement('section'); header.className = 'feed-header'; const top = document.createElement('div'); top.className = 'feed-header-top'; const text = document.createElement('div'); text.className = 'feed-header-text'; const homeLink = document.createElement('a'); homeLink.className = 'feed-home-link'; homeLink.href = '/'; homeLink.setAttribute('aria-label', 'Return to Mindstream Feed'); const title = document.createElement('h1'); title.className = 'feed-title'; title.textContent = 'Mindstream'; const subtitle = document.createElement('p'); subtitle.className = 'feed-subtitle'; subtitle.textContent = 'Find your next worthwhile read.'; homeLink.append(title, subtitle); text.append(homeLink); this._identityMenu = document.createElement('mindstream-identity-menu'); this._identityMenu.filterEnabled = this._state.filterEnabled; this._identityMenu.thresholdPercent = this._state.manualThreshold; this._identityMenu.addEventListener('interest-settings-change', (event) => { this._state.filterEnabled = event.detail.filterEnabled; this._state.manualThreshold = normalizeThreshold(event.detail.thresholdPercent); this._saveSettings(); if (this._state.filterEnabled && this._hasInterestProfile()) this._resolveLoadedScores(); else this._refreshProjection(); }); top.append(text, this._identityMenu); const note = document.createElement('p'); note.className = 'feed-editorial-note'; note.textContent = 'AI summaries · Check the original for full context'; header.append(top, note); this._status = document.createElement('div'); this._status.className = 'feed-status'; this._status.setAttribute('role', 'status'); this._sentinel = document.createElement('div'); this._sentinel.className = 'feed-sentinel'; this.append(header, this._status, this._sentinel); }
       /**
  * @param {Mindstream_Shared_Api_Feed_Item} item
  * @returns {unknown}
