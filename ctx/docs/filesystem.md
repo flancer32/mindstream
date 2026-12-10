@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/filesystem.md`
 - Template Version: `20260707`
-- Changed: `20260803`
+- Changed: `20261210`
 
 ## Purpose
 
@@ -30,9 +30,9 @@ Defines the declarative structure of the repository at the top level only, listi
 - `.gitignore` — version control exclusion rules.
 - `jsconfig.json` — JavaScript type-checking configuration and dependency type visibility.
 - `.markdownlint.json` — Markdown lint configuration.
+- `.npmrc` — npm dependency installation settings.
 - `AGENTS.md` — root-level agent instructions.
 - `LICENSE` — license definition.
-- `package-lock.json` — dependency lockfile.
 - `package.json` — package metadata, dependencies, and scripts.
 - `README.md` — repository description and usage entry point.
 - `types.d.ts` — global type declarations.
