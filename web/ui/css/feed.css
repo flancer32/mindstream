@@ -76,6 +76,7 @@ mindstream-feed#feed {
 .feed-project-link:hover,
 .feed-project-link:focus-visible { color: var(--accent); }
 .feed-project-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.feed-project-link svg { fill: currentColor; }
 
 .feed-refresh,
 .feed-filter,
