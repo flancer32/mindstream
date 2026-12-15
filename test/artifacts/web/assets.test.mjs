@@ -81,6 +81,8 @@ test('application header has ordered groups and exact external project links', a
   assert.match(source, /header\.children\[1\]\?\.remove\(\)/u);
   assert.match(css, /grid-template-columns:\s*minmax\(0, 1fr\) auto minmax\(0, 1fr\)/u);
   assert.match(css, /@media \(max-width: 420px\)[\s\S]*feed-header-controls \{ grid-column: 1 \/ -1; grid-row: 2/u);
+  assert.match(css, /@media \(max-width: 420px\)[\s\S]*\.feed-home-link \{ grid-column: 2; grid-row: 1; justify-self: center/u);
+  assert.match(css, /@media \(max-width: 420px\)[\s\S]*\.feed-title \{ font-size: 1\.35rem; \}/u);
   assert.match(css, /\.feed-project-link \{[^}]*width: 44px; height: 44px/u);
   assert.match(css, /\.feed-project-link svg \{ fill: currentColor; \}/u);
 });
