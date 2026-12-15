@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/code/configuration.md`
 - Template Version: `20260619`
-- Changed: `20261120`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -48,19 +48,19 @@ Creating product configuration duplicates or re-projecting `TEQFW_DEM_RDB` insid
 
 ## Value Sources
 
-`Mindstream_Back_App_Plugin` explicitly loads the optional project-root `.env` Source followed by the explicit `process.env` Source. `@teqfw/cfg` therefore gives `process.env` higher precedence for each complete key. No module reads `process.env` directly. `MINDSTREAM` is the product namespace; `TEQFW_WEB` and `TEQFW_DEM_RDB` are package-owned runtime namespaces.
+The Teq CLI host selects the optional application-root dotenv Source followed by the process-environment Source and invokes `@teqfw/cfg` before resolving lifecycle plugins. CFG owns dotenv reading, parsing, ordered loading, and the immutable raw snapshot. The process environment has higher precedence for each complete key. Mindstream application modules do not read `process.env` or load configuration sources directly. `MINDSTREAM` is the product namespace; `TEQFW_WEB` and `TEQFW_DEM_RDB` are package-owned runtime namespaces.
 
 ---
 
 ## Loading The `.env` File
 
-The lifecycle plugin creates a dotenv Source only when `.env` exists; absence is not an error. Loading is one-shot and completes before `Mindstream_Back_App_Configuration.init()` reads the snapshot.
+The Teq CLI host supplies the default application-root dotenv Source only when the file exists; an explicit host dotenv selection follows the CLI contract. `@teqfw/cfg` reads the file and loads the sources once. Loading completes before lifecycle plugins are resolved and before `Mindstream_Back_App_Configuration.init()` reads the snapshot.
 
 ---
 
 ## Access To Environment Parameters
 
-Reading `process.env` is allowed only in the lifecycle plugin when it creates `TeqFw_Cfg_Source_ProcessEnv`. Application code reads detached namespace projections through `TeqFw_Cfg_Reader`.
+Application code reads detached namespace projections through `TeqFw_Cfg_Reader`. The CLI host supplies the environment record to the CFG Source; the Mindstream lifecycle plugin neither assembles sources nor reloads the CFG snapshot.
 
 ---
 

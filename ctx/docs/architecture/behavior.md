@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/architecture/behavior.md`
 - Template Version: `20261105`
-- Changed: `20261210`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -16,10 +16,10 @@ The architecture is organized around a predominantly one-directional server-side
 
 - content collection flow gathers source material into the system boundary and prepares it for downstream processing
 - enrichment flow derives machine-oriented representations such as summaries and embeddings from collected material
-- attention flow records user attention signals and feeds them into ranking and personalization logic
+- attention flow records deliberate reading actions; local attention forms the browser interest profile and registered attention contributes separately to collective statistics
 - delivery flow serves user-facing read models and interaction endpoints without redefining upstream truth
 
-The delivery flow can project either a paginated personal feed or one processed publication addressed by its stable permalink. Both projections read the same authoritative corpus state.
+The delivery flow serves the shared chronological publication sequence or one processed publication addressed by its stable permalink. Both read the same authoritative corpus state. Browser-local interest scores determine highlighting and optional visibility, never ordering. Collective attention statistics are not an input to delivery or local scoring in the MVP.
 
 Detailed flow slices may be expanded in `data-flow/`, `ingress/`, and other deeper architecture documents.
 

@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/architecture/constraints.md`
 - Template Version: `20260702`
-- Changed: `20261210`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -12,8 +12,8 @@ Record non-negotiable architecture restrictions and trust boundaries.
 
 - server-side processing is organized as a predominantly one-directional pipeline rather than a cyclic reactive mesh
 - durable truth must remain explicit at the storage boundary
-- derived artifacts such as summaries, embeddings, and ranking signals must stay subordinate to persisted authoritative state
-- browser-originated attention feedback may influence downstream behavior but must not silently redefine source truth
+- derived artifacts such as summaries, embeddings, and interest scores must stay subordinate to persisted authoritative state
+- browser-originated attention affects local interest scoring and separate collective statistics; collective statistics do not influence corpus processing or personal feed formation in the MVP
 
 ## Boundary Constraints
 

@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/architecture/data-flow/content-collection.md`
 - Template Version: `20260619`
-- Changed: `20260619`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -61,7 +61,8 @@ Within the MVP, Content Collection flows form this sequence:
 
 - derived representations are formed as algorithmic projections of the prepared publication text;
 - the process does not depend on attention signals;
-- reprocessing the same publication is not allowed in the MVP.
+- normal processing is idempotent and does not regenerate already successful artifacts;
+- explicit operator-authorized server-side maintenance may recover failed processing or regenerate derived representations and embeddings. It does not change publication identity or initiate reactive flows. Regenerated artifacts must satisfy the same feed-readiness and vector-revision contracts as normally processed publications.
 
 ---
 

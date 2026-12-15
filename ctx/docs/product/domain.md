@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/domain.md`
 - Template Version: `20260605`
-- Changed: `20261207`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -87,14 +87,14 @@ Relation to other areas: this area depends on the corpus, semantic representatio
 - Semantic representations provide the basis for embeddings and for attention interpretation.
 - A user context becomes a participating product profile when it uses a profile UUID.
 - Attention signals contribute to the interest profile and may contribute to aggregated statistics when profile participation is enabled.
-- The feed is derived by projecting the corpus through the user's interest state and the shared statistical context.
+- The feed preserves chronological order and projects the corpus through the user's local interest state. Collective attention statistics are collected separately and are not an input to the personal feed in the MVP.
 
 ## Domain Invariants
 
 - The publication remains an external source object even after ingestion into the corpus.
 - Annotation and overview are product-recognized semantic representations of a publication.
 - Profile UUID distinguishes participation context but does not turn the product into an account-registration system.
-- Aggregated attention statistics never replace the user's own local projection authority.
+- Aggregated attention statistics do not affect the local projection in the MVP.
 
 ## Domain Documentation Map
 

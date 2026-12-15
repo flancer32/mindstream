@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/experience/attention/interest-vector.md`
 - Template Version: `20260619`
-- Changed: `20261210`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -110,9 +110,8 @@ The interest vector:
 
 The UI interacts with the attention module **only through publication-scoring results**, such as:
 
-- sorted lists;
-- priorities;
-- filtered items.
+- publication scores and active-profile status;
+- highlighting and local visibility derived from those scores without changing chronological order.
 
 These results also include the value of the interest indicator and the derived visual rules used to present it on the current page.
 
@@ -133,13 +132,7 @@ Metadata such as last-update timestamp:
 
 ## Resetting The Interest Vector
 
-In the MVP, manual reset of the interest vector by the user is allowed.
-
-Reset:
-
-- returns the interest vector to the zero state;
-- requires no server interaction;
-- does not break system integrity.
+The MVP provides no reader-facing interest-vector reset. Loss or clearing of browser storage is distinct from a product action; the absent vector is initialized to zero on startup.
 
 ## Responsibility Boundary
 

@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/architecture/state.md`
 - Template Version: `20260605`
-- Changed: `20260829`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -12,13 +12,13 @@ Describe state ownership and sources of truth.
 
 The primary architectural source of truth is the durable stored state maintained by the storage boundary.
 
-Collected source records, publication metadata, attention records, and derived ranking inputs must remain traceable to persisted authoritative state.
+Collected source records, publication metadata, attention records, and derived scoring inputs must remain traceable to persisted authoritative state.
 
 ## State Categories
 
 - authoritative durable state — persisted records that define system truth
 - temporary state — transient execution context used during ingestion, enrichment, or delivery
-- derived state — summaries, embeddings, rankings, and other downstream projections derived from authoritative durable state
+- derived state — summaries, embeddings, local interest scores, and other downstream projections derived from authoritative durable state
 
 Authoritative durable state is the source of truth. Derived state must remain subordinate to it.
 

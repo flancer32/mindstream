@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/environment/runtime/web-server.md`
 - Template Version: `20260619`
-- Changed: `20260829`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -65,12 +65,7 @@ The HTTP server:
 - lives for the lifetime of the process;
 - does not terminate the process on its own.
 
-The application may:
-
-- subscribe to process termination signals;
-- call methods on the server or HTTP handlers to release resources cleanly.
-
-Graceful-shutdown requirements are defined at the application and handler level, not at the server layer as an infrastructure component.
+The Teq CLI host owns process termination signals, exit status, and shutdown coordination. The long-running web command participates through the host lifecycle contract; application components release owned resources through lifecycle callbacks and the command stop contract, not independent process-signal subscriptions.
 
 ---
 

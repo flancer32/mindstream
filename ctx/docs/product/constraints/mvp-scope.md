@@ -32,7 +32,7 @@ Moving a profile across browsers, devices, or user contexts is prohibited in the
 
 ## Data Corpus
 
-The shared corpus may be used for personal-feed formation with aggregated attention statistics taken into account.
+The shared corpus is the input to browser-local personal-feed formation. Collective attention statistics are collected separately and do not influence scoring, ordering, highlighting, or visibility in the MVP.
 
 ## Semantic Representations And Embeddings
 
@@ -56,11 +56,11 @@ Sending attention signals to the server and using them in aggregated attention s
 
 The user feed in the MVP is the result of a local personal projection of the available corpus through the lens of the user's interest profile.
 
-The feed is not a global entity, is not stored as an object, and has no canonical representation.
+The feed preserves chronological publication order; personalization affects local interest scores, highlighting, and optional hiding, not ordering. The feed is not a global entity, is not stored as an object, and has no canonical representation.
 
 ## Personalization And Feedback
 
-The MVP allows local personalization inside the user's browser without global data recalculation.
+The MVP allows local personalization inside the user's browser without global data recalculation. A reader-facing interest-vector reset is outside the MVP.
 
 Global feedback loops, reactive system learning, and real-time recalculation of the corpus, annotations, overviews, embeddings, or aggregated attention statistics are prohibited.
 
@@ -70,10 +70,12 @@ The MVP user interface exists only for reading publications, recording attention
 
 Application feedback is submitted outside Mindstream through the public GitHub issue tracker. Mindstream does not collect, store, or submit that feedback, require a GitHub account for reading, or treat visits to project links as publication attention. The links do not transfer the reader's profile, attention, or publication context.
 
-The interface does not provide controls for algorithms, personalization settings, or explanations of why the feed was formed the way it was, except for one browser-local interest threshold used for indicator highlighting and optional hiding of already loaded publications after an interest profile becomes active. A static application-purpose description may be available in English and Russian, but it must not explain feed formation. Highlighting and hiding must not use separate threshold values. This narrow control must not rank publications, filter sources, alter server requests, or mutate the corpus.
+The interface does not provide controls for algorithms, personalization settings, or explanations of why the feed was formed the way it was, except for one browser-local interest threshold used for indicator highlighting and optional hiding of already loaded publications after an interest profile becomes active. A static application-purpose description is available in English and Russian on demand, but it must not explain feed formation. Highlighting and hiding must not use separate threshold values. This narrow control must not rank publications, filter sources, alter server requests, or mutate the corpus.
 
 ## Outside MVP Scope
 
 Out of scope for the MVP are account registration, social features, user-to-user interaction, user-generated content, negative ratings, profile transfer across devices, recommendation explainability, payment mechanisms, and any form of global system learning.
+
+The operator maintains the corpus through trusted server-side CLI operations only; no operator-facing browser surface is provided. Normal processing does not regenerate successful semantic representations or embeddings. Explicit operator-authorized maintenance may recover failed processing or regenerate derived artifacts without changing publication identity or introducing reactive feedback loops.
 
 Any change beyond these constraints requires this document to be revised.

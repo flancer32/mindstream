@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/roles.md`
 - Template Version: `20260605`
-- Changed: `20261207`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -44,9 +44,18 @@ Owned product areas or objects: shared corpus and aggregated product-level seman
 
 Relation to other roles: serves readers without taking over personal reading decisions.
 
+### Operator
+
+Purpose: maintain the shared corpus through trusted server-side CLI operations, including importing prepared publications and initiating processing and maintenance.
+
+Product authority: may supply external publication text with source attribution and perform authorized corpus maintenance. The operator does not own readers' local interest profiles or reading decisions.
+
+The operator has no dedicated browser interface or public upload endpoint.
+
 ## Core Roles
 
 - Reader
+- Operator
 - Product Runtime
 
 ## Authority Principles
@@ -65,7 +74,7 @@ Relation to other roles: serves readers without taking over personal reading dec
 
 - A local interest profile exists from startup; a participation UUID is registered before any server-bound attention signal.
 - Readers interact with the product runtime by consuming the shared corpus and emitting attention signals.
-- The product runtime aggregates shared statistics that may influence but do not replace local user projection.
+- The product runtime collects shared attention statistics separately from the local user projection; they do not influence it in the MVP.
 
 ## Role Invariants
 

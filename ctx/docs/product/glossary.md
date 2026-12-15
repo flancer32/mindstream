@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/glossary.md`
 - Template Version: `20260605`
-- Changed: `20261210`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -73,7 +73,7 @@ Browser-local preference state of one user context, restored on startup or initi
 Vector representation of user preference used for local feed formation.
 
 **Aggregated Attention Statistics**  
-Shared statistical product context derived from the attention signals of initialized profiles.
+Shared statistics derived from the attention signals of registered profiles, not used for personal feed formation in the MVP.
 
 **Feed**  
 Local personal projection of the corpus for one user context and not a shared global system object.
@@ -83,7 +83,7 @@ Local personal projection of the corpus for one user context and not a shared gl
 One browser-local interest cutoff used consistently for bright interest-indicator highlighting and, when hiding is enabled, for publication visibility. The cutoff may be derived automatically or selected directly by the reader and never alters the shared corpus.
 
 **Similarity**  
-Numerical correspondence measure between semantic representations, user preference vectors, and shared attention statistics.
+Numerical correspondence measure between publication semantic vectors and the local interest vector.
 
 **Interest Indicator**  
 User-visible vertical percentage indicator that shows the degree of correspondence between a publication and the current user's interests.

@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/code/di-compatibility.md`
 - Template Version: `20260619`
-- Changed: `20261124`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -53,7 +53,7 @@ The package declares the active roots in `package.json#teqfw.fw.di.namespaces`: 
 
 - is resolved only by the browser composition root;
 - owns browser-local services, platform adapters, and Web Component definitions;
-- accesses browser APIs only in explicitly injected platform adapter modules or in Custom Element classes created by an injected component definition.
+- accesses browser APIs directly only inside browser platform adapter modules or native Custom Element classes returned by DI-created component definitions; other browser modules receive platform capabilities through DI. These exceptions do not permit direct imports of project dependencies or bypassing the DI model.
 
 ## Code Import And Binding
 
@@ -69,7 +69,7 @@ In any business module, the following are prohibited:
 ### Allowed
 
 - All dependencies are declared **only through DI**.
-- Access to platform APIs and `node_modules` is allowed **only through Dependency IDs**.
+- Access to backend platform dependencies and `node_modules` is allowed only through Dependency IDs in DI-managed application modules. Direct platform access is limited to composition roots and the browser exceptions defined above; `Shared` remains platform-neutral.
 
 Violation of any of these rules is an architectural defect.
 
@@ -198,7 +198,7 @@ Using a CDC as a constructor-property key, including an identity mapping such as
 
 - Dependency IDs with the `node:` prefix are allowed **only in `Mindstream_Back_`**.
 - `Web` and `Shared` do not use `node:` or `npm:` Dependency IDs.
-- Any access to the platform happens only through DI.
+- Platform access follows the composition-root and browser exceptions defined above; otherwise it happens through DI.
 
 ## Test Mode
 

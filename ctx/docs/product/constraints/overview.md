@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/constraints/overview.md`
 - Template Version: `20260619`
-- Changed: `20261207`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -26,7 +26,7 @@ The active constraint areas for Mindstream are:
 - all readers can access the shared corpus; UUID-based participation is required for server-side attention.
 - semantic processing is limited to annotation, overview, and their embeddings.
 - attention signals are positive-only and must not create global reactive learning loops.
-- UI remains read-oriented and does not expose personalization controls or recommendation explanations.
+- UI remains read-oriented; personalization controls are limited to the unified local interest threshold and hiding toggle. Recommendation explanations are absent.
 
 ## Dependency Position
 

@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/code/browser/pages.md`
 - Template Version: `20260726`
-- Changed: `20261207`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -29,4 +29,4 @@ The page and shared publication corpus are available independently of UUID. Serv
 
 ## Page-Specific Notes
 
-The feed page uses progressive loading without URL transitions. A publication permalink is a query-string variant of the same static entry document; it loads one publication directly instead of discovering it through feed pagination. The complete product-heading block links to `/` so a focused publication view always provides a return path to the feed.
+The feed page uses progressive loading without URL transitions. A publication permalink is a query-string variant of the same static entry document; it loads one publication directly instead of discovering it through feed pagination. The Mindstream title links to `/` so a focused publication view always provides a return path to the feed; About and project links retain their own actions.

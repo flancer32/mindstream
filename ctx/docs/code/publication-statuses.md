@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/code/publication-statuses.md`
 - Template Version: `20260619`
-- Changed: `20260619`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -35,6 +35,6 @@ This document defines the normative registry of publication statuses in the Mind
 ## Transition Invariants
 
 - `extract_broken` is a terminal state of the ingestion contour.
-- `summary_failed` is a terminal state of the processing contour for semantic-representation generation.
-- `embedding_failed` is a terminal state of the processing contour for embedding calculation.
-- Any transition absent from this registry is invalid.
+- `summary_failed` and `embedding_failed` are terminal for normal processing, not for explicit operator-authorized maintenance.
+- Only explicit trusted maintenance may restore a failed summary to `extracted`, restore a failed embedding to `embedding_pending`, or invalidate successful derived artifacts for regeneration. Summary regeneration returns the publication to `extracted` and invalidates dependent embeddings; embedding-only regeneration returns it to `embedding_pending`. The publication is not feed-eligible until the required artifacts are complete and consistent again. Publication identity and attention references are preserved.
+- Any transition outside the normal registry and these explicit maintenance exceptions is invalid.

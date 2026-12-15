@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/use-cases.md`
 - Template Version: `20260605`
-- Changed: `20261210`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -74,11 +74,11 @@ Lifecycle position: extension of the semantic reading loop.
 
 ### Personal Feed Formation
 
-User goal: receive a more useful local ordering or projection of the shared corpus.
+User goal: receive a more useful local projection of the shared corpus without changing chronological order.
 
 Participating roles: reader, product runtime.
 
-Expected product outcome: the browser context forms a personal feed using the user's preference state and shared aggregated context.
+Expected product outcome: the browser context scores publications using the user's local preference state and optionally hides them below the active threshold, preserving chronological order. Collective statistics are not a projection input.
 
 Related domain areas: attention and interest, personal feed projection.
 
@@ -95,6 +95,16 @@ Expected product outcome: highlighting and optional hiding use the same browser-
 Related domain areas: attention and interest, personal feed projection.
 
 Lifecycle position: recurring reading-orientation stage.
+
+### Corpus Maintenance
+
+User goal: maintain the shared corpus and import prepared external publications.
+
+Participating roles: operator, product runtime.
+
+Expected product outcome: authorized server-side CLI operations maintain the corpus and preserve original source attribution without exposing a reader-facing upload or maintenance interface.
+
+Related domain areas: publication corpus.
 
 ## Core Use Cases
 

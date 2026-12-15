@@ -2,13 +2,13 @@
 
 - Path: `ctx/docs/product/experience/attention/threshold-control.md`
 - Template Version: `20260619`
-- Changed: `20261207`
+- Changed: `20261215`
 
 ## Purpose
 
 This document defines the one interest threshold used by both bright interest-indicator highlighting and optional local publication hiding.
 
-The user can set the threshold value through a slider in the settings panel (hamburger menu in the top-right corner).
+The user can set the threshold value through a slider in the Settings panel opened from the application-control group defined in `../ui.md`.
 
 The value is interpreted directly: publications with the same or higher interest-indicator value are highlighted with a bright color and, when hiding is enabled, remain visible.
 

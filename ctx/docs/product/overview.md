@@ -2,11 +2,11 @@
 
 - Path: `ctx/docs/product/overview.md`
 - Template Version: `20260702`
-- Changed: `20261207`
+- Changed: `20261215`
 
 ## Product Identity
 
-Mindstream is a personal reading and orientation product for publication streams. It aggregates external publications into one shared corpus and helps each user view that corpus through a personal projection shaped by the user's own attention and by aggregated collective attention statistics.
+Mindstream is a personal reading and orientation product for publication streams. It aggregates external publications into one shared corpus and helps each user view that corpus through a personal projection shaped by the user's own attention.
 
 Mindstream is not a social network, not a classical recommender, and not an account-centric publishing platform.
 
@@ -14,7 +14,7 @@ Mindstream is not a social network, not a classical recommender, and not an acco
 
 The product exists to help a reader orient in a publication corpus without forcing editorial control, negative feedback mechanics, or opaque recommendation authority.
 
-Its stable intention is to provide semantic representations and statistical context so that reading choices remain user-driven while still benefiting from shared corpus processing.
+Its stable intention is to provide semantic representations and local interest information so that reading choices remain user-driven while still benefiting from shared corpus processing.
 
 ## Product Scope
 
@@ -24,11 +24,11 @@ Mindstream is responsible for:
 - accepting operator-supplied publication text with its original source attribution, including publications outside Habr;
 - producing semantic representations of those publications as annotations and overviews;
 - allowing one browser-bound user context to form a personal feed projection from the corpus;
-- using positive attention signals and aggregated statistics as the product basis for that projection.
+- using positive attention signals as the basis for the local projection and collecting collective attention statistics separately.
 
 ## Product Areas
 
-The current market-facing form is a source-independent summary reader. Habr discovery and operator-supplied external articles feed the same corpus. Advertising, paid publication placement, and a collective trends destination are possible later directions, not current reader-facing capabilities. They must not be represented by inactive controls or unsupported popularity claims.
+The current market-facing form is a source-independent summary reader. Habr discovery and operator-supplied external articles feed the same corpus. Collective attention statistics are collected but do not influence the personal feed in the MVP.
 
 - Corpus formation and semantic representation of publications.
 - Browser-side user context and profile participation.
@@ -50,8 +50,8 @@ The useful result is not publication ownership or social interaction. The useful
 - Shared corpus of external publications and their semantic representations.
 - Shared corpus access for every reader, independent of profile UUID.
 - A browser-local interest profile initialized on startup when absent.
-- Positive attention signals as input to personal and aggregated projection logic.
-- Browser-local feed formation for one user context in MVP.
+- Positive attention signals as input to local interest scoring and separate collective statistics.
+- Browser-local interest scoring and visibility projection of a chronologically ordered feed.
 - Stable public URLs for processed publications in the shared corpus.
 - One browser-local interest threshold for highlighting publications and, after the reader has an active interest profile, optionally hiding and immediately restoring publications below that same threshold.
 

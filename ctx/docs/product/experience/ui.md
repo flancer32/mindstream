@@ -12,7 +12,7 @@ This document defines the visual applied form of the Mindstream MVP: which appli
 
 The Mindstream MVP has exactly one visual interaction surface.
 
-There are no separate screens for profile initialization. All interaction forms exist within one unified reading and orientation surface. An optional bilingual About pop-up may briefly describe the application's purpose without explaining feed formation.
+There are no separate screens for profile initialization. All interaction forms exist within one unified reading and orientation surface. A bilingual About pop-up is always available on demand and briefly describes the application's purpose without explaining feed formation.
 
 ## Feed As The Base Form
 
@@ -20,7 +20,7 @@ The feed is the primary visual form of the product and is presented as a list of
 
 Each publication is shown in the feed with a title, meta information, and visual signs of user attention.
 
-The feed has no controls for sorting. It provides one interest-threshold control and one narrow local hiding toggle for already loaded publications.
+The feed preserves chronological publication order and has no controls for sorting. It provides one interest-threshold control and one narrow local hiding toggle for already loaded publications.
 
 The settings panel contains one numeric interest threshold used by both interest-indicator highlighting and optional local feed hiding. Their shared rule is defined in `ctx/docs/product/experience/attention/threshold-control.md`; hiding behavior is refined in `ctx/docs/product/experience/attention/feed-filter-control.md`.
 

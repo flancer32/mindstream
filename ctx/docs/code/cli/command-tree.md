@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/code/cli/command-tree.md`
 - Template Version: `20260619`
-- Changed: `20261124`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -109,8 +109,7 @@ Constraints:
 - computes exactly two embeddings: one for the Markdown overview and one for the Markdown annotation;
 - the only text sources are the Markdown overview and Markdown annotation stored in the database;
 - is strictly idempotent and does not recompute existing embeddings;
-- the result is canonical and immutable in the MVP;
-- recomputation for already processed publications is prohibited;
+- successful embeddings are stable under normal processing; recomputation is permitted only through explicit operator-authorized maintenance, outside this command's normal selection;
 - on failure, the command logs the error, moves the publication to an error state, and blocks it from runtime;
 - publications without **both** successful embeddings are not ready and do not participate in runtime;
 - the command does not start runtime or later processing stages;
@@ -130,8 +129,7 @@ Constraints:
 - generation is based **strictly on normalized publication Markdown**;
 - the source of the publication does not influence the result;
 - for one publication, **both** artifacts are always generated: overview first, then annotation within the same LLM dialogue;
-- the result is canonical and immutable in the MVP;
-- regeneration for already processed publications is prohibited;
+- successful semantic representations are stable under normal processing; regeneration is permitted only through explicit operator-authorized maintenance, outside this command's normal selection;
 - on failure, the command logs the error, moves the publication to an error state, and prevents it from entering the user feed;
 - publications without successful annotation and overview are not ready and do not participate in runtime;
 - the command does not start embeddings, runtime, or other later stages;
@@ -150,6 +148,10 @@ Constraints:
 - is not a result-bearing operation;
 - does not imply normal completion;
 - is not used in the maintenance contour.
+
+## Explicit Processing Maintenance
+
+The operator may explicitly recover failed processing or authorize regeneration of successful derived artifacts through trusted server-side maintenance. Normal generation commands keep their idempotent selection and do not implicitly retry terminal failures or invalidate successful artifacts. Maintenance preserves publication identity and attention references, invalidates embeddings dependent on changed semantic representations, and keeps incomplete or inconsistent artifacts ineligible for delivery. It follows the publication status and scoring-vector revision contracts. The current command registry does not define a dedicated regeneration or recovery command; any new command requires an explicit CLI contract before implementation.
 
 ## General CLI Command Invariants
 

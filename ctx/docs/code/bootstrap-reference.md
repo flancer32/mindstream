@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/code/bootstrap-reference.md`
 - Template Version: `20260619`
-- Changed: `20260803`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -23,7 +23,7 @@ Before the first DI resolution, the Teq executable discovers `teqfw.fw.di.namesp
 
 ## Configuration Boundary
 
-`@teqfw/cli` loads the optional project `.env` source followed by `process.env` through CFG before it resolves lifecycle plugins. `Mindstream_Back_App_Plugin` initializes `Mindstream_Back_App_Configuration`, then storage reads `TEQFW_DEM_RDB` from the same CFG snapshot and starts DEM-RDB.
+The Teq CLI host selects the optional application-root dotenv source followed by `process.env` and invokes `@teqfw/cfg` to read, parse, and load the ordered sources once before resolving lifecycle plugins. CFG owns the immutable raw snapshot. `Mindstream_Back_App_Plugin` initializes `Mindstream_Back_App_Configuration`, then storage reads `TEQFW_DEM_RDB` from the same CFG snapshot and starts DEM-RDB.
 
 ## Status
 

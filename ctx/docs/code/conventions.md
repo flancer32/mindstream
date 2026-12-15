@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/code/conventions.md`
 - Template Version: `20260619`
-- Changed: `20261123`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -35,12 +35,7 @@ This document does not describe system architecture, product properties, or the 
 
 ## Environment Configuration
 
-- Environment configuration is read from `process.env`.
-- `.env` support is implemented **natively** through platform means such as `fs`, without third-party libraries.
-- `.env` loading is performed explicitly by the backend CLI lifecycle plugin before command selection.
-- Values from `.env` must not overwrite already defined environment variables.
-- Packages such as `dotenv`, `env`, and similar are **not allowed by default** and require explicit human approval.
-- `process.env` is treated as an allowed form of platform-provided global state.
+- Configuration sources, dotenv parsing, precedence, and snapshot ownership follow [configuration.md](configuration.md). `@teqfw/cfg` is the sole configuration loader; Mindstream does not implement dotenv parsing or read `process.env` directly for configuration.
 
 ## Dependencies And Imports
 
@@ -51,7 +46,7 @@ This document does not describe system architecture, product properties, or the 
 - code generation;
 - decorators.
 - `@teqfw/di` is the only allowed DI container.
-- Direct use of platform APIs such as DOM, Fetch, `fs`, and `process` is allowed without abstraction layers.
+- Platform access follows [di-compatibility.md](di-compatibility.md). Composition roots may access platform APIs directly. DI-managed backend modules receive platform dependencies through DI; browser adapters and native Custom Element classes may directly access their documented browser APIs within their responsibility boundaries. Other browser modules receive those capabilities through DI. Shared modules remain platform-neutral.
 - Adding dependencies that duplicate standard platform capabilities is undesirable and requires justification.
 
 ## Asynchrony And Execution Control

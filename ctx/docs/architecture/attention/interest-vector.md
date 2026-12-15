@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/architecture/attention/interest-vector.md`
 - Template Version: `20260619`
-- Changed: `20261210`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -142,7 +142,7 @@ These priorities are qualitative and are used to interpret contributions without
 The interest vector is used:
 
 - for local estimation of the user's potential interest in each publication;
-- as input to local feed projections.
+- as input to local highlighting and visibility projections without changing chronological publication order.
 
 The interest vector is **not used**:
 
@@ -157,6 +157,8 @@ Browser UI code receives scores and a derived indication that an interest profil
 - The interest vector is not synchronized across devices.
 - There is no server-side interpretation of the interest vector.
 - There is no shared user profile.
+- Collective attention statistics do not contribute to the local interest vector or scores.
+- Reader-facing reset of the interest vector is outside the MVP.
 - There is no explicit time-based decay.
 - Loss of local state is acceptable.
 

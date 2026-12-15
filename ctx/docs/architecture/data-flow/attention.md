@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/architecture/data-flow/attention.md`
 - Template Version: `20260619`
-- Changed: `20260727`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -80,7 +80,7 @@ Transmission of attention signals is **conditional** and depends on the presence
 
 - anonymous identity exists and is registered;
 - attention signals may be transmitted to the server-side storage contour;
-- transmitted signals are used only for statistical aggregation.
+- transmitted signals are used only for statistical aggregation, not as an input to personal feed scoring, order, highlighting, or visibility in the MVP.
 
 In all cases, the architectural role of attention signals remains unchanged.
 

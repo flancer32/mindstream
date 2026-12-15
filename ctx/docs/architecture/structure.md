@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/architecture/structure.md`
 - Template Version: `20260605`
-- Changed: `20260619`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -14,7 +14,7 @@ The main architectural blocks of Mindstream are:
 
 - ingress boundaries that admit requests, events, and background processing entry points
 - content collection processing that acquires and normalizes source material
-- attention processing that records and applies user-interest signals
+- attention processing that derives browser-local interest scores and separately records registered attention facts
 - storage authority that persists durable system truth
 - browser-facing delivery surfaces that expose read models and interaction endpoints
 - external AI and source-system dependencies that remain outside the system boundary

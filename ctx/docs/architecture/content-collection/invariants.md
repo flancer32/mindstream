@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/architecture/content-collection/invariants.md`
 - Template Version: `20260619`
-- Changed: `20261124`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -80,7 +80,7 @@ Publications whose retention period has expired are excluded from discovery and 
 
 ### Change
 
-The Content Collection may update or replace derived representations of publications without changing the architectural status of the publication.
+Successful derived representations are stable under normal processing. Explicit operator-authorized maintenance may recover failed processing or regenerate them, preserving publication identity, source attribution and attention references. Changes to a semantic representation invalidate its dependent embedding until it has been regenerated; only complete, consistent processed publications satisfy feed eligibility. The scoring-vector revision reflects changed vectors according to the delivery contract.
 
 ### Removal
 
