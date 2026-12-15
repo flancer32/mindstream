@@ -21,7 +21,7 @@ Regions:
 
 ## Region Rules
 
-The compact header precedes the publication sequence and remains visible while scrolling. Its three groups use a single row when space permits, with the control group centered relative to the header; at narrower widths, identity and project links share the first row and controls are centered in a second row. The identity menu occupies the application-control group. No editorial-note region exists in the header. Status feedback follows loaded publications so pagination failures and recovery remain close to the end of the stream. The sentinel remains after all loaded cards. Hidden cards stay in the feed region so they can be restored immediately.
+The header precedes the publication sequence and follows the adaptive composition in [product UI](../../product/experience/ui.md). Component and link mapping belong to [page-composition.md](page-composition.md). Status feedback follows loaded publications so pagination failures and recovery remain close to the end of the stream. The sentinel remains after all loaded cards. Hidden cards stay in the feed region so they can be restored immediately.
 
 ## Layout Usage
 

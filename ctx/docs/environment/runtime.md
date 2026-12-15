@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/environment/runtime.md`
 - Template Version: `20260619`
-- Changed: `20261210`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -54,7 +54,6 @@ The runtime context describes:
 
 ## Client Environment
 
-- The browser client uses a **mobile-first** design.
 - Only **modern evergreen browsers** are supported.
 - Legacy browsers are excluded.
 - Offline mode is **out of scope** for the MVP.
@@ -125,7 +124,4 @@ These documents extend the runtime context and are meant to be used together wit
 
 ---
 
-## Prohibited
-
-- **TypeScript** is prohibited.
-- Any **reactive frameworks** are prohibited, including temporary use.
+Code-language and framework constraints belong to [code conventions](../code/conventions.md). Mobile-first presentation belongs to [product UI](../product/experience/ui.md).

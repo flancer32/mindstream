@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/architecture/attention/storage-invariants.md`
 - Template Version: `20260619`
-- Changed: `20261120`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -66,6 +66,7 @@ Other entities, including auxiliary ones such as profiles, sessions, counters, a
 
 - If a publication is removed from the Content Collection, related attention data must be deleted cascade-style.
 - After cascade cleanup, no attention state may remain that references the removed publication.
+- Deletion of an anonymous identity likewise cascades to its attention states.
 
 ## Invariants: Attention Event (State)
 
@@ -124,6 +125,8 @@ Server-side aggregates, derived tables, or materialized views, where otherwise a
 - they do not change the ontology of primary attention states;
 - they do not introduce read models for identity within the write-ingress contour;
 - they do not violate enforcement invariants for uniqueness, existence, or cascade cleanup.
+
+The logical entity relationships are defined in [attention-storage-model.md](../storage/attention-storage-model.md). Physical storage identifiers and enum representations belong to [schema.md](../../code/storage/schema.md).
 
 ## Related Documents
 

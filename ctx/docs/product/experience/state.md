@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/experience/state.md`
 - Template Version: `20260619`
-- Changed: `20261210`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -22,9 +22,8 @@ The user reads publications from the shared corpus.
 
 State characteristics:
 
-- a local interest vector is restored or initialized to zero;
-- the personal feed is formed locally;
-- attention signals are used locally and may enter server-side statistics after identity registration.
+- the reader has a local interest profile in one of the states defined in [interest-vector.md](attention/interest-vector.md);
+- the reader sees the personal projection of the corpus under [MVP scope](../constraints/mvp-scope.md).
 
 This state is valid and self-sufficient.
 
@@ -57,7 +56,7 @@ For each publication, the following user-experience state forms exist in the MVP
 - the overview has been read;
 - the original publication has been opened.
 
-The reader may open the original directly without first opening the overview. Attention to an overview and the original can coexist without replacing either form.
+Attention to an overview and the original can coexist without replacing either form; eligible actions belong to [interaction.md](interaction.md).
 
 ## User Attention States
 
@@ -66,7 +65,7 @@ Only positive forms of user attention are allowed in the MVP:
 - attention recorded at the overview level;
 - attention recorded through opening the original.
 
-Reading the annotation does not record an attention signal.
+The eligibility of actions for attention recording is defined in [interaction.md](interaction.md).
 
 Absence of attention to a publication is a normal state.
 

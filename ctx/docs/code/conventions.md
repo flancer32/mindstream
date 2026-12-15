@@ -43,6 +43,7 @@ This document does not describe system architecture, product properties, or the 
 - Native platform capabilities are preferred.
 - The following are prohibited:
 - large frameworks;
+- reactive frameworks, including temporary use;
 - code generation;
 - decorators.
 - `@teqfw/di` is the only allowed DI container.

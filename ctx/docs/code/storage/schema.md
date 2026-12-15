@@ -1,11 +1,21 @@
 # Code Storage Layer — Schema Declaration
 
 - Path: `ctx/docs/code/storage/schema.md`
-- Changed: `20261207`
+- Changed: `20261215`
 
 ## Model
 
 The canonical logical schema is a reproducible DEM 2 Format 2 descriptor, normally `etc/dem-schema.json`, composed with the DEM infrastructure descriptor through supported acquisition and compilation. The host supplies trusted package information for reserved `/dem/` entities. Host maps use their separate Format 1 contract. The schema declares attributes, identity profiles, keys, relations and indexes supported by DEM; physical layout and lifecycle belong to DEM-RDB.
+
+## Attention Schema Mapping
+
+The required logical relationships and integrity rules are owned by [the attention storage model](../../architecture/storage/attention-storage-model.md) and [storage invariants](../../architecture/attention/storage-invariants.md). The persisted attributes are:
+
+- Anonymous identity: generated primary key `id`, required unique UUID `identity_uuid`, required UTC `registered_at`.
+- Publication reference: `publication_id`, using the existing publication key; the reference must resolve to that publication.
+- Attention state: required `identity_id` referencing the internal identity key, required `publication_id` referencing the publication, required `attention_type` and required UTC `created_at` (first recording). The unique key is `(identity_id, publication_id, attention_type)`.
+
+The closed persisted `attention_type` enum contains `overview_view` (deliberate overview opening), `link_click` (original-publication opening), and `link_click_after_overview` (original opening after overview). The semantic classes belong to Architecture; the persisted values belong here. Duplicate submissions leave the original state unchanged. Cleanup must permit removal of identities without states and expired attention records, and must not preclude preservation of separately authorized aggregates.
 
 ## Physical Layout
 

@@ -47,7 +47,7 @@ In the MVP:
 - the interest vector is formed and used **only on the frontend**;
 - it is stored in the local frontend context and survives application reloads;
 - the server does not receive, store, or interpret the interest vector;
-- the browser restores the local vector at startup or initializes an empty zero vector if none exists; this state is distinct from the browser UUID and server identity registration;
+- the browser restores the local vector at startup or immediately initializes and persists a zero vector if none exists; this state is distinct from the browser UUID and server identity registration. Initialization does not replay historical attention, perform background computation, or require a server request;
 - the interest vector is not canonical state and may be lost completely without breaking system integrity.
 
 Loss of the local interest vector is treated as an acceptable loss of derived state.
@@ -58,6 +58,8 @@ The interest vector is updated **only from deliberate user actions** interpreted
 
 Showing content without user action is **not** an attention signal and does not affect the interest vector.
 
+No periodic or background update is permitted. The product-level definition of eligible reading actions belongs to [interaction.md](../../product/experience/interaction.md).
+
 The vector is an aggregate derivative of:
 
 - semantic representations of publications;
@@ -65,7 +67,7 @@ The vector is an aggregate derivative of:
 
 ## Accumulation
 
-The interest vector accumulates attention contributions and is normalized after each update. Explicit time-based decay is outside the MVP.
+Each new attention contribution is added to the current interest vector and the result is normalized. Explicit time-based decay is outside the MVP. Each vector update causes publication scores to be recalculated; those scores remain derived, not authoritative state.
 
 ## Attention Signals
 
@@ -107,7 +109,7 @@ is treated as the **strongest expression of attention**.
 The combined signal:
 
 - does not cancel previous signals;
-- is interpreted as a reinforced contribution to the interest vector.
+- is interpreted as two sequential contributions: first the overview, then a source-link contribution with higher priority than a standalone link opening.
 
 ### Signals Not Counted
 
@@ -150,7 +152,7 @@ The interest vector is **not used**:
 - to change server-side data;
 - to form canonical read models.
 
-Browser UI code receives scores and a derived indication that an interest profile is active; it does not receive the vector itself. A single browser-local cutoff is derived from or compared with those scores and is shared by highlighting and optional hiding.
+The attention boundary exposes publication scores and active-profile status, not the interest vector. The user-visible cutoff and its consumers are defined in [threshold-control.md](../../product/experience/attention/threshold-control.md).
 
 ## MVP Constraints
 
@@ -158,7 +160,7 @@ Browser UI code receives scores and a derived indication that an interest profil
 - There is no server-side interpretation of the interest vector.
 - There is no shared user profile.
 - Collective attention statistics do not contribute to the local interest vector or scores.
-- Reader-facing reset of the interest vector is outside the MVP.
+- Reader-facing reset is governed by [MVP scope](../../product/constraints/mvp-scope.md).
 - There is no explicit time-based decay.
 - Loss of local state is acceptable.
 
@@ -175,6 +177,7 @@ All of these constraints are **architectural properties of the MVP**.
 
 ## Related Documents
 
-- UI architecture documents that define sources of user actions.
-- Attention data-flow documents.
-- Embedding and semantic-representation documents.
+- [Product interaction](../../product/experience/interaction.md)
+- [Attention data flow](../data-flow/attention.md)
+- [Browser application](../../code/browser/browser-app.md)
+- [Scoring transport contract](../../code/shared-contracts.md)

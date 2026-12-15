@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/architecture/ingress/http-ingress.md`
 - Template Version: `20260619`
-- Changed: `20260620`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -30,9 +30,7 @@ HTTP Ingress is **not responsible** for:
 
 The following inbound invariants are fixed for the MVP:
 
-1. **Apache is a mandatory component of the runtime contour.** All external HTTP requests reach the system through Apache.
-2. **Direct external access to the Node application is not allowed.** The Node application is not exposed directly to the external network. Direct access is allowed only in dev or test contours.
-3. **HTTP Ingress is canonically implemented through `@teqfw/web`.** The `@teqfw/web` dispatcher model (`pre / process / post`) is part of the architectural invariant of the MVP. Alternative HTTP entry mechanisms or libraries are not provided.
+All external requests enter through a single controlled reverse-proxy boundary. Direct external access to the application is prohibited; direct access is limited to development or test contours. The binding deployment and server technologies belong to [deployment.md](../../environment/deployment.md) and [web-server.md](../../environment/runtime/web-server.md). The concrete dispatcher contract belongs to the code level.
 
 ## Read/Write Boundary
 

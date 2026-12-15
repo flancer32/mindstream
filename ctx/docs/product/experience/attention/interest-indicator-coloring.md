@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/experience/attention/interest-indicator-coloring.md`
 - Template Version: `20260619`
-- Changed: `20260727`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -12,18 +12,18 @@ The rule highlights publications that belong to the upper local interest range w
 
 ## General Principle
 
-The coloring rule is relative, not absolute.
+In automatic mode the coloring rule is relative, not absolute. Manual mode is defined in [threshold-control.md](threshold-control.md).
 
 It is computed only from:
 
-- interest-indicator values already shown for the currently loaded set of publications;
-- the current page-local score range.
+- interest-indicator scores of the complete currently loaded set, including hidden cards;
+- the local score range of that set.
 
 The rule does not require backend participation and does not depend on global statistics.
 
 ## Local Value Space
 
-The algorithm uses the minimum and maximum visible indicator values within the currently loaded publication set.
+The algorithm uses the minimum and maximum indicator values within the complete currently loaded publication set.
 
 Example:
 
@@ -109,9 +109,7 @@ The rule:
 
 The automatic algorithm produces the active interest threshold when no manual value exists. The same result controls bright highlighting and, when local hiding is enabled, publication visibility.
 
-The user may set a manual interest threshold with the settings slider. In that case, the automatic algorithm described here is not used. Manual mode compares one direct numeric threshold against the numeric indicator shown on every publication card.
-
-The unified-threshold rule is defined separately in `ctx/docs/product/experience/attention/threshold-control.md`.
+Manual mode and the shared comparison rule belong to [threshold-control.md](threshold-control.md).
 
 Automatic threshold calculation always considers the complete loaded publication set, including cards hidden below the threshold. Hidden cards must not be removed from the calculation and therefore cannot cause threshold feedback loops.
 

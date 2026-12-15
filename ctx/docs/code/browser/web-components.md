@@ -23,10 +23,10 @@ Role: browser application and feed owner.
 
 Responsibilities:
 
-- render the shared application header according to the Feed Layout and Page Composition, including About, the home link, Refresh, Filter, the Settings child, and the two external project links; project links do not invoke attention recording;
+- own the shared application header and its actions, as mapped in [page-composition.md](page-composition.md);
 - load feed pages and render publication cards;
 - load and render one processed publication when the static entry has a permalink query parameter;
-- render card-header metadata with right-aligned icon-only original and permalink actions, while retaining their matching contextual actions inside Overview;
+- render publication cards and their action placements according to [page-composition.md](page-composition.md);
 - expand the Overview disclosure for the publication selected by a permalink;
 - coordinate local interest scoring and attention updates;
 - resolve one automatic or manual interest threshold;
@@ -46,8 +46,7 @@ Responsibilities:
 - open and dismiss `identity-menu__panel`;
 - present the first section of the browser-bound profile UUID, copy its full value, or activate the identity when it is absent;
 - expose the bilingual static application-purpose dialog to the feed header's About action;
-- present one interest-threshold slider, one-percent step actions, and automatic reset;
-- present the independent checkbox that enables hiding below the same threshold;
+- present the Settings controls defined by [threshold-control.md](../../product/experience/attention/threshold-control.md) and [feed-filter-control.md](../../product/experience/attention/feed-filter-control.md);
 - reflect externally assigned `thresholdPercent` and `filterEnabled` properties.
 
 Event:

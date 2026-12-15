@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/code/browser/browser-app.md`
 - Template Version: `20260726`
-- Changed: `20261207`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -59,7 +59,7 @@ Pure calculation, scoring, local-state, transport, and identity services remain 
 
 ## State And Communication
 
-The feed component owns loaded publications, pagination, local projection state, permalink selection, and card rendering. It delegates HTTP request construction and response-contract validation to `Mindstream_Web_Transport_Feed`. A card header keeps source and date metadata separate from right-aligned icon-only original and permalink actions; matching actions remain in the Overview action row. A permalink selects one processed publication through the same validated feed response shape, keeps that focused card visible independently of local feed filtering, and opens its overview.
+The feed component owns loaded publications, pagination, local projection state, permalink selection, and card rendering. It delegates HTTP request construction and response-contract validation to `Mindstream_Web_Transport_Feed`. Card and application-header composition follow [page-composition.md](page-composition.md). A permalink selects one processed publication through the same validated feed response shape, keeps that focused card visible independently of local feed filtering, and opens its overview.
 
 Presentation responses contain no embeddings. Card initialization and rendering use presentation data independently of scoring vectors. The browser resolves vectors only when local scoring or an attention action needs them: it first checks IndexedDB by publication ID and the revision supplied by the presentation response, then requests missing or outdated vectors in one bounded batch per page or interaction. Current cached vectors are reused across reloads and revisits; a vector with a different revision is never used for scoring or attention. The cache is feature-local and is distinct from the browser-local interest profile and server UUID.
 
@@ -73,4 +73,4 @@ Browser-local persistence is an implementation concern of the feed boundary. One
 
 Document-level dismissal listeners and observers must be removed when their owning component disconnects.
 
-At startup the application restores the local interest vector or initializes and persists a zero vector of 1536 dimensions without a server request or UUID. The interface must remain usable while this profile is inactive: saved hiding state must not hide publications until the scoring service reports an active profile.
+The attention module implements the [architecture attention lifecycle](../../architecture/attention/interest-vector.md). Its private vector uses the shared 1536-dimensional scoring contract in [schema.md](../storage/schema.md); startup restores it or persists a zero vector. It recalculates scores on every attention-vector update and caches scoring results until the next attention event, resolving new publications or changed vector revisions as needed. UI consumers receive scores and active-profile status; they never read the vector. The feed derives interest indicators, highlighting and visibility from those scores according to the product threshold and [UI state contract](ui-states.md).

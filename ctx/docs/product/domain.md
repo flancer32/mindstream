@@ -44,7 +44,7 @@ Ownership: the user owns their local browser context and resulting personal proj
 
 Primary entities: user context, user profile, profile UUID.
 
-Relation to other areas: all readers can access the corpus; registered profile participation allows attention signals to enter the shared statistical contour.
+Relation to other areas: registered profile participation associates attention signals with the shared statistical contour; access rules belong to [MVP scope](constraints/mvp-scope.md).
 
 ### Attention And Interest
 
@@ -64,7 +64,7 @@ Ownership: the feed belongs to the local user context as a derived projection ra
 
 Primary entities: feed, similarity.
 
-Relation to other areas: this area depends on the corpus, semantic representations, user participation model, and attention-derived preference state.
+Relation to other areas: this area depends on the corpus, semantic representations, and local attention-derived preference state. Participation through UUID is not required for local projection.
 
 ## Core Domain Entities
 
@@ -77,8 +77,8 @@ Relation to other areas: this area depends on the corpus, semantic representatio
 ## Ownership Principles
 
 - Publications and semantic representations belong to the shared product corpus rather than to individual users.
-- A user context owns its local interaction history and local feed projection semantics.
-- The product may aggregate attention statistics only for initialized profiles participating through profile UUID.
+- A user context owns its local interest state and personal feed projection.
+- Shared attention participation follows [MVP scope](constraints/mvp-scope.md).
 - The feed is derived for a user context and is not treated as a globally owned shared object.
 
 ## Semantic Relations
@@ -87,14 +87,13 @@ Relation to other areas: this area depends on the corpus, semantic representatio
 - Semantic representations provide the basis for embeddings and for attention interpretation.
 - A user context becomes a participating product profile when it uses a profile UUID.
 - Attention signals contribute to the interest profile and may contribute to aggregated statistics when profile participation is enabled.
-- The feed preserves chronological order and projects the corpus through the user's local interest state. Collective attention statistics are collected separately and are not an input to the personal feed in the MVP.
+- The feed projects the corpus through the user's local interest state; ordering and the exclusion of collective statistics from projection are defined in [MVP scope](constraints/mvp-scope.md).
 
 ## Domain Invariants
 
 - The publication remains an external source object even after ingestion into the corpus.
 - Annotation and overview are product-recognized semantic representations of a publication.
-- Profile UUID distinguishes participation context but does not turn the product into an account-registration system.
-- Aggregated attention statistics do not affect the local projection in the MVP.
+- Profile UUID distinguishes participation contexts; its meaning is defined in [glossary.md](glossary.md).
 
 ## Domain Documentation Map
 

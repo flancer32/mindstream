@@ -2,20 +2,20 @@
 
 - Path: `ctx/docs/environment/deployment.md`
 - Template Version: `20260619`
-- Changed: `20261124`
+- Changed: `20261215`
 
 ## Purpose
 
 This document defines the **normative deployment form of the Mindstream MVP** as part of the product. It describes the invariant deployment model, component roles, and responsibility boundaries without moving into instructions, configurations, or operational procedures.
 
-The deployment form is considered part of the MVP product and must be reproduced across all execution environments.
+The deployment form is a binding environment constraint across execution environments, subject to the explicitly defined development and test exceptions.
 
 ## Deployment Status In The MVP
 
 Within the MVP, the following is true:
 
 - the Mindstream deployment model is **rigidly fixed**;
-- deployment is **part of the product**, not an operational choice;
+- deployment is a normative environment requirement, not an unrestricted operational choice;
 - `dev` and `prod` differ by parameters and startup mode, but **not by deployment form**;
 - the architectural form of the system does not depend on the execution environment.
 
@@ -72,7 +72,7 @@ Within the MVP, the following is true:
 
 - the Node.js application serves browser assets and the JSON API;
 - the application is not directly reachable from the external network;
-- the application listens only on an internal interface intended for Apache.
+- the application listens only on an internal interface intended for Apache in production; direct access is allowed only in dev or test contours and does not permit public direct access in production.
 
 ### Startup Modes
 

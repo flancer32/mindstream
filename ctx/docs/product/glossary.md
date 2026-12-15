@@ -49,7 +49,7 @@ One browser-bound context of Mindstream use.
 Product entity that binds one user context to participation in the shared statistical contour through a UUID.
 
 **Profile UUID**  
-Unique identifier of a user profile used for profile distinction and aggregated attention participation, not for account registration or authentication.
+Unique identifier of a user profile used for profile distinction and aggregated attention participation, not an account, credential, authentication mechanism, or proof of real-world identity.
 
 **Semantic Representation**  
 Canonical compressed meaning projection of a publication.
@@ -64,23 +64,23 @@ Higher-clarity semantic representation used for deeper orientation before openin
 Vector representation of semantic meaning derived from annotation or overview.
 
 **Attention Signal**  
-Positive user interaction fact such as deliberately opening an overview or the original publication. Reading an annotation is not an attention signal.
+Positive user interaction fact eligible to contribute to the interest profile. Eligible actions are defined in [interaction.md](experience/interaction.md).
 
 **Interest Profile**  
-Browser-local preference state of one user context, restored on startup or initialized with a zero vector if absent. A zero vector is an inactive interest profile; meaningful attention can activate it. This state is distinct from the browser UUID and is never a server-side interest profile.
+Browser-local preference state of one user context, distinct from its participation identity. Its user-visible states are defined in [interest-vector.md](experience/attention/interest-vector.md).
 
 **Interest Vector**  
 Vector representation of user preference used for local feed formation.
 
 **Aggregated Attention Statistics**  
-Shared statistics derived from the attention signals of registered profiles, not used for personal feed formation in the MVP.
+Shared statistics derived from the attention signals of registered profiles. Their permitted use is defined in [MVP scope](constraints/mvp-scope.md).
 
 **Feed**  
 Local personal projection of the corpus for one user context and not a shared global system object.
 
 **Interest Threshold**
 
-One browser-local interest cutoff used consistently for bright interest-indicator highlighting and, when hiding is enabled, for publication visibility. The cutoff may be derived automatically or selected directly by the reader and never alters the shared corpus.
+Browser-local cutoff for interest highlighting and visibility, defined in [threshold-control.md](experience/attention/threshold-control.md).
 
 **Similarity**  
 Numerical correspondence measure between publication semantic vectors and the local interest vector.
@@ -98,15 +98,12 @@ User-visible vertical percentage indicator that shows the degree of corresponden
 ## Terminology Relations
 
 - Annotation and overview are kinds of semantic representation.
-- The shared corpus is available to every reader independently of profile UUID.
 - User profile and profile UUID are related, but UUID is only the identifier of the profile.
 - Interest profile, interest vector, and feed describe different layers of one personal projection model.
 - Interest indicator is a UI projection of local publication scoring, not a separate product or architecture entity.
 
 ## Terminology Invariants
 
-- Profile UUID must not be treated as an account, credential, or proof of real-world identity.
-- Feed must not be treated as a globally owned durable object.
 - Annotation and overview must not be described as editorial rewrites or user-authored summaries.
 
 ## Glossary Documentation Map

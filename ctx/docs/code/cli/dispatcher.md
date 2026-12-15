@@ -22,6 +22,10 @@ The complete colon-delimited command `id` is the sole public command name. The h
 
 The Teq host invokes CFG to load the ordered sources exactly once before resolving plugins. Plugins start before command selection, including help and engineering commands. Their startup and shutdown must therefore be safe for every invocation.
 
+## HTTP Dispatcher Integration
+
+The sole runtime HTTP mechanism is `@teqfw/web`, as required by [the web server environment](../../environment/runtime/web-server.md). Mindstream handlers participate in the package's `pre / process / post` dispatcher contract. Alternative HTTP entry mechanisms are outside the accepted MVP.
+
 ## Process Semantics
 
 The Teq host owns command parsing, help, error reporting, signal handling, and process statuses. It returns `0` for success, `2` for usage errors such as an unknown command, and signal statuses for graceful interruption. Project code does not set an exit status or subscribe to process signals.

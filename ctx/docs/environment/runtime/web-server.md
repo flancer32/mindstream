@@ -22,7 +22,7 @@ The server is implemented using `@teqfw/web`, which:
 - does not participate in composition of application subsystems;
 - provides only a mechanism for receiving HTTP requests and dispatching handlers.
 
-The server is treated as a permanent infrastructure dependency of the project, while remaining architecturally replaceable.
+`@teqfw/web` is the mandatory server dependency in the MVP; alternative HTTP entry libraries are not part of the accepted runtime. The architecture defines the transport boundary independently of this concrete package.
 
 ---
 
@@ -36,11 +36,7 @@ The application enters web-server mode through the explicit CLI command:
 web:start
 ```
 
-`Mindstream_Back_App_Plugin` prepares configuration and registers handlers before command selection. Only when `web:start` is executed:
-
-- the HTTP server is initialized;
-- application HTTP handlers are registered;
-- the process enters long-running mode.
+The backend lifecycle prepares configuration and registers handlers before command selection, according to [the CLI host contract](../../code/cli/dispatcher.md). Only `web:start` initializes the HTTP server and enters long-running mode.
 
 In all other startup modes, the HTTP server is absent.
 
@@ -113,7 +109,7 @@ HTTP handlers may:
 - serialize execution results;
 - participate in shutdown handling for the application.
 
-The contract and implementation rules for HTTP handlers are defined in composition-level documents.
+HTTP handler implementation follows [the CLI integration contract](../../code/cli/dispatcher.md) and the [shared transport contracts](../../code/shared-contracts.md).
 
 ---
 
@@ -127,4 +123,4 @@ This document **does not describe**:
 - DTO formats;
 - behavior of specific HTTP handlers.
 
-All of these aspects are defined in documents at higher abstraction levels.
+Domain meaning belongs to Product and Architecture; DTOs and concrete handler behavior belong to Code.

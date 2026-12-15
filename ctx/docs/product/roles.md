@@ -28,7 +28,7 @@ Does NOT define:
 
 Purpose: read the shared corpus through one browser context.
 
-Product authority: may access the shared corpus and produce attention signals that enter the shared statistical contour after UUID registration.
+Product authority: may access the shared corpus, form a local interest profile, and participate in collective attention statistics within [MVP scope](constraints/mvp-scope.md).
 
 Owned product areas or objects: local interest profile, local feed projection, participation identity through profile UUID.
 
@@ -60,7 +60,7 @@ The operator has no dedicated browser interface or public upload endpoint.
 
 ## Authority Principles
 
-- Attention signals require a registered UUID before entering the shared aggregated contour.
+- Participation authorization follows [MVP scope](constraints/mvp-scope.md).
 - The product runtime owns the shared corpus and shared semantic derivatives.
 - The local browser context owns the final visible feed projection for the current user context.
 - No role in the product model owns a social moderation or editorial authority over user-to-user interaction because such interaction is out of scope.
@@ -72,14 +72,11 @@ The operator has no dedicated browser interface or public upload endpoint.
 
 ## Participation Relations
 
-- A local interest profile exists from startup; a participation UUID is registered before any server-bound attention signal.
 - Readers interact with the product runtime by consuming the shared corpus and emitting attention signals.
-- The product runtime collects shared attention statistics separately from the local user projection; they do not influence it in the MVP.
+- The product runtime collects shared attention statistics under the projection constraints in [MVP scope](constraints/mvp-scope.md).
 
 ## Role Invariants
 
-- Corpus access remains possible without account registration or authentication.
-- Profile participation must not be described as a classic account model.
 - Shared runtime authority over the corpus must not be confused with authority over an individual user's final reading decision.
 
 ## Role Documentation Map

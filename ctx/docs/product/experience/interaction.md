@@ -22,11 +22,11 @@ The following user actions exist in the Mindstream MVP.
 
 The user scans the publication feed as a personal projection of the available corpus.
 
-This action records initial contact with publications and is not treated as deep attention.
+Passive feed orientation does not produce an attention signal.
 
 ### Interest-Threshold Adjustment
 
-The user may adjust one local interest threshold that controls bright indicator highlighting and, after an interest profile becomes active, may independently enable or disable hiding below that same threshold. These actions do not control scoring, ranking, or the shared corpus.
+The user may adjust the threshold and independently toggle hiding as defined in [threshold-control.md](attention/threshold-control.md) and [feed-filter-control.md](attention/feed-filter-control.md). These actions do not control scoring, ranking, or the shared corpus.
 
 ### Reading The Annotation
 
@@ -38,7 +38,7 @@ This is a form of semantic orientation and does not produce an attention signal.
 
 The user reads the publication overview.
 
-Deliberately opening the overview expresses attention to its semantic content.
+Deliberately opening the overview expresses attention to its semantic content; automatic expansion, including when opening a permalink, does not produce an attention signal.
 
 ### Opening The Original Publication
 

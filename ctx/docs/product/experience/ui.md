@@ -10,6 +10,8 @@ This document defines the visual applied form of the Mindstream MVP: which appli
 
 ## Single Interaction Surface
 
+The browser interface uses a mobile-first presentation.
+
 The Mindstream MVP has exactly one visual interaction surface.
 
 There are no separate screens for profile initialization. All interaction forms exist within one unified reading and orientation surface. A bilingual About pop-up is always available on demand and briefly describes the application's purpose without explaining feed formation.

@@ -51,9 +51,7 @@ The manual-threshold control remains active because the user sets a direct numer
 
 ## Hiding Toggle
 
-The settings panel provides a checkbox that only enables or disables hiding below the active interest threshold. It does not own a second numeric value and does not change highlighting.
-
-The hiding toggle is enabled by default, persists locally, and has no visible effect before a meaningful interest profile exists.
+The hiding toggle consumes this same threshold. Its controls, default, persistence and inactive-profile behavior are defined in [feed-filter-control.md](feed-filter-control.md).
 
 ## Document Boundary
 
