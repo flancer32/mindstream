@@ -228,10 +228,13 @@ _setFilterEnabled(enabled) {
 
 _syncFilterButton() {
   if (!this._filterButton) return;
+  this._filterMark ??= this._filterButton.children?.[0]?.children?.[0];
   const enabled = this._state.filterEnabled;
+  this._filterOffMark?.setAttribute('d', 'M4 5h16M4 12h16M4 19h16');
   this._filterButton.setAttribute('aria-pressed', String(enabled));
   this._filterButton.setAttribute('aria-label', enabled ? 'Disable interest filter' : 'Enable interest filter');
   this._filterButton.title = enabled ? 'Disable interest filter' : 'Enable interest filter';
+  if (this._filterMark) this._filterMark.style.display = enabled ? '' : 'none';
   this._filterOffMark.style.display = enabled ? 'none' : '';
 }
 

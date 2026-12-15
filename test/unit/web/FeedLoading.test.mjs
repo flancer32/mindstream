@@ -302,7 +302,10 @@ test('header filter button and settings share one saved filter state', async () 
   const feed = await setup({}, 'https://mindstream.test/', false);
   feed._identityMenu = {};
   feed._filterButton = new Element();
+  feed._filterButton.append(new Element());
+  feed._filterButton.children[0].append(new Element());
   feed._filterOffMark = new Element();
+  feed._filterMark = feed._filterButton.children[0].children[0];
   let saved = 0;
   feed._saveSettings = () => { saved++; };
 
@@ -310,10 +313,13 @@ test('header filter button and settings share one saved filter state', async () 
   assert.equal(feed._identityMenu.filterEnabled, true);
   assert.equal(feed._filterButton.getAttribute('aria-pressed'), 'true');
   assert.equal(feed._filterOffMark.style.display, 'none');
+  assert.equal(feed._filterMark.style.display, '');
   feed._setFilterEnabled(false);
   assert.equal(feed._identityMenu.filterEnabled, false);
   assert.equal(feed._filterButton.getAttribute('aria-pressed'), 'false');
   assert.equal(feed._filterOffMark.style.display, '');
+  assert.equal(feed._filterMark.style.display, 'none');
+  assert.equal(feed._filterOffMark.getAttribute('d'), 'M4 5h16M4 12h16M4 19h16');
   assert.equal(saved, 2);
 });
 
