@@ -217,6 +217,135 @@ test('Feed projects an inactive profile without waiting for an unresolved neighb
   assert.ok(interestScore.getScore(3, 'revision-3') !== null);
 });
 
+for (const outcome of ['resolve', 'reject']) {
+  test(`a pending attention projection ${outcome}s without overriding a later inactive profile`, async () => {
+    let releaseNeighbor;
+    let markNeighborRequested;
+    const neighborRequested = new Promise((resolve) => { markNeighborRequested = resolve; });
+    const {feed, interestScore} = await setup({
+      getPage: async () => ({sources: [], items: [item(1), item(2), item(3)], cursor: null}),
+      getScoringVectors: (ids) => new Promise((resolve, reject) => {
+        markNeighborRequested();
+        releaseNeighbor = {resolve: () => resolve({items: ids.map((id) => ({publicationId: id, revision: `revision-${id}`, vector: vector(id)}))}), reject};
+      }),
+    });
+    interestScore.setScoringVectors([
+      {publicationId: 1, revision: 'revision-1', vector: vector(1)},
+      {publicationId: 2, revision: 'revision-2', vector: vector(-1)},
+    ]);
+    await feed._loadMore();
+
+    const firstAttention = feed._recordAttention({type: 'overview_open', pubId: 1}, feed._state.items.get(1));
+    await neighborRequested;
+    await feed._recordAttention({type: 'overview_open', pubId: 2}, feed._state.items.get(2));
+    assert.equal(interestScore.hasInterestProfile(), false);
+
+    const originalError = console.error;
+    console.error = () => {};
+    try {
+      if (outcome === 'resolve') releaseNeighbor.resolve();
+      else releaseNeighbor.reject(new Error('Neighbor vectors unavailable'));
+      await firstAttention;
+    } finally { console.error = originalError; }
+
+    assert.equal(feed._state.scoringError, false);
+    assert.doesNotMatch(feed._status.textContent, /scores are unavailable/u);
+    for (const card of feed._state.cards.values()) assert.equal(card.hidden, false);
+    for (const marker of feed._state.markers.values()) {
+      assert.equal(marker.root.hidden, true);
+      assert.equal(marker.value.hidden, true);
+    }
+  });
+
+  test(`a pending Refresh vector ${outcome}s after deactivation and publishes the inactive feed`, async () => {
+    let pageRequests = 0;
+    let releaseVectors;
+    let markVectorsRequested;
+    const vectorsRequested = new Promise((resolve) => { markVectorsRequested = resolve; });
+    const {feed, interestScore} = await setup({
+      getPage: async () => {
+        pageRequests++;
+        return {sources: [], items: pageRequests === 1 ? [item(1), item(2)] : [item(1), item(2), item(3)], cursor: null};
+      },
+      getScoringVectors: (ids) => new Promise((resolve, reject) => {
+        markVectorsRequested();
+        releaseVectors = {
+          resolve: () => resolve({items: ids.map((id) => ({publicationId: id, revision: `revision-${id}`, vector: vector(id)}))}),
+          reject,
+        };
+      }),
+    });
+    feed._state.filterEnabled = true;
+    interestScore.setScoringVectors([
+      {publicationId: 1, revision: 'revision-1', vector: vector(1)},
+      {publicationId: 2, revision: 'revision-2', vector: vector(-1)},
+    ]);
+    await feed._loadMore();
+    await feed._recordAttention({type: 'overview_open', pubId: 1}, feed._state.items.get(1));
+
+    const refresh = feed._refreshFeed();
+    await vectorsRequested;
+    await feed._recordAttention({type: 'overview_open', pubId: 2}, feed._state.items.get(2));
+    assert.equal(interestScore.hasInterestProfile(), false);
+
+    const originalError = console.error;
+    console.error = () => {};
+    try {
+      if (outcome === 'resolve') releaseVectors.resolve();
+      else releaseVectors.reject(new Error('Scoring service unavailable'));
+      await refresh;
+    } finally { console.error = originalError; }
+
+    assert.equal(pageRequests, 2);
+    assert.equal(feed._state.items.has(3), true, 'the fetched page is committed after scoring becomes obsolete');
+    assert.equal(feed._loadFailed, false);
+    assert.equal(feed._refreshFailed, false);
+    assert.equal(feed._state.scoringError, false);
+    assert.equal(interestScore.hasInterestProfile(), false);
+    for (const card of feed._state.cards.values()) assert.equal(card.hidden, false);
+    for (const marker of feed._state.markers.values()) {
+      assert.equal(marker.root.hidden, true);
+      assert.equal(marker.value.hidden, true);
+    }
+  });
+}
+
+test('Refresh still reports a target feed error after attention deactivates the profile', async () => {
+  let pageRequests = 0;
+  let rejectRefresh;
+  let markRefreshStarted;
+  const refreshStarted = new Promise((resolve) => { markRefreshStarted = resolve; });
+  const {feed, interestScore} = await setup({
+    getPage: () => {
+      if (++pageRequests === 1) return Promise.resolve({sources: [], items: [item(1), item(2)], cursor: null});
+      markRefreshStarted();
+      return new Promise((resolve, reject) => { rejectRefresh = reject; });
+    },
+  });
+  interestScore.setScoringVectors([
+    {publicationId: 1, revision: 'revision-1', vector: vector(1)},
+    {publicationId: 2, revision: 'revision-2', vector: vector(-1)},
+  ]);
+  await feed._loadMore();
+  await feed._recordAttention({type: 'overview_open', pubId: 1}, feed._state.items.get(1));
+  const refresh = feed._refreshFeed();
+  await refreshStarted;
+  await feed._recordAttention({type: 'overview_open', pubId: 2}, feed._state.items.get(2));
+
+  const originalError = console.error;
+  console.error = () => {};
+  try {
+    rejectRefresh(new Error('Feed service unavailable'));
+    await refresh;
+  } finally { console.error = originalError; }
+
+  assert.equal(interestScore.hasInterestProfile(), false);
+  assert.equal(feed._loadFailed, true);
+  assert.equal(feed._refreshFailed, true);
+  assert.match(feed._status.textContent, /Could not load more articles/u);
+  assert.equal(feed._state.scoringError, false, 'a target feed error remains distinct from an inactive scoring state');
+});
+
 test('Feed does not publish a partial projection after a cache miss fails with filtering disabled', async () => {
   const {attention, feed, interestScore} = await setup({
     getPage: async () => ({sources: [], items: [item(1), item(2)], cursor: null}),

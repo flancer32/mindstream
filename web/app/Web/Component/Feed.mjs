@@ -176,11 +176,20 @@ async _refreshFeed() {
     const payload = this._state.permalinkId
       ? await feedTransport.getPublication(this._state.permalinkId)
       : await feedTransport.getPage({cursor: null});
-    const filterBeforeCommit = !this._state.permalinkId && this._hasInterestProfile() && this._state.filterEnabled;
+    let filterBeforeCommit = !this._state.permalinkId && this._hasInterestProfile() && this._state.filterEnabled;
     if (filterBeforeCommit) {
       await this._waitForPendingScoring();
-      await this._resolveVectorsTracked(payload.items);
-      if (payload.items.some((item) => interestScores.scoreItem(item) === null)) throw new Error('Scoring vectors are unavailable for the refreshed feed.');
+      if (!this._hasInterestProfile()) filterBeforeCommit = false;
+      if (filterBeforeCommit) {
+        try {
+          await this._resolveVectorsTracked(payload.items);
+        } catch (error) {
+          if (this._hasInterestProfile()) throw error;
+          filterBeforeCommit = false;
+        }
+      }
+      if (filterBeforeCommit && !this._hasInterestProfile()) filterBeforeCommit = false;
+      if (filterBeforeCommit && payload.items.some((item) => interestScores.scoreItem(item) === null)) throw new Error('Scoring vectors are unavailable for the refreshed feed.');
     }
     if (filterBeforeCommit) {
       const oldCards = Array.from(this._state.cards.values());
@@ -417,6 +426,7 @@ async _recordAttention(payload, item) {
     try {
       const unresolved = Array.from(this._state.items.values()).filter((entry) => !interestScores.hasScoringVector(entry));
       if (unresolved.length) await this._resolveVectorsTracked(unresolved);
+      if (this._clearInactiveScoringState()) return;
       if (Array.from(this._state.items.values()).some((entry) => !interestScores.hasScoringVector(entry))) {
         throw new Error('Scoring vectors are unavailable for the loaded feed projection.');
       }
@@ -424,6 +434,7 @@ async _recordAttention(payload, item) {
       this._state.scoringError = false;
       this._refreshProjection();
     } catch (error) {
+      if (this._clearInactiveScoringState()) return;
       console.error(error);
       this._state.scoringError = true;
       this._refreshProjection();
