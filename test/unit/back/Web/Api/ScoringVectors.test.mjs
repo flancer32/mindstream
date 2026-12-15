@@ -104,7 +104,7 @@ test('Mindstream_Back_Web_Api_ScoringVectors validates both embeddings and retur
   assert.equal(result.items[0].revision, 'revision-7');
   assert.equal(result.items[0].vector[0], Math.fround(0.37));
   assert.deepEqual(calls.whereIn, [['p.id', [7]]]);
-  assert.ok(calls.where.some(([column, operator, value]) => column === 'p.rss_published_at' && operator === '>' && value === "CURRENT_TIMESTAMP - INTERVAL '100 days'"));
+  assert.ok(calls.where.some(([column, operator, value]) => column === 'p.rss_published_at' && operator === '>' && value === "to_char((CURRENT_TIMESTAMP - INTERVAL '100 days') AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')"));
   assert.deepEqual(calls.whereNotNull.map(([column]) => column).sort(), [
     'p.rss_published_at',
   ].sort());

@@ -194,7 +194,7 @@ const applyCursorFilter = function (query, cursor) {
           'src.url as source_url'
         )
         .whereNotNull('p.rss_published_at')
-        .where('p.rss_published_at', '>', getKnex().raw("CURRENT_TIMESTAMP - INTERVAL '100 days'"))
+        .where('p.rss_published_at', '>', getKnex().raw("to_char((CURRENT_TIMESTAMP - INTERVAL '100 days') AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')"))
         .whereNotNull('s.annotation')
         .whereNotNull('s.overview')
         .where('p.status', 'embedding_done')
