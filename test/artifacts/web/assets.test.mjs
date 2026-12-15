@@ -88,6 +88,8 @@ test('application header has ordered groups and exact external project links', a
   assert.match(css, /\.feed-refresh,\s*\.feed-filter \{[^}]*border: 1px solid/u);
   assert.match(css, /\.feed-about \{[^}]*border: 0[^}]*background: transparent; color: var\(--muted\)/u);
   assert.match(css, /mindstream-feed button\[class\]:not\(\.feed-about\)/u);
+  assert.match(css, /mindstream-feed#feed \{[^}]*padding: 0 16px 80px/u);
+  assert.match(css, /@media \(max-width: 420px\)\s*\{\s*mindstream-feed#feed \{ padding-top: 24px; \}/u);
   assert.match(css, /\.feed-project-link \{[^}]*text-decoration: none/u);
 });
 

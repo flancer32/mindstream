@@ -31,7 +31,7 @@ mindstream-feed#feed {
   display: flex;
   flex-direction: column;
   gap: 0;
-  padding: 24px 16px 80px;
+  padding: 0 16px 80px;
   max-width: var(--max-width);
   margin: 0 auto;
 }
@@ -854,6 +854,7 @@ noscript p {
 }
 
 @media (max-width: 420px) {
+  mindstream-feed#feed { padding-top: 24px; }
   .feed-header-top { grid-template-columns: 44px minmax(0, 1fr) 90px; gap: 4px 0; }
   .feed-header-side--identity { display: contents; }
   .feed-about { grid-column: 1; grid-row: 1; }
