@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/experience/ui.md`
 - Template Version: `20260619`
-- Changed: `20261210`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -24,7 +24,21 @@ The feed has no controls for sorting. It provides one interest-threshold control
 
 The settings panel contains one numeric interest threshold used by both interest-indicator highlighting and optional local feed hiding. Their shared rule is defined in `ctx/docs/product/experience/attention/threshold-control.md`; hiding behavior is refined in `ctx/docs/product/experience/attention/feed-filter-control.md`.
 
-Buttons use recognizable icons rather than visible text labels and share the same color scheme. Hints may describe their actions, and every button has an accessible name. The feed header always provides Refresh, filter, About, and Settings actions. About opens the existing bilingual description popup.
+Buttons use recognizable icons rather than visible text labels and share the same color scheme. Hints may describe their actions, and every button has an accessible name.
+
+## Application Header
+
+The compact, persistent application header is shared by the feed and focused permalink view. It contains three groups:
+
+- Application identity: About followed by the Mindstream title, aligned to the left. About opens the existing bilingual description popup; the title returns to the feed.
+- Application controls: Refresh, Filter, and Settings, in that order, centered independently of the widths of the side groups.
+- Project links: Feedback followed by Source code, aligned to the right.
+
+When the available width cannot accommodate all three groups on one row, application identity and project links occupy the first row at opposite edges, and application controls occupy a centered second row. All actions remain available without horizontal scrolling.
+
+The functional controls retain their existing button treatment. The project links use recognizable feedback and GitHub icons without button borders, with accessible names and action hints. The links and controls provide touch targets of at least 44 by 44 CSS pixels. Both project links open externally in a new tab.
+
+The header contains no tagline or editorial disclaimer. The bilingual About description retains the caution that AI summaries may omit context and that the original publication remains the reference.
 
 ## Forms Of Publication Presence
 

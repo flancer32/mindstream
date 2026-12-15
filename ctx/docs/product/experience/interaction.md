@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/experience/interaction.md`
 - Template Version: `20260619`
-- Changed: `20261210`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -49,6 +49,14 @@ This action is a form of explicit attention and reflects movement toward the sou
 ### Opening A Publication Permalink
 
 The user may open or share a stable URL for one processed publication. This action addresses the shared publication representation and does not expose or transfer a personal feed projection.
+
+### Opening Project Source Code
+
+The reader may navigate to the public source-code repository of Mindstream.
+
+### Providing Application Feedback
+
+The reader may navigate to the external issue tracker to submit feedback about the application, including defects and suggestions. Feedback is created outside Mindstream. Neither opening project source code nor opening the feedback channel expresses attention to a publication or changes the personal feed or collective attention statistics.
 
 ## Attention Actions
 

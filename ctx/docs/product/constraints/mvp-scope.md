@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/constraints/mvp-scope.md`
 - Template Version: `20260619`
-- Changed: `20261210`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -66,7 +66,9 @@ Global feedback loops, reactive system learning, and real-time recalculation of 
 
 ## Interface
 
-The MVP user interface exists only for reading publications, recording attention signals, visualizing the personal feed, and presenting a static bilingual description of the application's purpose.
+The MVP user interface exists only for reading publications, recording attention signals, visualizing the personal feed, presenting a static bilingual description of the application's purpose, and providing external links to the project's source code and application-feedback channel.
+
+Application feedback is submitted outside Mindstream through the public GitHub issue tracker. Mindstream does not collect, store, or submit that feedback, require a GitHub account for reading, or treat visits to project links as publication attention. The links do not transfer the reader's profile, attention, or publication context.
 
 The interface does not provide controls for algorithms, personalization settings, or explanations of why the feed was formed the way it was, except for one browser-local interest threshold used for indicator highlighting and optional hiding of already loaded publications after an interest profile becomes active. A static application-purpose description may be available in English and Russian, but it must not explain feed formation. Highlighting and hiding must not use separate threshold values. This narrow control must not rank publications, filter sources, alter server requests, or mutate the corpus.
 

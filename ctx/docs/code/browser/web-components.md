@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/code/browser/web-components.md`
 - Template Version: `20260726`
-- Changed: `20260907`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -23,6 +23,7 @@ Role: browser application and feed owner.
 
 Responsibilities:
 
+- render the shared application header according to the Feed Layout and Page Composition, including About, the home link, Refresh, Filter, the Settings child, and the two external project links; project links do not invoke attention recording;
 - load feed pages and render publication cards;
 - load and render one processed publication when the static entry has a permalink query parameter;
 - render card-header metadata with right-aligned icon-only original and permalink actions, while retaining their matching contextual actions inside Overview;
