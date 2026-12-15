@@ -216,8 +216,10 @@ test('pagination scoring waits for sibling scores started by interest activation
   let markNeighborRequested;
   const neighborRequested = new Promise((resolve) => { markNeighborRequested = resolve; });
   requested.set(2, markNeighborRequested);
-  await feed._recordAttention({type: 'overview_open', pubId: 1}, {id: 1});
+  const activation = feed._recordAttention({type: 'overview_open', pubId: 1}, {id: 1});
   await neighborRequested;
+  releases.get(2)();
+  await activation;
 
   let markPageRequested;
   const pageRequested = new Promise((resolve) => { markPageRequested = resolve; });
@@ -230,7 +232,6 @@ test('pagination scoring waits for sibling scores started by interest activation
   assert.equal(feed._state.scoringError, false);
   assert.doesNotMatch(feed._status.textContent, /scores are unavailable/u);
 
-  releases.get(2)();
   await feed._waitForPendingScoring();
   assert.equal(feed._state.scoringError, false);
 });

@@ -160,6 +160,7 @@ this.recordAttention = async (payload, item, options = {}) => {
       scoreRevisions.clear();
     };
 this.projectAttention = (items = []) => {
+      if (!attention.hasInterestProfile()) { scoreRevisions.clear(); return; }
       const visible = items.map((entry) => ({ pubId: entry.id, revision: entry.scoringVectorRevision, embedding: vectorRevisions.get(entry.id) === entry.scoringVectorRevision ? embeddings.get(entry.id) : null }));
       attention.projectScores(visible.map(({ pubId, embedding }) => ({ pubId, embedding })));
       for (const entry of visible) scoreRevisions.set(entry.pubId, entry.revision);

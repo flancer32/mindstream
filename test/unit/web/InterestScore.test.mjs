@@ -210,6 +210,7 @@ test('attention projection receives unresolved loaded vectors so it can fail aft
   container.register('Mindstream_Web_Platform_Browser$', {});
   container.register('Mindstream_Web_Attention$', {
     init() {},
+    hasInterestProfile: () => true,
     async recordAttention() {},
     projectScores(visiblePublications) {
       captured = visiblePublications;
