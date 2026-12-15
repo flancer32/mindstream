@@ -15,12 +15,12 @@ export default class Mindstream_Web_Component_IdentityMenu {
       en: Object.freeze({
         title: 'About Mindstream',
         paragraphs: Object.freeze([
-          'Mindstream helps you find your next worthwhile read in a stream of articles.',
-          'Start with a short AI summary, open an overview for more detail, and follow the source link to read the original. Summaries can miss context; the original publication remains the reference.',
-          'Habr is the first automated source. Operators can also import prepared articles from other sources into the same reading stream.',
-          'You can read without an account. Activating an anonymous reading profile allows attention signals to be sent to the server with a browser-bound identifier.',
+          'Mindstream brings publications from different sources together in one place for reading.',
+          'AI-generated annotations and overviews offer orientation, but may miss context. The original publication remains the reference.',
+          'You can read without an account. Activating an anonymous browser profile is optional and allows you to send attention signals.',
         ]),
-        question: 'Mindstream explores a simple question: can human attention become a foundation for navigating an ever-growing world of knowledge?',
+        question: 'Mindstream explores whether human attention can help people navigate a growing world of knowledge.',
+        feedback: Object.freeze({ prompt: 'Found a problem or have a suggestion? Share it through a GitHub issue.', label: 'Send feedback on GitHub' }),
         learnMore: 'Learn more:',
         articles: Object.freeze([
           Object.freeze({ href: 'https://habr.com/ru/articles/983094/?utm_source=chatgpt.com', label: 'Knowledge Is Everywhere. What Do We Do?' }),
@@ -32,12 +32,12 @@ export default class Mindstream_Web_Component_IdentityMenu {
       ru: Object.freeze({
         title: 'О проекте Mindstream',
         paragraphs: Object.freeze([
-          'Mindstream помогает находить статьи, на которые стоит потратить время.',
-          'Начни с краткой аннотации, открой выжимку для подробностей и перейди к первоисточнику, если захочется прочитать статью целиком. ИИ может упустить контекст — сверяй важные детали с оригиналом.',
-          'Хабр — первый автоматический источник. Оператор также может добавлять подготовленные статьи из других источников в общую ленту.',
-          'Для чтения не нужен аккаунт. При активации анонимного профиля сигналы внимания могут отправляться на сервер с идентификатором этого браузера.',
+          'Mindstream собирает публикации из разных источников в одном месте для чтения.',
+          'Аннотации и обзоры, подготовленные с помощью ИИ, помогают сориентироваться, но могут упустить контекст. Оригинальная публикация остаётся главным источником.',
+          'Для чтения не нужен аккаунт. Анонимный профиль браузера можно включить отдельно, чтобы отправлять сигналы внимания.',
         ]),
-        question: 'Mindstream проверяет простую гипотезу: можно ли использовать внимание человека как основу для навигации в постоянно растущем мире знаний?',
+        question: 'Mindstream проверяет, может ли внимание человека помогать ориентироваться в растущем мире знаний.',
+        feedback: Object.freeze({ prompt: 'Нашёл проблему или есть предложение? Напиши об этом в GitHub issue.', label: 'Оставить отзыв на GitHub' }),
         learnMore: 'Подробнее о проекте:',
         articles: Object.freeze([
           Object.freeze({ href: 'https://habr.com/ru/articles/983094/?utm_source=chatgpt.com', label: 'Знаний слишком много. Что делать?' }),
@@ -223,6 +223,14 @@ export default class Mindstream_Web_Component_IdentityMenu {
         const emphasis = document.createElement('strong');
         emphasis.textContent = content.question;
         question.append(emphasis);
+        const feedback = document.createElement('p');
+        feedback.append(document.createTextNode(content.feedback.prompt));
+        const feedbackLink = document.createElement('a');
+        feedbackLink.href = 'https://github.com/flancer32/mindstream/issues/new';
+        feedbackLink.target = '_blank';
+        feedbackLink.rel = 'noopener noreferrer';
+        feedbackLink.textContent = content.feedback.label;
+        feedback.append(document.createTextNode(' '), feedbackLink);
         const learnMore = document.createElement('p');
         learnMore.textContent = content.learnMore;
         const articles = document.createElement('ul');
@@ -246,7 +254,7 @@ export default class Mindstream_Web_Component_IdentityMenu {
         contactLink.rel = 'noopener noreferrer';
         contactLink.textContent = content.contact.label;
         contact.append(contactLink);
-        this._aboutContent.replaceChildren(...paragraphs, question, learnMore, articles, invitation, contact);
+        this._aboutContent.replaceChildren(...paragraphs, question, feedback, learnMore, articles, invitation, contact);
         this._aboutEnglish.setAttribute('aria-pressed', String(language === 'en'));
         this._aboutRussian.setAttribute('aria-pressed', String(language === 'ru'));
       }

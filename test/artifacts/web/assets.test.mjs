@@ -85,6 +85,9 @@ test('application header has ordered groups and exact external project links', a
   assert.match(css, /@media \(max-width: 420px\)[\s\S]*\.feed-title \{ font-size: 1\.35rem; \}/u);
   assert.match(css, /\.feed-project-link \{[^}]*width: 44px; height: 44px/u);
   assert.match(css, /\.feed-project-link svg \{ fill: currentColor; \}/u);
+  assert.match(css, /\.feed-refresh,\s*\.feed-filter \{[^}]*border: 1px solid/u);
+  assert.match(css, /\.feed-about \{[^}]*border: 0/u);
+  assert.match(css, /\.feed-project-link \{[^}]*text-decoration: none/u);
 });
 
 test('publication card header keeps metadata left and link actions right', async () => {
@@ -104,6 +107,10 @@ test('identity menu includes a bilingual about dialog', async () => {
   assert.match(content, /identity-menu__about-panel/u);
   assert.match(content, /https:\/\/habr\.com\/ru\/articles\/983094\//u);
   assert.match(content, /https:\/\/wiredgeese\.com\/en\/contact\.html/u);
+  assert.match(content, /https:\/\/github\.com\/flancer32\/mindstream\/issues\/new/u);
+  assert.match(content, /Send feedback on GitHub/u);
+  assert.match(content, /Оставить отзыв на GitHub/u);
+  assert.doesNotMatch(content, /personal feed takes shape|личная лента формируется/iu);
 });
 
 test('identity menu shows a short identity and can copy its full value', async () => {
