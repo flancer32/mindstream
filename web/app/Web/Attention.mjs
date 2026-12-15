@@ -27,12 +27,12 @@ const normalize = () => { const norm = Math.hypot(...vector); if (norm) vector.f
  * @param {unknown} value
  * @returns {unknown}
  */
-const embedding = (value) => { if (!value || value.length !== dimension || Array.from(value).some((v) => !Number.isFinite(v))) throw new Error('Embedding is invalid.'); };
+const embedding = (value) => { if (!value || value.length !== dimension || Array.from(value).some((v) => !Number.isFinite(v)) || !Math.hypot(...value)) throw new Error('Embedding is invalid.'); };
     /**
  * @param {unknown} value
  * @returns {unknown}
  */
-const score = (value) => { embedding(value); const norm = Math.hypot(...vector) * Math.hypot(...value); return norm ? Math.max(0, Math.min(1, ((vector.reduce((sum, v, i) => sum + v * value[i], 0) / norm) + 1) / 2)) : 0; };
+const score = (value) => { embedding(value); const norm = Math.hypot(...vector) * Math.hypot(...value); if (!norm) throw new Error('Interest profile is inactive.'); return Math.max(0, Math.min(1, ((vector.reduce((sum, v, i) => sum + v * value[i], 0) / norm) + 1) / 2)); };
     /**
  * @returns {unknown}
  */
@@ -63,10 +63,12 @@ this.recordAttention = async (payload = {}, itemEmbedding, options = {}) => {
       const { type, pubId } = payload;
       const { visiblePublications = [] } = options;
       ensure(); embedding(itemEmbedding);
+      if (!Object.hasOwn(weights, type)) throw new Error(`Unsupported attention type: ${type}`);
       const effective = type === 'source_click' && history.some((entry) => entry.pubId === pubId && entry.type === 'overview_open') ? 'source_click_after_overview' : type;
       vector.forEach((v, i) => { vector[i] = v + itemEmbedding[i] * (weights[effective] ?? weights.source_click); });
       normalize(); history.push({ type: effective, pubId }); history = history.slice(-100); persist(); identity.sendAttentionSignal({ type: effective, pubId });
-      for (const entry of visiblePublications) scores.set(entry.pubId, score(entry.embedding));
+      const projection = visiblePublications.map((entry) => ({ pubId: entry.pubId, score: score(entry.embedding) }));
+      for (const entry of projection) scores.set(entry.pubId, entry.score);
     };
     /**
  * @param {unknown} value

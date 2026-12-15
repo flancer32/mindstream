@@ -70,17 +70,24 @@ constructor({ attention, browser, feedTransport, scoringVectors }) {
  */
     const ensure = (publicationId, revision) => { const value = embeddings.get(publicationId); if (!value || (revision && vectorRevisions.get(publicationId) !== revision)) throw new Error(`Missing scoring vector for publication ${publicationId ?? 'unknown'}.`); return value; };
     /** @param {readonly Mindstream_Shared_Api_ScoringVectors_Item[]} items */
-this.setScoringVectors = function (items = []) { for (const item of items) { embeddings.set(item.publicationId, item.vector); vectorRevisions.set(item.publicationId, item.revision); } };
+    this.setScoringVectors = function (items = []) { for (const item of items) { const valid = scoringVectors.createItem(item); embeddings.set(valid.publicationId, valid.vector); vectorRevisions.set(valid.publicationId, valid.revision); } };
     /** @param {readonly Mindstream_Shared_Api_Feed_Item[]} items @returns {Promise<{items: Mindstream_Shared_Api_ScoringVectors_Item[]}>} */
     this.resolveVectors = async function (items = []) {
       this.init();
       const unique = Array.from(new Map(items.map((item) => [item.id, item])).values());
-      const cached = await readCache(unique);
-      const current = new Map(cached.map((entry) => [entry.publicationId, entry]));
+      const current = new Map();
+      for (const item of unique) {
+        const vector = embeddings.get(item.id);
+        if (vector && vectorRevisions.get(item.id) === item.scoringVectorRevision) {
+          current.set(item.id, scoringVectors.createItem({ publicationId: item.id, revision: item.scoringVectorRevision, vector }));
+        }
+      }
+      const cached = await readCache(unique.filter((item) => !current.has(item.id)));
       for (const entry of cached) {
         const valid = scoringVectors.createItem(entry);
         embeddings.set(valid.publicationId, valid.vector);
         vectorRevisions.set(valid.publicationId, valid.revision);
+        current.set(valid.publicationId, valid);
       }
       const missing = unique.filter((item) => current.get(item.id)?.revision !== item.scoringVectorRevision);
       for (const item of missing) {
@@ -92,7 +99,14 @@ this.setScoringVectors = function (items = []) { for (const item of items) { emb
         const batch = missing.slice(offset, offset + maxBatchSize);
         const response = await feedTransport.getScoringVectors(batch.map((item) => item.id));
         const requested = new Map(batch.map((item) => [item.id, item.scoringVectorRevision]));
-        const fresh = response.items.filter((entry) => requested.get(entry.publicationId) === entry.revision);
+        const freshById = new Map(response.items.map((entry) => [entry.publicationId, entry]));
+        const fresh = batch.map((item) => {
+          const entry = freshById.get(item.id);
+          if (!entry || entry.revision !== requested.get(item.id)) {
+            throw new Error(`Scoring-vector response is missing a valid required vector for publication ${item.id}.`);
+          }
+          return entry;
+        });
         await writeCache(fresh);
         for (const entry of fresh) {
           current.set(entry.publicationId, entry);
@@ -140,7 +154,7 @@ this.hasInterestProfile = () => attention.hasInterestProfile();
  */
 this.recordAttention = async (payload, item, options = {}) => {
       const { items = [] } = options;
-      const visible = items.map((entry) => ({ pubId: entry.id, revision: entry.scoringVectorRevision, embedding: vectorRevisions.get(entry.id) === entry.scoringVectorRevision ? embeddings.get(entry.id) : null })).filter((entry) => entry.embedding);
+      const visible = items.map((entry) => ({ pubId: entry.id, revision: entry.scoringVectorRevision, embedding: vectorRevisions.get(entry.id) === entry.scoringVectorRevision ? embeddings.get(entry.id) : null }));
       await attention.recordAttention(payload, ensure(item.id, item.scoringVectorRevision), { visiblePublications: visible.map(({ pubId, embedding }) => ({ pubId, embedding })) });
       for (const entry of visible) scoreRevisions.set(entry.pubId, entry.revision);
     };

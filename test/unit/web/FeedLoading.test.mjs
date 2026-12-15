@@ -10,6 +10,7 @@ class Element {
   getAttribute(/** @type {string} */ name) { return this.attributes.get(name) ?? null; }
   querySelector() { return null; }
   remove() { this.removed = true; }
+  replaceChildren(.../** @type {Element[]} */ children) { this.children = children; }
   append(.../** @type {Element[]} */ children) { this.children.push(...children); }
   prepend(/** @type {Element} */ child) { this.children.unshift(child); }
   insertBefore(/** @type {Element} */ child) { this.children.push(...child.children); }
@@ -39,6 +40,25 @@ async function setup(/** @type {object} */ transport, href = 'https://mindstream
   feed._status = new Element();
   return feed;
 }
+
+test('application header renders ordered groups and exact external links without the editorial note', async () => {
+  const feed = await setup({ async getPage() { return { items: [], sources: [], cursor: null }; } });
+  feed._render();
+  feed._upgradeHeader();
+  const header = feed.children[0];
+  const [identity, controls, projects] = header.children[0].children;
+  assert.deepEqual(identity.children.map((element) => element.className), ['feed-about', 'feed-home-link']);
+  assert.deepEqual(controls.children.map((element) => element.className), ['feed-refresh', 'feed-filter', '']);
+  assert.deepEqual(projects.children.map((element) => element.getAttribute('aria-label')), ['Send feedback', 'Source code']);
+  assert.equal(projects.children[0].href, 'https://github.com/flancer32/mindstream/issues/new');
+  assert.equal(projects.children[1].href, 'https://github.com/flancer32/mindstream');
+  for (const link of projects.children) {
+    assert.equal(link.target, '_blank');
+    assert.equal(link.rel, 'noopener noreferrer');
+    assert.equal(link.children[0].getAttribute('aria-hidden'), 'true');
+  }
+  assert.equal(header.children[1].removed, true);
+});
 
 test('active filtering keeps a new initial page unpublished while vectors are pending', async () => {
   let releaseVectors;

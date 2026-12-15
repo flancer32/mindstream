@@ -8,9 +8,10 @@ const buildLogger = function () {
 };
 
 const createQuery = function (rows) {
-  const calls = { join: [], select: [], whereIn: [], whereNotNull: [], orderBy: [], limit: [], raw: [] };
+  const calls = { join: [], leftJoin: [], select: [], whereIn: [], whereNotNull: [], orderBy: [], limit: [], raw: [] };
   const builder = {
     join(...args) { calls.join.push(args); return builder; },
+    leftJoin(...args) { calls.leftJoin.push(args); return builder; },
     select(...args) { calls.select.push(args); return builder; },
     whereIn(...args) { calls.whereIn.push(args); return builder; },
     whereNotNull(...args) { calls.whereNotNull.push(args); return builder; },
@@ -18,11 +19,7 @@ const createQuery = function (rows) {
     limit(...args) { calls.limit.push(args); return builder; },
     then(resolve, reject) {
       const requestedIds = new Set(calls.whereIn[0]?.[1] ?? []);
-      const eligible = rows.filter((row) => row.published_at !== null
-        && row.annotation !== null
-        && row.overview !== null
-        && row.annotation_embedding !== null
-        && row.overview_embedding !== null);
+      const eligible = rows.filter((row) => row.published_at !== null);
       const result = eligible
         .filter((row) => requestedIds.has(Number(row.id)))
         .slice(0, calls.limit[0]?.[0]);
@@ -39,6 +36,7 @@ const createQuery = function (rows) {
 
 const buildRow = ({ id, annotationValue, overviewValue, revision = `revision-${id}` }) => ({
   id,
+  status: 'embedding_done',
   published_at: '2026-07-27T00:00:00.000Z',
   annotation: 'Annotation',
   overview: 'Overview',
@@ -60,7 +58,7 @@ const getApi = async function (rows) {
   return { api, calls, responses };
 };
 
-test('Mindstream_Back_Web_Api_ScoringVectors returns requested eligible vectors, preferring overview with annotation fallback', async () => {
+test('Mindstream_Back_Web_Api_ScoringVectors fails the whole read when a claimed-ready vector is invalid', async () => {
   const annotationFallback = buildRow({ id: 8, annotationValue: 0.21, overviewValue: 0.41 });
   annotationFallback.overview_embedding = 'malformed vector';
   const ineligible = buildRow({ id: 9, annotationValue: 0.31, overviewValue: 0.51 });
@@ -72,24 +70,81 @@ test('Mindstream_Back_Web_Api_ScoringVectors returns requested eligible vectors,
     buildRow({ id: 10, annotationValue: 0.45, overviewValue: 0.65 }),
   ]);
 
-  const result = await api.getScoringVectors([7, 8, 9]);
+  await assert.rejects(() => api.getScoringVectors([7, 8, 9]), /Overview embedding must contain exactly 1536 components/u);
+});
 
-  assert.deepEqual(result.items.map(({ publicationId }) => publicationId), [7, 8]);
+test('Mindstream_Back_Web_Api_ScoringVectors does not return healthy neighbors when annotation embedding is missing', async () => {
+  const missingAnnotation = buildRow({ id: 8, annotationValue: 0.21, overviewValue: 0.41 });
+  missingAnnotation.annotation_embedding = null;
+  const { api } = await getApi([
+    buildRow({ id: 7, annotationValue: 0.11, overviewValue: 0.37 }),
+    missingAnnotation,
+  ]);
+  await assert.rejects(() => api.getScoringVectors([7, 8]), /Annotation embedding must contain exactly 1536 components/u);
+});
+
+test('Mindstream_Back_Web_Api_ScoringVectors fails when annotation embedding is malformed despite valid overview', async () => {
+  const malformedAnnotation = buildRow({ id: 8, annotationValue: 0.21, overviewValue: 0.41 });
+  malformedAnnotation.annotation_embedding = 'malformed vector';
+  const { api } = await getApi([
+    buildRow({ id: 7, annotationValue: 0.11, overviewValue: 0.37 }),
+    malformedAnnotation,
+  ]);
+  await assert.rejects(() => api.getScoringVectors([7, 8]), /Annotation embedding must contain exactly 1536 components/u);
+});
+
+test('Mindstream_Back_Web_Api_ScoringVectors validates both embeddings and returns only overview', async () => {
+  const { api, calls } = await getApi([
+    buildRow({ id: 7, annotationValue: 0.11, overviewValue: 0.37 }),
+  ]);
+  const result = await api.getScoringVectors([7]);
+
+  assert.deepEqual(result.items.map(({ publicationId }) => publicationId), [7]);
   assert.equal(result.items[0].revision, 'revision-7');
   assert.equal(result.items[0].vector[0], Math.fround(0.37));
-  assert.equal(result.items[1].revision, 'revision-8');
-  assert.equal(result.items[1].vector[0], Math.fround(0.21));
-  assert.notEqual(result.items[0].vector[0], result.items[1].vector[0]);
-  assert.deepEqual(calls.whereIn, [['p.id', [7, 8, 9]]]);
+  assert.deepEqual(calls.whereIn, [['p.id', [7]]]);
   assert.deepEqual(calls.whereNotNull.map(([column]) => column).sort(), [
-    'e.annotation_embedding',
-    'e.overview_embedding',
     'p.rss_published_at',
-    's.annotation',
-    's.overview',
   ].sort());
+  assert.deepEqual(calls.leftJoin, [
+    ['mindstream_summary as s', 'p.id', 's.publication_id'],
+    ['mindstream_embedding as e', 'p.id', 'e.publication_id'],
+  ]);
   assert.deepEqual(calls.orderBy, [['p.rss_published_at', 'desc'], ['p.id', 'desc']]);
 });
+
+test('Mindstream_Back_Web_Api_ScoringVectors omits normally incomplete records', async () => {
+  const incomplete = buildRow({ id: 9, annotationValue: 0.31, overviewValue: 0.51 });
+  incomplete.status = 'embedding_pending';
+  incomplete.annotation_embedding = null;
+  const { api } = await getApi([incomplete]);
+  const result = await api.getScoringVectors([9]);
+  assert.deepEqual(result.items, []);
+});
+
+test('Mindstream_Back_Web_Api_ScoringVectors fails when a ready summary artifact is missing', async () => {
+  const corrupt = buildRow({ id: 8, annotationValue: 0.21, overviewValue: 0.41 });
+  corrupt.overview = null;
+  const { api } = await getApi([corrupt]);
+  await assert.rejects(() => api.getScoringVectors([8]), /missing summary artifacts/u);
+});
+
+for (const [name, field, value, label] of [
+  ['missing annotation', 'annotation_embedding', null, 'Annotation'],
+  ['malformed annotation', 'annotation_embedding', 'bad', 'Annotation'],
+  ['missing overview', 'overview_embedding', null, 'Overview'],
+  ['malformed overview', 'overview_embedding', 'bad', 'Overview'],
+]) {
+  test(`Mindstream_Back_Web_Api_ScoringVectors fails a mixed bulk read for ${name}`, async () => {
+    const corrupt = buildRow({ id: 8, annotationValue: 0.21, overviewValue: 0.41 });
+    corrupt[field] = value;
+    const { api } = await getApi([
+      buildRow({ id: 7, annotationValue: 0.11, overviewValue: 0.37 }),
+      corrupt,
+    ]);
+    await assert.rejects(() => api.getScoringVectors([7, 8, 999]), new RegExp(`${label} embedding must contain exactly 1536 components`, 'u'));
+  });
+}
 
 test('Mindstream_Back_Web_Api_ScoringVectors accepts a bounded ID list from its route', async () => {
   const { api, responses, calls } = await getApi([

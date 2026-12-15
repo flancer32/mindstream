@@ -49,6 +49,7 @@ const createWhereCollector = function () {
 const createQueryBuilder = function ({ rows } = {}) {
   const calls = {
     join: [],
+    leftJoin: [],
     select: [],
     whereNotNull: [],
     where: [],
@@ -61,6 +62,10 @@ const createQueryBuilder = function ({ rows } = {}) {
   const builder = {
     join(...args) {
       calls.join.push(args);
+      return builder;
+    },
+    leftJoin(...args) {
+      calls.leftJoin.push(args);
       return builder;
     },
     select(...args) {
@@ -132,6 +137,7 @@ const buildRow = function ({
     source_code: sourceCode,
     source_name: sourceName,
     source_url: sourceUrl,
+    status: 'embedding_done',
     title,
     publication_url: publicationUrl,
     published_at: publishedAt,
@@ -183,8 +189,8 @@ test('Mindstream_Back_Web_Api_FeedView returns FeedView DTO structure', async ()
   assert.equal(JSON.stringify(result).includes('embedding'), false);
 });
 
-test('Mindstream_Back_Web_Api_FeedView selects the vector revision without selecting vectors', async () => {
-  const { api } = await getApi({
+test('Mindstream_Back_Web_Api_FeedView validates vectors internally and omits them from the response', async () => {
+  const { api, calls } = await getApi({
     rows: [buildRow({
       annotationEmbedding: Array(1536).fill(0.1),
       overviewEmbedding: JSON.stringify(Array(1536).fill(0.1)),
@@ -195,7 +201,44 @@ test('Mindstream_Back_Web_Api_FeedView selects the vector revision without selec
 
   assert.equal(result.items[0].scoringVectorRevision, 'revision-1');
   assert.deepEqual(result.items[0] && Object.keys(result.items[0]).filter((key) => /embedding/u.test(key)), []);
+  assert.ok(calls.select.flat().includes('e.annotation_embedding as annotation_embedding'));
+  assert.ok(calls.select.flat().includes('e.overview_embedding as overview_embedding'));
 });
+
+for (const [name, field, value, label] of [
+  ['missing annotation', 'annotation_embedding', null, 'annotation'],
+  ['malformed annotation', 'annotation_embedding', 'bad', 'annotation'],
+  ['missing overview', 'overview_embedding', null, 'overview'],
+  ['malformed overview', 'overview_embedding', 'bad', 'overview'],
+]) {
+  test(`Mindstream_Back_Web_Api_FeedView fails a page with a healthy neighbor when a ready ${name} is present`, async () => {
+    const corrupt = buildRow({ id: 2 });
+    corrupt[field] = value;
+    const { api } = await getApi({ rows: [buildRow({ id: 1 }), corrupt] });
+    await assert.rejects(() => api.getFeedView(), new RegExp(`Claimed-ready publication 2 has an invalid ${label} embedding`, 'u'));
+  });
+}
+
+test('Mindstream_Back_Web_Api_FeedView fails a focused read when a ready overview embedding is malformed', async () => {
+  const corrupt = buildRow({ id: 2 });
+  corrupt.overview_embedding = 'bad';
+  const { api } = await getApi({ rows: [corrupt] });
+  await assert.rejects(() => api.getFeedView({ publicationId: 2 }), /Claimed-ready publication 2 has an invalid overview embedding/u);
+});
+
+for (const [name, field, value, label] of [
+  ['missing annotation', 'annotation_embedding', null, 'annotation'],
+  ['malformed annotation', 'annotation_embedding', 'bad', 'annotation'],
+  ['missing overview', 'overview_embedding', null, 'overview'],
+  ['malformed overview', 'overview_embedding', 'bad', 'overview'],
+]) {
+  test(`Mindstream_Back_Web_Api_FeedView fails a focused read for ${name}`, async () => {
+    const corrupt = buildRow({ id: 2 });
+    corrupt[field] = value;
+    const { api } = await getApi({ rows: [corrupt] });
+    await assert.rejects(() => api.getFeedView({ publicationId: 2 }), new RegExp(`Claimed-ready publication 2 has an invalid ${label} embedding`, 'u'));
+  });
+}
 
 test('Mindstream_Back_Web_Api_FeedView enforces feed filters in query', async () => {
   const { api, calls } = await getApi({ rows: [buildRow()] });
@@ -204,17 +247,16 @@ test('Mindstream_Back_Web_Api_FeedView enforces feed filters in query', async ()
 
   const joins = calls.join.map((args) => args[0]);
   assert.ok(joins.includes('mindstream_summary as s'));
-  assert.ok(joins.includes('mindstream_embedding as e'));
+  assert.deepEqual(calls.leftJoin, [['mindstream_embedding as e', 'p.id', 'e.publication_id']]);
   assert.ok(joins.includes('mindstream_source as src'));
 
   const notNullColumns = calls.whereNotNull.map((args) => args[0]).sort();
   assert.deepEqual(notNullColumns, [
-    'e.annotation_embedding',
-    'e.overview_embedding',
     'p.rss_published_at',
     's.annotation',
     's.overview',
   ].sort());
+  assert.ok(calls.where.some((args) => args[0] === 'p.status' && args[1] === 'embedding_done'));
 });
 
 test('Mindstream_Back_Web_Api_FeedView preserves metadata and reduces representative serialized JSON bytes', async () => {

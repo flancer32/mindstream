@@ -176,15 +176,18 @@ const applyCursorFilter = function (query, cursor) {
     const buildQuery = function ({ cursor, publicationId } = {}) {
       const query = getKnex()('mindstream_publication as p')
         .join('mindstream_summary as s', 'p.id', 's.publication_id')
-        .join('mindstream_embedding as e', 'p.id', 'e.publication_id')
+        .leftJoin('mindstream_embedding as e', 'p.id', 'e.publication_id')
         .join('mindstream_source as src', 'p.source_id', 'src.id')
         .select(
           'p.id as id',
+          'p.status as status',
           'p.rss_title as title',
           'p.source_url as publication_url',
           'p.rss_published_at as published_at',
           's.annotation as annotation',
           's.overview as overview',
+          'e.annotation_embedding as annotation_embedding',
+          'e.overview_embedding as overview_embedding',
           getKnex().raw("md5(coalesce(e.overview_embedding::text, '') || ':' || coalesce(e.annotation_embedding::text, '')) as scoring_vector_revision"),
           'src.code as source_code',
           'src.name as source_name',
@@ -193,8 +196,7 @@ const applyCursorFilter = function (query, cursor) {
         .whereNotNull('p.rss_published_at')
         .whereNotNull('s.annotation')
         .whereNotNull('s.overview')
-        .whereNotNull('e.annotation_embedding')
-        .whereNotNull('e.overview_embedding')
+        .where('p.status', 'embedding_done')
         .orderBy('p.rss_published_at', 'desc')
         .orderBy('p.id', 'desc')
         .limit(MAX_ITEMS);
@@ -222,6 +224,14 @@ const mapRow = function (row) {
       if (!Number.isSafeInteger(id) || id <= 0) {
         throw new Error('Feed item id must be a positive safe integer.');
       }
+      const validateEmbedding = (value, name) => {
+        const parts = Array.isArray(value) ? value : typeof value === 'string' ? value.trim().replace(/^\[|\]$/gu, '').split(',').map((part) => part.trim()) : null;
+        if (!parts || parts.length !== 1536 || parts.some((part) => !Number.isFinite(Number(part))) || !Math.hypot(...parts.map(Number))) {
+          throw new Error(`Claimed-ready publication ${id} has an invalid ${name} embedding.`);
+        }
+      };
+      validateEmbedding(row.annotation_embedding, 'annotation');
+      validateEmbedding(row.overview_embedding, 'overview');
       const sourceCode = normalizeText(row.source_code, 'Source code');
       const sourceName = normalizeText(row.source_name, 'Source name');
       const sourceUrl = normalizeUrl(row.source_url, 'Source url');

@@ -41,21 +41,20 @@ export default class Mindstream_Back_Web_Api_ScoringVectors {
 
       const knex = database.get();
       const rows = await knex('mindstream_publication as p')
-        .join('mindstream_summary as s', 'p.id', 's.publication_id')
-        .join('mindstream_embedding as e', 'p.id', 'e.publication_id')
+        .leftJoin('mindstream_summary as s', 'p.id', 's.publication_id')
+        .leftJoin('mindstream_embedding as e', 'p.id', 'e.publication_id')
         .join('mindstream_source as src', 'p.source_id', 'src.id')
         .select(
           'p.id as id',
+          'p.status as status',
+          's.annotation as annotation',
+          's.overview as overview',
           'e.annotation_embedding as annotation_embedding',
           'e.overview_embedding as overview_embedding',
           knex.raw("md5(coalesce(e.overview_embedding::text, '') || ':' || coalesce(e.annotation_embedding::text, '')) as scoring_vector_revision")
         )
         .whereIn('p.id', ids)
         .whereNotNull('p.rss_published_at')
-        .whereNotNull('s.annotation')
-        .whereNotNull('s.overview')
-        .whereNotNull('e.annotation_embedding')
-        .whereNotNull('e.overview_embedding')
         .orderBy('p.rss_published_at', 'desc')
         .orderBy('p.id', 'desc')
         .limit(MAX_PUBLICATION_IDS);
@@ -66,16 +65,16 @@ export default class Mindstream_Back_Web_Api_ScoringVectors {
         if (!Number.isSafeInteger(publicationId) || publicationId <= 0) {
           throw new Error('Scoring-vector publication ID must be a positive safe integer.');
         }
+        if (row.status !== 'embedding_done') return null;
+        if (typeof row.annotation !== 'string' || !row.annotation.trim() || typeof row.overview !== 'string' || !row.overview.trim()) {
+          throw new Error(`Claimed-ready publication ${publicationId} has missing summary artifacts.`);
+        }
         const revision = row.scoring_vector_revision;
         if (typeof revision !== 'string' || !revision.trim()) throw new Error('Scoring-vector revision is invalid.');
-        let vector;
-        try {
-          vector = normalizeVector(row.overview_embedding, 'Overview embedding');
-        } catch {
-          vector = normalizeVector(row.annotation_embedding, 'Annotation embedding');
-        }
+        normalizeVector(row.annotation_embedding, 'Annotation embedding');
+        const vector = normalizeVector(row.overview_embedding, 'Overview embedding');
         return { publicationId, revision, vector };
-      });
+      }).filter(Boolean);
       return scoringVectors.createResponse({ items });
     };
 

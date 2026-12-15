@@ -86,7 +86,14 @@ test('scoring vectors reuse matching IndexedDB revisions and batch misses after 
   assert.deepEqual(requests, [[1, 3]], 'a cold cache fetches all needed vectors in one batch');
   assert.deepEqual(cold.items.map((entry) => entry.publicationId), [1, 3]);
 
-  const warm = await interestScore.resolveVectors([item(1, 'revision-1'), item(3, 'revision-3')]);
+  const warmContainer = await createTestContainer();
+  warmContainer.register('Mindstream_Web_Platform_Browser$', { indexedDB });
+  warmContainer.register('Mindstream_Web_Attention$', { init() {}, hasInterestProfile: () => false, getScore: () => null, scorePublication: () => 0, recordAttention: async () => {} });
+  warmContainer.register('Mindstream_Web_Transport_Feed$', {
+    async getScoringVectors(ids) { requests.push(ids); throw new Error('A persisted matching vector must not be fetched.'); },
+  });
+  const warmScore = await warmContainer.get('Mindstream_Web_InterestScore$');
+  const warm = await warmScore.resolveVectors([item(1, 'revision-1'), item(3, 'revision-3')]);
   assert.deepEqual(requests, [[1, 3]], 'matching cached revisions cause no vector request');
   assert.deepEqual(warm.items.map((entry) => entry.revision), ['revision-1', 'revision-3']);
 
@@ -96,4 +103,142 @@ test('scoring vectors reuse matching IndexedDB revisions and batch misses after 
   assert.deepEqual(changed.items.map((entry) => [entry.publicationId, entry.revision]), [[1, 'revision-1b'], [3, 'revision-3'], [2, 'revision-2']]);
   assert.equal(indexedDB.records.has(JSON.stringify([1, 'revision-1b'])), true);
   assert.equal(indexedDB.records.has(JSON.stringify([1, 'revision-1'])), true, 'the previous revision may remain stored but is never used for the changed item');
+});
+
+test('scoring-vector resolution fails on the first batch with a missing required result and does not cache partial data', async () => {
+  const container = await createTestContainer();
+  const indexedDB = createIndexedDb();
+  const requests = [];
+  container.register('Mindstream_Web_Platform_Browser$', { indexedDB });
+  container.register('Mindstream_Web_Attention$', { init() {}, hasInterestProfile: () => false, getScore: () => null, scorePublication: () => 0, recordAttention: async () => {} });
+  container.register('Mindstream_Web_Transport_Feed$', {
+    async getScoringVectors(ids) {
+      requests.push(ids);
+      return { items: [{ publicationId: ids[0], revision: 'r1', vector: vector(0.1) }] };
+    },
+  });
+  const interestScore = await container.get('Mindstream_Web_InterestScore$');
+  await assert.rejects(
+    () => interestScore.resolveVectors([item(1, 'r1'), item(2, 'r2')]),
+    /missing a valid required vector for publication 2/u,
+  );
+  assert.deepEqual(requests, [[1, 2]]);
+  assert.equal(indexedDB.records.size, 0);
+});
+
+test('scoring-vector resolution stops after a failed first batch without requesting later IDs', async () => {
+  const container = await createTestContainer();
+  const indexedDB = createIndexedDb();
+  const requests = [];
+  container.register('Mindstream_Web_Platform_Browser$', { indexedDB });
+  container.register('Mindstream_Web_Attention$', { init() {}, hasInterestProfile: () => false, getScore: () => null, scorePublication: () => 0, recordAttention: async () => {} });
+  container.register('Mindstream_Web_Transport_Feed$', {
+    async getScoringVectors(ids) {
+      requests.push(ids);
+      return { items: ids.slice(0, -1).map((publicationId) => ({
+        publicationId,
+        revision: `r${publicationId}`,
+        vector: vector(publicationId / 100),
+      })) };
+    },
+  });
+  const interestScore = await container.get('Mindstream_Web_InterestScore$');
+  const items = Array.from({ length: 101 }, (_, index) => item(index + 1, `r${index + 1}`));
+  await assert.rejects(() => interestScore.resolveVectors(items), /missing a valid required vector for publication 50/u);
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].length, 50);
+  assert.equal(indexedDB.records.size, 0);
+});
+
+test('scoring vectors reuse matching in-memory revisions when IndexedDB is unavailable', async () => {
+  const container = await createTestContainer();
+  const requests = [];
+  container.register('Mindstream_Web_Platform_Browser$', {});
+  container.register('Mindstream_Web_Attention$', { init() {}, hasInterestProfile: () => false, getScore: () => null, scorePublication: () => 0, recordAttention: async () => {} });
+  container.register('Mindstream_Web_Transport_Feed$', {
+    async getScoringVectors(ids) {
+      requests.push(ids);
+      return { items: ids.map((publicationId) => ({ publicationId, revision: `r${publicationId}`, vector: vector(publicationId / 100) })) };
+    },
+  });
+  const interestScore = await container.get('Mindstream_Web_InterestScore$');
+  const requested = [item(1, 'r1')];
+  await interestScore.resolveVectors(requested);
+  await interestScore.resolveVectors(requested);
+  assert.deepEqual(requests, [[1]]);
+});
+
+test('scoring-vector cache misses are fetched in sequential batches of at most fifty', async () => {
+  const container = await createTestContainer();
+  const requests = [];
+  container.register('Mindstream_Web_Platform_Browser$', {});
+  container.register('Mindstream_Web_Attention$', { init() {}, hasInterestProfile: () => false, getScore: () => null, scorePublication: () => 0, recordAttention: async () => {} });
+  container.register('Mindstream_Web_Transport_Feed$', {
+    async getScoringVectors(ids) {
+      requests.push(ids);
+      return { items: ids.map((publicationId) => ({ publicationId, revision: `r${publicationId}`, vector: vector(publicationId / 100) })) };
+    },
+  });
+  const interestScore = await container.get('Mindstream_Web_InterestScore$');
+  const items = Array.from({ length: 101 }, (_, index) => item(index + 1, `r${index + 1}`));
+  const resolved = await interestScore.resolveVectors(items);
+  assert.deepEqual(requests.map((batch) => batch.length), [50, 50, 1]);
+  assert.equal(resolved.items.length, 101);
+});
+
+test('attention projection receives unresolved loaded vectors so it can fail after commit', async () => {
+  const container = await createTestContainer();
+  let captured;
+  const targetVector = vector(0.1);
+  container.register('Mindstream_Web_Platform_Browser$', {});
+  container.register('Mindstream_Web_Attention$', {
+    init() {},
+    async recordAttention(_payload, _target, { visiblePublications }) {
+      captured = visiblePublications;
+      if (visiblePublications.some((entry) => !entry.embedding)) throw new Error('Required projection vector is unavailable.');
+    },
+  });
+  container.register('Mindstream_Shared_Api_ScoringVectors$', {
+    createItem: (entry) => entry,
+    getVectorDimensions: () => 1536,
+    getMaxPublicationIds: () => 50,
+  });
+  container.register('Mindstream_Web_Transport_Feed$', {});
+  const interestScore = await container.get('Mindstream_Web_InterestScore$');
+  interestScore.setScoringVectors([{ publicationId: 1, revision: 'r1', vector: targetVector }]);
+  interestScore.init();
+  const target = item(1, 'r1');
+  const unresolved = item(2, 'r2');
+  await assert.rejects(() => interestScore.recordAttention({ type: 'overview_open', pubId: 1 }, target, { items: [target, unresolved] }), /Required projection vector is unavailable/u);
+  assert.equal(captured.length, 2);
+  assert.equal(captured[0].embedding, targetVector);
+  assert.equal(captured[1].pubId, 2);
+  assert.equal(captured[1].embedding, null);
+});
+
+test('invalid cached vectors fail without network repair', async () => {
+  const container = await createTestContainer();
+  const indexedDB = createIndexedDb();
+  const invalid = { publicationId: 1, revision: 'r1', vector: [Number.NaN] };
+  indexedDB.records.set(JSON.stringify([1, 'r1']), invalid);
+  let requests = 0;
+  container.register('Mindstream_Web_Platform_Browser$', { indexedDB });
+  container.register('Mindstream_Web_Attention$', { init() {}, hasInterestProfile: () => false, getScore: () => null, scorePublication: () => 0, recordAttention: async () => {} });
+  container.register('Mindstream_Web_Transport_Feed$', { async getScoringVectors() { requests++; return { items: [] }; } });
+  const interestScore = await container.get('Mindstream_Web_InterestScore$');
+  await assert.rejects(() => interestScore.resolveVectors([item(1, 'r1')]), /vector/i);
+  assert.equal(requests, 0);
+  assert.equal(indexedDB.records.get(JSON.stringify([1, 'r1'])), invalid);
+});
+
+test('target-vector failure stops before the attention commit', async () => {
+  const container = await createTestContainer();
+  let commits = 0;
+  container.register('Mindstream_Web_Platform_Browser$', {});
+  container.register('Mindstream_Web_Attention$', { init() {}, async recordAttention() { commits++; } });
+  container.register('Mindstream_Web_Transport_Feed$', {});
+  const interestScore = await container.get('Mindstream_Web_InterestScore$');
+  interestScore.init();
+  await assert.rejects(() => interestScore.recordAttention({ type: 'overview_open', pubId: 1 }, item(1, 'r1')), /Missing scoring vector for publication 1/u);
+  assert.equal(commits, 0);
 });

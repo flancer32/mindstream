@@ -18,6 +18,6 @@ this.normalizeSettings = (settings = {}) => ({ enabled: typeof settings.enabled 
  * @param {unknown} deps.hasInterestProfile
  * @returns {unknown}
  */
-this.shouldShowPublication = ({ score, enabled, thresholdPercent, hasInterestProfile }) => !enabled || !hasInterestProfile || Math.min(1, Math.max(0, Number(score) || 0)) >= Math.min(100, Math.max(0, Number(thresholdPercent) || 0)) / 100;
+this.shouldShowPublication = ({ score, enabled, thresholdPercent, hasInterestProfile }) => !enabled || !hasInterestProfile || Math.round(Math.min(1, Math.max(0, Number(score) || 0)) * 100) >= Math.min(100, Math.max(0, Number(thresholdPercent) || 0));
   }
 }

@@ -67,6 +67,23 @@ test('feed heading links back to the home feed', async () => {
   assert.match(content, /Return to Mindstream Feed/u);
 });
 
+test('application header has ordered groups and exact external project links', async () => {
+  const source = await fs.readFile(path.join(projectRoot, 'web', 'app', 'Web', 'Component', 'Feed.mjs'), 'utf8');
+  const css = await fs.readFile(feedCssPath, 'utf8');
+  assert.match(source, /feed-header-side--identity/u);
+  assert.match(source, /feed-header-controls/u);
+  assert.match(source, /feed-header-side--projects/u);
+  assert.match(source, /https:\/\/github\.com\/flancer32\/mindstream\/issues\/new/u);
+  assert.match(source, /https:\/\/github\.com\/flancer32\/mindstream/u);
+  assert.match(source, /aria-label', 'Send feedback'/u);
+  assert.match(source, /aria-label', 'Source code'/u);
+  assert.match(source, /noopener noreferrer/u);
+  assert.match(source, /header\.children\[1\]\?\.remove\(\)/u);
+  assert.match(css, /grid-template-columns:\s*minmax\(0, 1fr\) auto minmax\(0, 1fr\)/u);
+  assert.match(css, /@media \(max-width: 420px\)[\s\S]*feed-header-controls \{ grid-column: 1 \/ -1; grid-row: 2/u);
+  assert.match(css, /\.feed-project-link \{[^}]*width: 44px; height: 44px/u);
+});
+
 test('publication card header keeps metadata left and link actions right', async () => {
   const content = await fs.readFile(feedCssPath, 'utf8');
 

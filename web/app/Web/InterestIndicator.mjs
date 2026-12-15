@@ -8,7 +8,7 @@ constructor() {
  * @param {unknown} entries
  * @returns {unknown}
  */
-const normalize = (entries) => Array.isArray(entries) ? entries.filter((entry) => entry?.pubId !== undefined && entry.pubId !== null).map((entry) => ({ pubId: entry.pubId, score: Math.min(1, Math.max(0, Number(entry.score) || 0)) })) : [];
+const normalize = (entries) => Array.isArray(entries) ? entries.filter((entry) => entry?.pubId !== undefined && entry.pubId !== null).map((entry) => ({ pubId: entry.pubId, score: Math.round(Math.min(1, Math.max(0, Number(entry.score) || 0)) * 100) })) : [];
     /**
  * @param {unknown} entries
  * @returns {unknown}
@@ -30,7 +30,7 @@ this.resolveTopInterestRange = (entries) => resolve(entries);
  * @param {unknown} percent
  * @returns {unknown}
  */
-this.resolveTopInterestRangeManual = (entries, percent) => resolve(entries, Math.min(100, Math.max(0, percent)) / 100);
+this.resolveTopInterestRangeManual = (entries, percent) => resolve(entries, Math.min(100, Math.max(0, percent)));
     /**
  * @param {unknown} score
  * @returns {unknown}
