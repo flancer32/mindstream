@@ -865,13 +865,13 @@ noscript p {
   .feed-title { font-size: 1.35rem; }
 }
 
-mindstream-feed button[class] {
+mindstream-feed button[class]:not(.feed-about) {
   color: var(--link);
   border-color: var(--border);
   background: var(--card);
 }
 
-mindstream-feed button[class]:is(:hover, :focus-visible):not(:disabled) {
+mindstream-feed button[class]:not(.feed-about):is(:hover, :focus-visible):not(:disabled) {
   color: var(--accent);
   border-color: var(--accent);
   background: var(--card);
