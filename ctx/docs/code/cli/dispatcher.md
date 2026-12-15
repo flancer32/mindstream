@@ -14,6 +14,12 @@ Defines the Mindstream integration model for the `@teqfw/cli` host.
 
 The complete colon-delimited command `id` is the sole public command name. The host selects it from the first command-line token; application code does not split, route, or otherwise interpret a command name.
 
+## Bootstrap Entry
+
+The project does not own a JavaScript bootstrap executable. npm resolves the Teq executable from `node_modules/.bin`; `npm start` invokes `teq web:start` explicitly. The host discovers DI namespace metadata before its first resolution. There is no project-owned Container configurator while package metadata supplies all required roots.
+
+The host selects the optional application-root dotenv source followed by `process.env`; loading, precedence and snapshot ownership follow [configuration.md](../configuration.md). DEM-RDB and application configuration consume the same CFG snapshot.
+
 ## Distinct Responsibilities
 
 - `Mindstream_Back_App_Plugin` is a DI lifecycle component. On startup it consumes the CFG snapshot loaded by the Teq host, initializes DEM-RDB storage and the application-owned configuration projection, configures Teq Web runtime settings, and registers Mindstream HTTP handlers. On shutdown it closes storage and disconnects the database connection.

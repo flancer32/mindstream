@@ -2,7 +2,7 @@
 
 - Path: `ctx/AGENTS.md`
 - Template Version: `20261118`
-- Changed: `20261210`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -39,7 +39,7 @@ Does NOT define:
 
 ## Local Reading Map
 
-- For initial project orientation, read `docs/ai-intro.md` when needed.
+- For initial project orientation, read [the product overview](docs/product/overview.md) and, when needed, [the architecture overview](docs/architecture/overview.md).
 - For repository topology, consult `docs/filesystem.md`.
 - For product, architecture, environment, or code work, follow `docs/AGENTS.md` and read only task-relevant documentation.
 - For project-local agent operations, follow `agent/AGENTS.md`.

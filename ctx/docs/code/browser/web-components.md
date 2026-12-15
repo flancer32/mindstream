@@ -61,8 +61,7 @@ The element does not calculate scores, resolve the automatic cutoff, hide cards,
 
 ## Widget Mapping
 
-- Feed widget → `mindstream-feed`.
-- Identity Menu widget → `mindstream-identity-menu`.
+The widget catalogue and mapping are defined in [page-composition.md](page-composition.md).
 
 ## Technical Conventions
 

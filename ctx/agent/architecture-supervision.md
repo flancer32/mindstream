@@ -1,10 +1,12 @@
 # Architecture Supervision
 
-- Path: `ctx/docs/architecture/supervision.md`
+- Path: `ctx/agent/architecture-supervision.md`
 - Template Version: `20260702`
-- Changed: `20260619`
+- Changed: `20261215`
 
 ## Purpose
+
+This operational guidance concerns coordination and human review; it does not define project architecture. The accepted architecture remains under [docs/architecture](../docs/architecture/AGENTS.md).
 
 Describe how one human and many agents supervise architecture-level consistency.
 

@@ -6,13 +6,33 @@
 
 ## Purpose
 
-Connects the browser page to its layout regions and widgets.
+Defines the browser entry points, layout regions, and widget composition for the single Mindstream reading surface.
 
-## Composition Matrix
+## Entry Points
 
-| Page | Layout | Header | Status | Feed | Sentinel |
-| --- | --- | --- | --- | --- | --- |
-| Feed Page | Feed Layout | Application header | Feed status feedback | Feed with Publication Cards | Progressive-loading trigger |
+- `/` — progressively loaded feed, without URL transitions.
+- `/?publication={positive-integer-id}` — one processed publication, loaded directly through the same static entry document with its Overview disclosure expanded.
+
+No additional browser pages exist in the MVP. Both variants provide the reading and application actions defined by Product. Corpus access is independent of UUID; server-bound attention requires a registered identity. The Mindstream title returns to the feed; About and project links retain their own actions.
+
+## Feed Layout
+
+The single feed layout contains:
+
+- header — application identity, controls, and project links;
+- feed — ordered publication cards;
+- status — loading, empty, filtered-empty, or failure feedback;
+- sentinel — non-visible progressive-loading trigger.
+
+The header precedes the publication sequence. Status feedback follows the loaded publications so failures and recovery stay close to the end of the stream. The sentinel remains after all loaded cards. Hidden cards stay in the feed region for immediate restoration. Adaptive composition follows [product UI](../../product/experience/ui.md).
+
+## Widget Mapping
+
+- Feed → `mindstream-feed`, owning the publication stream and its local interest projection.
+- Identity Menu → `mindstream-identity-menu`, exposing profile identity and interest controls.
+- Publication Card → internal light DOM of `mindstream-feed`, presenting one publication, its semantic representations, indicator and reading actions; no independent custom-element contract exists.
+
+No additional page-specific widgets exist. Public component contracts are defined in [web-components.md](web-components.md).
 
 ## Shared Composition Rules
 

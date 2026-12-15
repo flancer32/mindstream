@@ -67,7 +67,7 @@ Vector representation of semantic meaning derived from annotation or overview.
 Positive user interaction fact eligible to contribute to the interest profile. Eligible actions are defined in [interaction.md](experience/interaction.md).
 
 **Interest Profile**  
-Browser-local preference state of one user context, distinct from its participation identity. Its user-visible states are defined in [interest-vector.md](experience/attention/interest-vector.md).
+Browser-local preference state of one user context, distinct from its participation identity. Its user-visible states are defined in [interest profile](experience/state.md#interest-profile).
 
 **Interest Vector**  
 Vector representation of user preference used for local feed formation.

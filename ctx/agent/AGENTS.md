@@ -2,7 +2,7 @@
 
 - Path: `ctx/agent/AGENTS.md`
 - Template Version: `20261024`
-- Changed: `20261123`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -18,6 +18,7 @@ Its documents exist to organize interaction with agents and other AI collaborato
 
 - `flows/` — operational flow documentation and configuration for agent-executed project routines.
 - `AGENTS.md` — level definition for `ctx/agent/`.
+- `architecture-supervision.md` — architecture review, human approval and drift escalation coordination.
 
 ## Level Boundary
 

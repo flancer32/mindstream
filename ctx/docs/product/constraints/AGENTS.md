@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/product/constraints/AGENTS.md`
 - Template Version: `20260619`
-- Changed: `20260727`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -12,7 +12,6 @@ Defines the nested product constraint branch.
 
 - `AGENTS.md` — level definition for `ctx/docs/product/constraints/`.
 - `mvp-scope.md` — fixed boundary of what is included and excluded in the MVP.
-- `overview.md` — compact overview of how this branch constrains the project.
 
 ## Level Boundary
 
@@ -32,6 +31,6 @@ Does NOT define:
 
 Constraint statements in this branch are literal and restrictive.
 
-Lower levels must not weaken them.
+A capability, mode, or behavior not explicitly allowed in the MVP constraint set is outside scope. Lower levels must not weaken these constraints.
 
 This branch remains subordinate to product meaning while taking priority over downstream realization choices.

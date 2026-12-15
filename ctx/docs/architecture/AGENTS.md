@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/architecture/AGENTS.md`
 - Template Version: `20261118`
-- Changed: `20261123`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -13,46 +13,20 @@ Documents at this level translate product intent into stable engineering structu
 ## Level Map
 
 - `anonymous-identity/` — deeper architecture notes for anonymous identity boundaries and invariants.
-- `attention/` — deeper architecture notes for the attention axis and its invariants.
+- `attention/` — interest-vector model, logical attention storage and its integrity invariants.
 - `content-collection/` — deeper architecture notes for content collection boundaries and invariants.
 - `data-flow/` — deeper architecture notes for major data-flow projections.
 - `ingress/` — deeper architecture notes for ingress boundaries and request-entry contracts.
-- `storage/` — deeper architecture notes for storage modeling and persistence boundaries.
 - `AGENTS.md` — level definition for `ctx/docs/architecture/`.
-- `behavior.md` — internal architectural flows and major system behavior, not product use cases.
 - `constraints.md` — non-negotiable architecture restrictions and trust boundaries.
 - `decisions.md` — current decisions, constraints, and relevant rationale.
 - `integration.md` — external integrations and major internal contracts between architectural blocks.
-- `overview.md` — compact architectural overview and navigation index.
+- `overview.md` — architectural axes, contours, system structure, internal flows, and failure boundaries.
 - `state.md` — state ownership, sources of truth, derived state, and state-changing authority.
-- `structure.md` — major architectural blocks, runtime areas, and responsibility boundaries, not code structure.
-- `supervision.md` — human-agent architecture supervision rules, approval boundaries, and drift signals.
 
 ## Architecture Knowledge Model
 
-Architecture knowledge is organized as one coordinated model rather than a set of isolated notes.
-
-Each document answers a different architectural question, and the set is intended to be read together:
-
-- `structure.md` — what is structurally built.
-- `behavior.md` — how the system behaves internally.
-- `state.md` — where authoritative state is owned, changed, and derived.
-- `integration.md` — what integrations and internal contracts exist.
-- `constraints.md` — what must not be violated.
-- `decisions.md` — why durable architectural choices were made.
-- `supervision.md` — how human and agents govern architectural consistency.
-- `overview.md` — where to enter the architecture level and how to navigate it.
-
-These views complement each other:
-
-- `structure.md` and `behavior.md` describe the main form and motion of the system.
-- `state.md` explains where durable authority exists inside that form and motion.
-- `integration.md` shows where boundaries are crossed.
-- `constraints.md` limits valid architecture choices.
-- `decisions.md` records why durable choices were accepted.
-- `supervision.md` defines how the human and agents keep the model coherent over time.
-
-`overview.md` serves as the entry point and navigation index for the full model.
+Read `overview.md` for the system structure and behavior; `state.md`, `integration.md`, `constraints.md`, and `decisions.md` refine authority, integration boundaries, restrictions, and durable decisions. Detailed contracts belong to the relevant domain or flow branch above. Architecture supervision guidance is in [the agent operational context](../../agent/architecture-supervision.md).
 
 ## Level Boundary
 

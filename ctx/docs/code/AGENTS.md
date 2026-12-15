@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/code/AGENTS.md`
 - Template Version: `20260708`
-- Changed: `20261123`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -13,11 +13,10 @@ Documents at this level record code-shaping invariants, implementation constrain
 ## Level Map
 
 - `browser/` — browser application, Web Component, and browser-resident UI-state contracts.
-- `cli/` — deeper code-level documentation for the command-line surface and its execution model.
+- `cli/` — command registry, execution modes, bootstrap, and Teq Host integration.
 - `configuration/` — deeper code-level documentation for configuration structure and subordinate configuration contracts.
 - `storage/` — deeper code-level documentation for the storage implementation layer and schema-oriented engineering rules.
 - `AGENTS.md` — level definition for `ctx/docs/code/`.
-- `bootstrap-reference.md` — reference bootstrap shape for backend startup.
 - `configuration.md` — top-level configuration model and access invariants.
 - `conventions.md` — engineering conventions for language use, modularity, dependencies, and code shape.
 - `di-compatibility.md` — invariants for DI compatibility and expected integration boundaries.
@@ -61,9 +60,5 @@ It may refine implementation precision, but it must not introduce new meaning or
 - Use deeper subdirectories only where a stable engineering subdomain already exists.
 - Reflect actual filesystem structure exactly in the level map.
 - Surface conflicts with architecture or environment documentation instead of normalizing them locally.
-
-## Documentation Capacity Exception
-
-The code level intentionally retains ten direct documents. Their distinct engineering responsibilities are kept separate to preserve existing navigation and authority boundaries.
 
 Preserve project-specific nested code documentation when it improves maintainability.

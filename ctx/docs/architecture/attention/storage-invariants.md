@@ -32,6 +32,18 @@ Only the following logical entities are allowed in this storage contour in the M
 
 Other entities, including auxiliary ones such as profiles, sessions, counters, and aggregates, are not introduced in this contour.
 
+## Logical Storage Model
+
+The relational storage model realizes the integrity rules below. The physical schema and persisted identifiers belong to [the code schema declaration](../../code/storage/schema.md); the database platform belongs to [the runtime environment](../../environment/runtime.md).
+
+- Anonymous Identity: generated internal key, required unique browser-supplied UUID, and required UTC registration time.
+- Publication Reference: required identifier of an existing Content Collection publication, using that publication's key.
+- Attention State: required references to the internal identity key and the publication key, required attention type, and required UTC time of first recording.
+
+The identity UUID is resolved before storing an attention state. The logical uniqueness key is identity, publication, and attention type; repeated submissions do not mutate the stored state. The allowed attention classes are defined by [attention write ingress](../ingress/attention-write-ingress.md).
+
+Deleting a publication or anonymous identity cascades to its dependent attention states.
+
 ## Invariants: Anonymous Identity
 
 ### Identity Source
@@ -126,7 +138,7 @@ Server-side aggregates, derived tables, or materialized views, where otherwise a
 - they do not introduce read models for identity within the write-ingress contour;
 - they do not violate enforcement invariants for uniqueness, existence, or cascade cleanup.
 
-The logical entity relationships are defined in [attention-storage-model.md](../storage/attention-storage-model.md). Physical storage identifiers and enum representations belong to [schema.md](../../code/storage/schema.md).
+Physical storage identifiers and enum representations belong to [schema.md](../../code/storage/schema.md).
 
 ## Related Documents
 

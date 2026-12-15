@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/code/browser/AGENTS.md`
 - Template Version: `20260726`
-- Changed: `20260726`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -12,12 +12,9 @@ Defines the code-level documentation branch for the browser-delivered Mindstream
 
 - `AGENTS.md` — level definition for `ctx/docs/code/browser/`.
 - `browser-app.md` — browser delivery model, entry point, initialization, and UI ownership rules.
-- `layouts.md` — feed-page layout catalogue and region rules.
-- `page-composition.md` — mapping between the feed page, layout regions, and widgets.
-- `pages.md` — browser page and entry-point catalogue.
+- `page-composition.md` — browser entry points, feed layout, widgets and action mapping.
 - `ui-states.md` — visible page-level and widget-level browser states.
 - `web-components.md` — custom-element catalogue and browser-facing component contracts.
-- `widgets.md` — browser widget catalogue and Web Component mapping.
 
 ## Level Boundary
 

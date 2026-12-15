@@ -2,21 +2,20 @@
 
 - Path: `ctx/docs/product/experience/AGENTS.md`
 - Template Version: `20260619`
-- Changed: `20260727`
+- Changed: `20261215`
 
 ## Purpose
 
 Defines the nested product documentation branch for applied user-facing experience.
 
-This branch records presentation shape, interaction framing, and user-visible state projections without redefining product meaning or architecture.
+This branch records presentation shape, interaction framing, and user-visible state projections of semantic reading, local feed projection, and positive attention without redefining product meaning or architecture.
 
 ## Level Map
 
-- `attention/` — deeper composition notes for attention-related user-visible projections.
+- `attention/` — threshold, highlighting, and hiding rules.
 - `AGENTS.md` — level definition for `ctx/docs/product/experience/`.
 - `interaction.md` — admissible user actions as composition-level facts.
-- `overview.md` — compact overview of the composition branch and its role.
-- `state.md` — user-visible experience states and their composition-level distinctions.
+- `state.md` — user-visible experience states, including the interest profile.
 - `ui.md` — visual and presentational composition of the user-facing surface.
 
 ## Level Boundary
@@ -37,4 +36,4 @@ Does NOT define:
 
 This branch is a project-specific extension under `ctx/docs/product/`.
 
-It must remain consistent with product meaning and must not override architecture, environment, or code constraints.
+It refines product meaning without prescribing implementation; downstream levels must realize its accepted declarations.

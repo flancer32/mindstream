@@ -18,7 +18,7 @@ When hiding is active, visibility uses the comparison defined by [threshold-cont
 
 ## Profile And Highlighting Relationship
 
-Inactive-profile visibility follows [interest-vector.md](interest-vector.md); hiding never introduces a separate cutoff.
+Inactive-profile visibility follows [interest profile](../state.md#interest-profile); hiding never introduces a separate cutoff.
 
 ## Filtered Feed State And Pagination
 

@@ -9,7 +9,7 @@ The canonical logical schema is a reproducible DEM 2 Format 2 descriptor, normal
 
 ## Attention Schema Mapping
 
-The required logical relationships and integrity rules are owned by [the attention storage model](../../architecture/storage/attention-storage-model.md) and [storage invariants](../../architecture/attention/storage-invariants.md). The persisted attributes are:
+The required logical relationships and integrity rules are owned by [the attention storage model and invariants](../../architecture/attention/storage-invariants.md). The persisted attributes are:
 
 - Anonymous identity: generated primary key `id`, required unique UUID `identity_uuid`, required UTC `registered_at`.
 - Publication reference: `publication_id`, using the existing publication key; the reference must resolve to that publication.
