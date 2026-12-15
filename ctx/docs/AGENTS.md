@@ -4,7 +4,9 @@
 - Template Version: `20261118`
 - Changed: `20261215`
 
-Product → Architecture → Environment → Code is the declaration authority order. Verification is cross-cutting and does not redefine project meaning. Agent operations and evidence are outside this authority boundary.
+## Purpose
+
+Route durable Mindstream declarations and their verification specifications.
 
 ## Level Map
 
@@ -17,6 +19,10 @@ Product → Architecture → Environment → Code is the declaration authority o
 - `filesystem.md` — top-level repository navigation.
 
 Keep this map aligned with the actual project structure. Add optional branches only when adopted.
+
+## Level Boundary
+
+Product → Architecture → Environment → Code is the declaration authority order. Verification is cross-cutting and does not redefine project meaning. Agent operations and evidence are outside this authority boundary.
 
 ## Local Reading Map
 

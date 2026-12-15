@@ -8,7 +8,7 @@
 
 - Scanning the feed or reading an annotation produces no attention signal.
 - Deliberately opening an overview expresses attention; automatic expansion, including permalink opening, does not.
-- Opening the original publication expresses attention independently of overview opening. Opening it after the overview is a stronger combined expression; neither action replaces the other.
+- Opening the original publication expresses attention independently of overview opening. Opening it after a recent successful deliberate overview opening is a stronger combined expression, according to the [bounded attention history](../../architecture/attention/interest-vector.md#contributions). Neither action replaces the other.
 - Opening or sharing a publication permalink addresses the shared representation without transferring a personal projection.
 
 ## Local Controls

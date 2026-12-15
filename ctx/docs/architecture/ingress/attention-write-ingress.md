@@ -18,6 +18,6 @@ Closed event classes:
 
 - deliberate overview opening;
 - original source-link opening;
-- combined fact of overview then source-link opening.
+- combined fact of overview then source-link opening, classified by the same [100-action history rule](../attention/interest-vector.md#contributions) as the local contribution.
 
-Repeated submissions are permitted. [Storage](../attention/storage-invariants.md) enforces one immutable state per identity, publication and type; duplicates do not change statistics. [Attention flow](../data-flow/attention.md) defines directionality; [interest model](../attention/interest-vector.md) defines local semantics.
+The wire event contains identity UUID, publication identifier and event type, without browser time. The server assigns UTC first-recording time; repeated submissions are permitted. [Storage](../attention/storage-invariants.md) enforces one immutable state per identity, publication and type; duplicates do not change statistics. [Attention flow](../data-flow/attention.md) defines directionality; [interest model](../attention/interest-vector.md) defines local semantics.

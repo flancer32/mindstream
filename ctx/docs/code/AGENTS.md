@@ -4,6 +4,10 @@
 - Template Version: `20260708`
 - Changed: `20261215`
 
+## Purpose
+
+Define Mindstream's implementation contracts and engineering invariants.
+
 ## Level Map
 
 - `browser/` — browser application, Web Component, and browser-resident UI-state contracts.
@@ -20,5 +24,7 @@
 - `publication-statuses.md` — normative registry of publication statuses and transitions.
 - `shared-contracts.md` — platform-neutral browser/backend transport-contract rules.
 - `testing.md` — testing constraints, scope expectations, and isolation rules.
+
+## Level Boundary
 
 Code refines upstream declarations. Surface conflicts; keep the map aligned and create nested branches only for stable engineering subdomains. Test and verification requirements: [testing.md](testing.md).

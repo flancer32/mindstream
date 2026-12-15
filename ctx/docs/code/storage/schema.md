@@ -13,7 +13,7 @@ The required logical relationships and integrity rules are owned by [the attenti
 
 - Anonymous identity: generated primary key `id`, required unique UUID `identity_uuid`, required UTC `registered_at`.
 - Publication reference: `publication_id`, using the existing publication key; the reference must resolve to that publication.
-- Attention state: required `identity_id` referencing the internal identity key, required `publication_id` referencing the publication, required `attention_type` and required UTC `created_at` (first recording). The unique key is `(identity_id, publication_id, attention_type)`.
+- Attention state: required `identity_id` referencing the internal identity key, required `publication_id` referencing the publication, required `attention_type` and required server-assigned UTC `created_at` (first durable recording; no browser timestamp). The unique key is `(identity_id, publication_id, attention_type)`.
 
 The closed persisted `attention_type` enum contains `overview_view` (deliberate overview opening), `link_click` (original-publication opening), and `link_click_after_overview` (original opening after overview). The semantic classes belong to Architecture; the persisted values belong here. Duplicate submissions leave the original state unchanged. Cleanup must permit removal of identities without states and expired attention records, and must not preclude preservation of separately authorized aggregates.
 
@@ -44,7 +44,7 @@ The publication feed orders by `rss_published_at` descending and then `id` desce
 
 Declare both publication embedding attributes as `teqfw.dem_rdb.vector` with `dimensions: 1536`. Register the DEM-RDB type definition before compiling the model and bind its handler to the DEM runtime before opening the adapter. PostgreSQL stores both attributes as native pgvector `vector(1536)` columns. The adapter rejects malformed vectors and explicitly rounds components to float32 on write, which can lose precision relative to JavaScript numbers. On reopen, validate the physical type and dimension before writes.
 
-The scoring-vector API reads pgvector values through an application-owned PostgreSQL query. Validate both required embeddings (1536 finite components, nonzero norm) and expose the overview vector only. Detected invalid data fails the read without annotation fallback. Normalize exposed components to float32 so the API preserves the stored overview values represented by DEM-RDB reads. Feed and permalink presentation responses do not expose vector components.
+Presentation and scoring-vector queries distinguish normal ineligibility from corruption of claimed-ready records according to the [delivery boundary](../../architecture/integration.md#internal-contracts); select readiness candidates by `embedding_done` independently of required-artifact presence. Validate both required embeddings (1536 finite components, nonzero norm). Missing or invalid artifacts of a claimed-ready candidate fail the entire read, not silently exclude the candidate. The scoring-vector API exposes the overview vector only; no annotation fallback. Normalize exposed components to float32 so the API preserves the stored overview values represented by DEM-RDB reads. Feed and permalink presentation responses do not expose vector components.
 
 ## Schema History
 

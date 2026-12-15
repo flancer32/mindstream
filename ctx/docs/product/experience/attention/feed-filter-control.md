@@ -18,7 +18,7 @@ Inactive-profile visibility follows [interest profile](../state.md#interest-prof
 
 ## Filtered Feed State And Pagination
 
-Hidden cards remain available for immediate restoration. If all available backend pages have been loaded and every loaded card is hidden, the feed states that no publications meet the current threshold and offers an action to disable hiding. While more pages are available, loading continues one page at a time until a visible card is found or the feed ends.
+Hidden cards remain available for immediate restoration. When the [filtered-empty state](../state.md#feed-states) is reached (pagination exhausted, required scores resolved and nonempty loaded set entirely hidden), the feed states that no publications meet the current threshold and offers an action to disable hiding. While more pages are available, loading continues one page at a time until a visible card is found or the feed ends.
 
 ## Boundary
 

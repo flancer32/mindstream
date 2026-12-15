@@ -9,7 +9,7 @@ Primary declarations: [shared contracts](../../code/shared-contracts.md), [brows
 
 - Publication addressing covered at backend read-model, browser transport and card presentation boundaries: reject invalid publication identifiers, equivalent header and Overview link actions, expanded permalink Overview.
 - Presentation responses omit embeddings; feed order and cursor semantics unchanged.
-- Bulk eligibility and request bounds; only the overview vector is returned, both required embeddings are valid, invalid data fails explicitly without annotation fallback, and stable revisions are available without downloading vectors. Missing or omitted required vectors fail the dependent client operation.
+- Bulk eligibility and request bounds; only the overview vector is returned, both required embeddings are valid, and stable revisions are available without downloading vectors. Verify ordinary omission of unknown, deleted, expired and normally incomplete IDs in a mixed request; a focused read of such an ID has no eligible publication. Separately test missing or malformed overview and annotation embeddings for claimed-ready publications in feed pages, focused reads and mixed vector requests: each entire affected read fails, with no partial response, silent omission or fallback. Missing or omitted required vectors fail the dependent client operation.
 - Browser fixtures exercise feed and permalink presentation without embeddings.
 - Compare representative serialized response sizes before and after relevant representation changes; JSON byte counts are not network transfer sizes.
 

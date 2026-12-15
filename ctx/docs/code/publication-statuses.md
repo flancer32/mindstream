@@ -13,7 +13,7 @@
 - `summary_ready` — processing; the Markdown annotation and Markdown overview have been produced.
 - `summary_failed` — processing; generation of the Markdown annotation and overview failed.
 - `embedding_pending` — processing; the publication is waiting for embedding calculation.
-- `embedding_done` — processing; the annotation and overview embeddings have been saved.
+- `embedding_done` — processing; the annotation and overview embeddings have been saved. This status claims publication readiness; delivery must independently validate both representations and embeddings according to the [delivery boundary](../architecture/integration.md#internal-contracts).
 - `embedding_failed` — processing; embedding calculation failed.
 
 ## Allowed Transitions
@@ -32,5 +32,5 @@
 
 - `extract_broken` is a terminal state of the ingestion contour.
 - `summary_failed` and `embedding_failed` are terminal for normal processing, not for explicit operator-authorized maintenance.
-- Only explicit trusted maintenance may restore a failed summary to `extracted`, restore a failed embedding to `embedding_pending`, or invalidate successful derived artifacts for regeneration. Summary regeneration returns the publication to `extracted` and invalidates dependent embeddings; embedding-only regeneration returns it to `embedding_pending`. The publication is not feed-eligible until the required artifacts are complete and consistent again. Publication identity and attention references are preserved.
+- Only explicit trusted maintenance may restore a failed summary to `extracted`, restore a failed embedding to `embedding_pending`, or invalidate successful derived artifacts for regeneration. Summary regeneration returns the publication to `extracted` and invalidates dependent embeddings; embedding-only regeneration returns it to `embedding_pending`. The publication is not feed-eligible until it reaches `embedding_done` with complete and consistent required artifacts again. Publication identity and attention references are preserved.
 - Any transition outside the normal registry and these explicit maintenance exceptions is invalid.

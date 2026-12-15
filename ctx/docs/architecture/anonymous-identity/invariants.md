@@ -14,7 +14,7 @@ Server registration is explicit, records existence of the UUID only, and is idem
 
 ## Write Path And Lifecycle
 
-Attention events identify a registered UUID, publication, fixed event type and UTC timestamp. Identity serves linking, deduplication and statistical aggregation only; no identity read API. Durable deduplication follows [storage invariants](../attention/storage-invariants.md).
+Browser attention events identify a registered UUID, publication and fixed event type only; they carry no occurrence timestamp. The server assigns the UTC first-recording time on the first successful durable write; duplicates preserve it. Identity serves linking, deduplication and statistical aggregation only; no identity read API. Durable deduplication follows [storage invariants](../attention/storage-invariants.md).
 
 Lifecycle: no frontend UUID (not generated or removed), registered UUID without events, registered UUID with events. Eventless identities may be removed by TTL; removal is irreversible and loses access to associated accumulated data.
 

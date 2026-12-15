@@ -14,7 +14,7 @@ Third-party dependencies require human approval; prefer native capabilities and 
 
 Use async/await as the base execution mode. Callbacks (including public contracts), event emitters, streams, observables, timers and workers are allowed.
 
-Prefer functional style, immutable data and one-way changes; mutable state is allowed but undesirable. Platform-provided global state (e.g. process/window) is allowed; avoid user-defined globals.
+Prefer functional style, immutable data and one-way changes; mutable state is allowed but undesirable. Only platform-provided global state (e.g. process/window) is allowed; user-defined global state is prohibited.
 
 Errors are observable facts: log errors; suppress only after logging; recorded errors must not crash the application.
 

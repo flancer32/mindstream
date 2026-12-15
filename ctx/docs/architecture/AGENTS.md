@@ -4,6 +4,10 @@
 - Template Version: `20261118`
 - Changed: `20261215`
 
+## Purpose
+
+Describe collection, delivery, attention and identity contours and their authority.
+
 ## Level Map
 
 - `anonymous-identity/` — deeper architecture notes for anonymous identity boundaries and invariants.
@@ -18,4 +22,6 @@
 - `overview.md` — architectural axes, contours, system structure, internal flows, and failure boundaries.
 - `state.md` — state ownership, sources of truth, derived state, and state-changing authority.
 
-Read overview for structure/flows, then task-specific declarations. Product owns meaning; name load-bearing product concepts there first. Escalate gaps and contradictions. New architectural owners, persistent state, external integrations or boundaries require human approval; see [constraints](constraints.md) and [operational supervision](../../agent/architecture-supervision.md).
+## Level Boundary
+
+Architecture refines Product without choosing concrete implementation. Read overview for structure/flows, then task-specific declarations. Name load-bearing concepts in Product first; escalate gaps and contradictions. New architectural owners, persistent state, external integrations or boundaries require human approval; see [constraints](constraints.md) and [operational supervision](../../agent/architecture-supervision.md).

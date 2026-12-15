@@ -4,6 +4,10 @@
 - Template Version: `20260708`
 - Changed: `20261215`
 
+## Purpose
+
+Define the reading product, its domain, participants and user outcomes.
+
 ## Level Map
 
 - `constraints/` — hard MVP scope constraints that narrow the permitted product space.
@@ -14,5 +18,7 @@
 - `overview.md` — product identity, mission, scope, and semantic navigation entry point.
 - `roles.md` — product participants, authority boundaries, and ownership model.
 - `use-cases.md` — product-level user goals, outcomes, and lifecycle-oriented use cases.
+
+## Level Boundary
 
 Product owns accepted meaning; changes may require downstream alignment.
