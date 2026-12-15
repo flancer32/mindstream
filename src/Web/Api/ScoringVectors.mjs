@@ -55,6 +55,7 @@ export default class Mindstream_Back_Web_Api_ScoringVectors {
         )
         .whereIn('p.id', ids)
         .whereNotNull('p.rss_published_at')
+        .where('p.rss_published_at', '>', knex.raw("CURRENT_TIMESTAMP - INTERVAL '100 days'"))
         .orderBy('p.rss_published_at', 'desc')
         .orderBy('p.id', 'desc')
         .limit(MAX_PUBLICATION_IDS);

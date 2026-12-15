@@ -8,13 +8,14 @@ const buildLogger = function () {
 };
 
 const createQuery = function (rows) {
-  const calls = { join: [], leftJoin: [], select: [], whereIn: [], whereNotNull: [], orderBy: [], limit: [], raw: [] };
+  const calls = { join: [], leftJoin: [], select: [], whereIn: [], whereNotNull: [], where: [], orderBy: [], limit: [], raw: [] };
   const builder = {
     join(...args) { calls.join.push(args); return builder; },
     leftJoin(...args) { calls.leftJoin.push(args); return builder; },
     select(...args) { calls.select.push(args); return builder; },
     whereIn(...args) { calls.whereIn.push(args); return builder; },
     whereNotNull(...args) { calls.whereNotNull.push(args); return builder; },
+    where(...args) { calls.where.push(args); return builder; },
     orderBy(...args) { calls.orderBy.push(args); return builder; },
     limit(...args) { calls.limit.push(args); return builder; },
     then(resolve, reject) {
@@ -103,6 +104,7 @@ test('Mindstream_Back_Web_Api_ScoringVectors validates both embeddings and retur
   assert.equal(result.items[0].revision, 'revision-7');
   assert.equal(result.items[0].vector[0], Math.fround(0.37));
   assert.deepEqual(calls.whereIn, [['p.id', [7]]]);
+  assert.ok(calls.where.some(([column, operator, value]) => column === 'p.rss_published_at' && operator === '>' && value === "CURRENT_TIMESTAMP - INTERVAL '100 days'"));
   assert.deepEqual(calls.whereNotNull.map(([column]) => column).sort(), [
     'p.rss_published_at',
   ].sort());

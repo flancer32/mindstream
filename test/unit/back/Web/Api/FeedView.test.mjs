@@ -257,6 +257,7 @@ test('Mindstream_Back_Web_Api_FeedView enforces feed filters in query', async ()
     's.overview',
   ].sort());
   assert.ok(calls.where.some((args) => args[0] === 'p.status' && args[1] === 'embedding_done'));
+  assert.ok(calls.where.some((args) => args[0] === 'p.rss_published_at' && args[1] === '>' && args[2] === "CURRENT_TIMESTAMP - INTERVAL '100 days'"));
 });
 
 test('Mindstream_Back_Web_Api_FeedView preserves metadata and reduces representative serialized JSON bytes', async () => {
