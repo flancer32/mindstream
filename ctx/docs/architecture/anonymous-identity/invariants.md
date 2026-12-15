@@ -10,7 +10,7 @@ Anonymous identity is a passive technical identifier of the source of statistica
 
 ## Registration
 
-Server registration is explicit, records existence of the UUID only, and is idempotent. No implicit registration through an attention event. The server rejects unregistered attention; the browser transmits only after successful registration confirmation, not mere acceptance for delivery. Failure must not be reported as success. Local attention and personalization remain independent of registration and network availability.
+Server registration is explicit, records existence of the UUID only, and is idempotent. No implicit registration through an attention event. The server rejects unregistered attention; the browser transmits only after successful registration confirmation, not mere acceptance for delivery. Failure must not be reported as success. Registration and statistical transmission are not prerequisites for local attention. Local computation requires its scoring data and follows the cache-first, fail-fast [interest model](../attention/interest-vector.md).
 
 ## Write Path And Lifecycle
 

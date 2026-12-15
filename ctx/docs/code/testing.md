@@ -22,4 +22,4 @@ Project checks assess engineering health, not product conformance. Select checks
 
 Use `node:test` and `node:assert/strict`; third-party tools require human approval. Production logging optional in tests; console diagnostics permitted, not assertions.
 
-Required isolated PostgreSQL/pgvector checks and storage contracts: [storage verification](../verification/code/storage.md). Required feed/permalink and scoring-contract checks: [delivery verification](../verification/code/delivery.md). Never mutate production data during integration checks.
+Required isolated PostgreSQL/pgvector checks and storage contracts: [storage verification](../verification/code/storage.md). Required feed/permalink and vector transport checks: [delivery verification](../verification/code/delivery.md). Other required checks: [scoring](../verification/code/scoring.md), [attention and identity](../verification/architecture/attention.md), [application header](../verification/product/header.md). Never mutate production data during integration checks.

@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/code/shared-contracts.md`
 - Template Version: `20260727`
-- Changed: `20261207`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -17,7 +17,7 @@ Defines the code-level contract boundary shared by the Node.js backend and brows
 ## Current Contract Catalogue
 
 - `Mindstream_Shared_Api_Feed` creates a validated presentation response with sources, publication metadata, title, date, annotation, overview, links, an opaque `scoringVectorRevision` string, and pagination cursor; the same response shape represents a single processed publication selected by a permalink. Neither response contains embedding arrays.
-- The shared scoring-vector contract validates requests of at most 50 publication IDs and a bulk response with `items` of `{publicationId, revision, vector}` for requested eligible publications with an available valid vector. Overview is preferred; annotation is the fallback. Omit unavailable or inaccessible publications. The server computes the revision as a stable digest of both stored vectors; it changes when either vector changes, even when the effective selection remains the same.
+- The shared scoring-vector contract validates requests of at most 50 publication IDs and a bulk response with `items` of `{publicationId, revision, vector}` for requested eligible publications with an available valid vector. The scoring vector is exclusively the overview embedding. Both stored embeddings must satisfy the required vector contract; detected invalid data fails the request, never falling back to annotation. Omit IDs outside the public eligibility boundary; a client requiring an omitted vector fails its dependent operation. The server computes the revision as a stable digest of both stored vectors; it changes when either vector changes, even when the effective selection remains the same.
 - `Mindstream_Shared_Api_Identity` creates an anonymous identity-registration DTO.
 - `Mindstream_Shared_Api_Attention` creates and validates attention-signal DTOs, including the browser-event to persisted-event mapping.
 

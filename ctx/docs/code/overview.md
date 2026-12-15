@@ -8,6 +8,6 @@ Mindstream is an executable Node.js application, not an embeddable library. Serv
 
 Code realizes accepted Product, Architecture and Environment declarations; undocumented meaning-bearing assumptions, speculative functionality and implicit scope expansion are defects. Resolve missing or conflicting meaning in context, not by inventing code-level defaults.
 
-External computational services remain infrastructure integrations, not domain subsystems or additional architectural flows. Exactly one thin client encapsulates all LLM API access without domain interpretation; no direct SDK, HTTP client or other LLM access elsewhere.
+External computational services remain infrastructure integrations, not domain subsystems or additional architectural flows. Exactly one thin client encapsulates all LLM API access using native fetch, without domain interpretation; no direct SDK, HTTP client or other LLM access elsewhere.
 
 Engineering contracts: [code map](AGENTS.md); testing: [testing.md](testing.md).

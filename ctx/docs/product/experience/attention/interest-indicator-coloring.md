@@ -4,91 +4,15 @@
 - Template Version: `20260619`
 - Changed: `20261215`
 
-## Purpose
+Automatic mode highlights the upper relative interest range of the complete currently loaded set, including hidden cards. It depends only on valid local scores, never global statistics. Manual mode is governed by [the unified threshold](threshold-control.md).
 
-This document defines the applied UI rule for color interpretation of the interest indicator in the Mindstream MVP.
+## Algorithm
 
-The rule highlights publications that belong to the upper local interest range within the currently loaded set of feed items.
+For the complete set of unrounded local scores:
 
-## General Principle
+1. Find `min` and `max`. If equal, the marking threshold is `min` and all items match.
+2. Otherwise compute `cutoff = min + (max - min) * 0.9`. Exclude scores at or above this cutoff from threshold estimation only; the excluded upper 10% of the interval width must not distort the scale.
+3. If no scores remain, set `markThreshold = min`. Otherwise compute `min'` and `max'` on the remaining scores and `markThreshold = min' + (max' - min') * 0.8`. Equal remaining values yield that value as the threshold.
+4. Highlight every publication in the original set whose score is at or above `markThreshold`, including excluded high scores. With active hiding, use the same comparison for visibility. Hidden cards remain in future threshold calculations.
 
-In automatic mode the coloring rule is relative, not absolute. Manual mode is defined in [threshold-control.md](threshold-control.md).
-
-It is computed only from:
-
-- interest-indicator scores of the complete currently loaded set, including hidden cards;
-- the local score range of that set.
-
-The rule does not require backend participation and does not depend on global statistics.
-
-## Local Value Space
-
-The algorithm uses the minimum and maximum indicator values within the complete currently loaded publication set.
-
-Example:
-
-- minimum value: `69%`;
-- maximum value: `82%`;
-- local value space: from `69%` to `82%`.
-
-If `min == max`, the local value space is degenerate and all publications in the set are treated as belonging to the upper interest interval.
-
-## Excluding The Top 10%
-
-From the full local value space, the upper segment of `10%` of the interval width is excluded.
-
-The cutoff is computed as:
-
-`cutoff = min + (max - min) * 0.9`
-
-All publications with value `>= cutoff` are excluded from calculation of the marking threshold. This protects the scale from single outliers when one publication receives a sharply increased score after a click.
-
-If exclusion leaves no remaining data, degenerate mode is used: the marking threshold becomes `min`, and all publications are marked.
-
-## Marking Threshold
-
-On the remaining publications, a new minimum `min'` and maximum `max'` are computed.
-
-From this reduced space, the upper segment of `20%` of the interval width is selected.
-
-The marking threshold is:
-
-`markThreshold = min' + (max' - min') * 0.8`
-
-A publication belongs to the upper interest interval, and is highlighted, if its indicator value is `>= markThreshold`.
-
-This rule is applied to **all** publications in the loaded set, including those excluded during the top-10% step. This means extreme high-score publications still receive highlighting without distorting the threshold.
-
-In the degenerate case where `min' == max'`, the marking threshold is equal to that value, and all publications with `>= markThreshold` are highlighted.
-
-## Example
-
-Input values: `[10%, 20%, 30%, 95%]`.
-
-1. `min = 10%`, `max = 95%`.
-2. `cutoff = 10 + (95 - 10) * 0.9 = 86.5%`.
-3. `95%` is excluded.
-4. `min' = 10%`, `max' = 30%`.
-5. `markThreshold = 10 + (30 - 10) * 0.8 = 26%`.
-6. `30%` and `95%` are highlighted.
-
-Without top-10% exclusion, the threshold would be `78%`, so only `95%` would be highlighted.
-
-## Visual Rule
-
-The interest indicator uses a bright color for all publications that fall into the upper interest interval.
-
-All other publications:
-
-- are not treated as the most interesting within the loaded set;
-- do not receive bright highlighting based only on the indicator value.
-
-In this rule, bright color means not an absolute global level of interest but relative inclusion in the upper local range of the loaded set.
-
-## Shared Interest Threshold
-
-The automatic algorithm produces the active interest threshold when no manual value exists. The same result controls bright highlighting and, when local hiding is enabled, publication visibility.
-
-Manual mode and the shared comparison rule belong to [threshold-control.md](threshold-control.md).
-
-Automatic threshold calculation always considers the complete loaded publication set, including cards hidden below the threshold. Hidden cards must not be removed from the calculation and therefore cannot cause threshold feedback loops.
+Example: scores 0.10, 0.20, 0.30, 0.95 yield cutoff 0.865, marking threshold 0.26 and matches 0.30 and 0.95. Bright color denotes relative local interest, not global importance.

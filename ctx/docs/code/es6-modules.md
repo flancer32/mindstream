@@ -8,7 +8,7 @@
 
 For server modules under `src/` and DI-managed modules including `web/app/`: ES module, default-export class, no factory-function default export. The class carries the constructor, not inheritance, polymorphism or extensible OO hierarchies.
 
-Exactly one destructured `deps` argument, logically immutable; no dependency-presence validation or defensive constructor checks. DI supplies declared dependencies. Public instance methods are assigned via `this.` inside the constructor; no prototype class methods. Constructor closure owns state and private functions. Private/protected modifiers and `#private` are not normative encapsulation; no inheritance, `extends` or `super` except the native component exception below.
+Exactly one destructured `deps` argument, logically immutable; no dependency-presence validation or defensive constructor checks. DI supplies declared dependencies. Public instance methods are assigned via `this.` inside the constructor; no prototype class methods. Constructor closure owns state and private functions. Private/protected modifiers and `#private` must not be used as the primary encapsulation mechanism; no inheritance, `extends` or `super` except the native component exception below.
 
 Top-level code has no side effects, platform access or application logic; behavior-affecting initialization occurs in the constructor. Static project imports only in composition roots per [DI compatibility](di-compatibility.md).
 

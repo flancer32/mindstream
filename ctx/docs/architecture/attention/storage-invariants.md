@@ -6,7 +6,7 @@
 
 ## Logical Storage Model
 
-Storage enforces durable statistical integrity and deduplication, without domain interpretation, reactive processing or identity read models.
+Storage must record accepted primary attention facts as durable, deduplicated states; no domain interpretation, reactive processing or identity read models.
 
 The relational model contains only:
 
@@ -26,6 +26,6 @@ Deletion of a publication or anonymous identity cascades to its attention states
 
 TTL cleanup of eventless identities and deletion of attention older than a configured period (e.g. one year) are allowed, including manual execution; neither is required at runtime. Aggregated statistics may survive cleanup of primary states.
 
-Aggregates are not required. Separately authorized aggregates, derived tables or materialized views must preserve primary-state ontology, existence, uniqueness and cascade rules, and must not introduce identity read models in the write-ingress contour.
+Derived aggregates are optional and distinct from mandatory primary attention-state storage. Separately authorized aggregates, derived tables or materialized views must preserve primary-state ontology, existence, uniqueness and cascade rules, and must not introduce identity read models in the write-ingress contour.
 
 Physical schema: [schema.md](../../code/storage/schema.md). Database platform: [runtime.md](../../environment/runtime.md). Identity lifecycle: [anonymous identity](../anonymous-identity/invariants.md).

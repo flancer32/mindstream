@@ -4,44 +4,10 @@
 - Template Version: `20260619`
 - Changed: `20261215`
 
-## Purpose
+One resolved threshold controls bright indicator highlighting and optional local publication hiding. Settings provides a slider and arrows changing the same persisted integer percentage `p` by one percentage point per action, within 0..100. Reset clears the manual value and restores automatic mode immediately.
 
-This document defines the one interest threshold used by both bright interest-indicator highlighting and optional local publication hiding.
+## Comparison
 
-The user can set the threshold value through a slider in the Settings panel opened from the application-control group defined in `../ui.md`.
+The visible interest indicator is the rounded percentage of a valid local score `s` in [0,1]. Manual mode compares that visible integer percentage with `p` (equivalently, `round(100*s)/100 >= p/100`); equal values match. The same comparison controls highlighting and, when the profile is active and hiding is enabled, visibility. Uniform sets still use the chosen manual percentage, not a relative position in the set.
 
-The value is interpreted directly: publications with the same or higher interest-indicator value are highlighted with a bright color and, when hiding is enabled, remain visible.
-
-For fine adjustment, decrease and increase arrows are available next to the slider and change the threshold by `1%` per action.
-
-## Manual-Threshold Rule
-
-When the user sets a manual threshold `p%`, where `p` is an integer from `0` to `100`, a publication is highlighted if its visible interest-indicator value is `>= p%`. If local hiding is enabled and an interest profile is active, the same comparison determines visibility.
-
-The internal rule exactly matches the visible indicator numbers:
-
-`markThreshold = p / 100`
-
-The manual threshold **fully replaces** the automatic algorithm described in `interest-indicator-coloring.md` for both consumers.
-
-The slider and arrows modify the same threshold value `p%`.
-
-The arrows:
-
-- decrease or increase the threshold by exactly `1%`;
-- do not allow the value to leave the `0..100` range;
-- persist the result the same way as slider-based changes.
-
-## Return To Automatic Mode
-
-The user may reset the manual threshold, after which one threshold is computed by the automatic algorithm again. Highlighting immediately uses the computed threshold; optional hiding uses it after an interest profile becomes active.
-
-## Behavior For A Uniform Set
-
-If several publications in the loaded set share the same indicator value, the manual threshold is still compared against their actual value.
-
-The manual-threshold control remains active because the user sets a direct numeric threshold for the indicator, not a relative position inside the current set.
-
-## Hiding Toggle
-
-The hiding toggle consumes this same threshold. Its controls, default, persistence and inactive-profile behavior are defined in [feed-filter-control.md](feed-filter-control.md).
+Automatic mode uses the [local range algorithm](interest-indicator-coloring.md) on unrounded scores. Its resolved cutoff is shared by highlighting and hiding. Neither mode creates scores or assigns zero to unresolved data. The [hiding toggle](feed-filter-control.md) is a consumer, not another cutoff.

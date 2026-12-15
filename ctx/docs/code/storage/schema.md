@@ -44,7 +44,7 @@ The publication feed orders by `rss_published_at` descending and then `id` desce
 
 Declare both publication embedding attributes as `teqfw.dem_rdb.vector` with `dimensions: 1536`. Register the DEM-RDB type definition before compiling the model and bind its handler to the DEM runtime before opening the adapter. PostgreSQL stores both attributes as native pgvector `vector(1536)` columns. The adapter rejects malformed vectors and explicitly rounds components to float32 on write, which can lose precision relative to JavaScript numbers. On reopen, validate the physical type and dimension before writes.
 
-The scoring-vector API reads pgvector values through an application-owned PostgreSQL query. Normalize exposed components to float32 so the API preserves the stored vector values represented by DEM-RDB reads. Feed and permalink presentation responses do not expose vector components.
+The scoring-vector API reads pgvector values through an application-owned PostgreSQL query. Validate both required embeddings (1536 finite components, nonzero norm) and expose the overview vector only. Detected invalid data fails the read without annotation fallback. Normalize exposed components to float32 so the API preserves the stored overview values represented by DEM-RDB reads. Feed and permalink presentation responses do not expose vector components.
 
 ## Schema History
 

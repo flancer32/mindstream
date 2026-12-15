@@ -12,7 +12,7 @@ Server on VPS, Node.js LTS 22+ compatible with selected DEM packages; client on 
 
 One shared PostgreSQL server store; native publication vectors through pgvector ([provisioning and restore](setup/postgresql.md)). Browser-local state in localStorage, publication-vector cache in IndexedDB. Isolation follows browser execution contexts.
 
-External APIs are limited to LLM usage via an OpenAI-compatible provider and native fetch. No SaaS auth, analytics or queues. Minimize dependencies; direct dependencies require human approval.
+External APIs are limited to LLM usage via an OpenAI-compatible provider. No SaaS auth, analytics or queues. Minimize dependencies; direct dependencies require human approval.
 
 ## Scale And Privacy
 

@@ -26,7 +26,7 @@ Moving a profile across browsers, devices, or user contexts is prohibited in the
 
 ## Data Corpus
 
-The shared corpus is the input to browser-local personal-feed formation. Collective attention statistics are collected separately and do not influence scoring, ordering, highlighting, or visibility in the MVP.
+The shared corpus is the input to browser-local personal-feed formation. Accepted primary attention facts are collected separately; derived aggregates are optional. Neither influences scoring, ordering, highlighting or visibility in the MVP.
 
 ## Semantic Representations And Embeddings
 

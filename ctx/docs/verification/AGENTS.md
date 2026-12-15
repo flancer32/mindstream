@@ -11,7 +11,9 @@ This cross-cutting boundary holds durable verification specifications. It is not
 ## Level Map
 
 - `AGENTS.md` — verification boundary and local routing.
-- `code/` — storage and publication-delivery verification specifications.
+- `product/` — application-header behavior.
+- `architecture/` — attention and identity invariants.
+- `code/` — storage, delivery and scoring verification specifications.
 
 ## Navigation And Editing
 
