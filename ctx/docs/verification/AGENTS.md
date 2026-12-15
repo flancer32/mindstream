@@ -2,7 +2,7 @@
 
 - Path: `ctx/docs/verification/AGENTS.md`
 - Template Version: `20261118`
-- Changed: `20261120`
+- Changed: `20261215`
 
 ## Purpose
 
@@ -11,6 +11,7 @@ This cross-cutting boundary holds durable verification specifications. It is not
 ## Level Map
 
 - `AGENTS.md` — verification boundary and local routing.
+- `code/` — storage and publication-delivery verification specifications.
 
 ## Navigation And Editing
 

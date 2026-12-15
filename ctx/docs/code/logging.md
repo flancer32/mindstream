@@ -2,127 +2,20 @@
 
 - Path: `ctx/docs/code/logging.md`
 - Template Version: `20260619`
-- Changed: `20260803`
+- Changed: `20261215`
 
-## Purpose
+## Logging Contract
 
-This document defines the normative logging principles of the Mindstream MVP code layer.
+Logging is mandatory for meaningful actions and errors. Mindstream uses `@teqfw/log`; `TeqFw_Log_Provider` is the DI root consumed by `Mindstream_Back_Logger`. Logging is not part of `Mindstream_Shared_`.
 
-Logging is treated as a mandatory observability layer that provides reproducible visibility into code execution without affecting product data, architectural flows, or system behavior.
+Fixed levels: `trace`, `debug`, `info`, `warn`, `error`, `fatal`. Every call supplies namespace, message string and optional additional arguments; the logger retains no current namespace. Every output contains timestamp, level, namespace, message and additional arguments. Serialization is not byte-fixed.
 
-This document belongs only to the `code/` layer and does not introduce architectural, product, composition, or operational decisions.
+One singleton per execution area (frontend/backend), same behavior. Records bind to a stable TeqFW component source; package-owned platform output uses runtime console, not direct platform calls by the logger.
 
-## Logging Status In The MVP
+Backend `exception` accepts a standard JavaScript Error only for exceptional situations; emits an error record retaining the Error in structured `data.err` for serialization of message, stack and optional cause.
 
-Mindstream uses `@teqfw/log` as its logging implementation. The DI-managed `TeqFw_Log_Provider` is consumed by `Mindstream_Back_Logger` in the backend zone; logging is not part of `Mindstream_Shared_`.
+## Data And Tests
 
-Within the Mindstream MVP:
+Logs are observational only, outside product storage, attention and statistics. No hidden control, transfer, computation or recovery channel; deletion, rotation or unavailability does not affect correctness.
 
-- logging is mandatory;
-- absence of logging around meaningful actions or errors is an engineering defect;
-- logging is not optional diagnostics and cannot be excluded under the excuse of MVP scope.
-
-Logging provides observability of execution but does not participate in system control.
-
-## Status Of Logs As Data
-
-Logs:
-
-- are allowed as an external observational trace of execution;
-- are not part of product data;
-- do not belong to the Mindstream architectural data model;
-- are not used by the system as a source of truth, input, or state-recovery mechanism.
-
-Logs are not part of:
-
-- `Storage`;
-- attention signals;
-- aggregated attention statistics.
-
-Using logs as a hidden data flow, a side channel for data transfer, or a source of computation is prohibited.
-
-Deletion, unavailability, or rotation of logs does not affect system correctness.
-
-## Logging Levels
-
-The MVP uses a strictly fixed set of logging levels:
-
-- `trace`
-- `debug`
-- `info`
-- `warn`
-- `error`
-- `fatal`
-
-This set is normative.
-
-Absence of a level, arbitrary custom levels, or semantic distortion of levels is a code-layer violation.
-
-## The `exception` Method
-
-`Mindstream_Back_Logger` exposes `exception` for backend callers. It emits an `error` record with the caught standard `Error` in structured `data.err`.
-
-`exception` is intended only for exceptional situations and accepts the standard JavaScript `Error` object. Its delegated `error` record retains the error in `data.err`, so the package writer can safely serialize its message, stack, and optional cause.
-
-## Namespace As Mandatory Context
-
-Every log message must contain a namespace.
-
-- the namespace is passed on every logging call;
-- missing namespace is an engineering defect;
-- the logger does not store the current namespace internally.
-
-The logger is a singleton per execution area:
-
-- one instance for the frontend context;
-- one instance for the backend context.
-
-## Logging Input And Output Contract
-
-### Logging Input
-
-Each logging call accepts:
-
-- `namespace`;
-- `message` as a string;
-- arbitrary additional arguments.
-
-### Logging Output
-
-Logging output is minimally structured and includes:
-
-- timestamp;
-- level;
-- namespace;
-- message;
-- additional arguments.
-
-The exact serialization format is not fixed byte-by-byte, but these components are mandatory.
-
-## Platform Neutrality
-
-`TeqFw_Log_Provider` is the DI root for logging. Each record is bound to a stable TeqFW component source such as `Mindstream_Back_App_Plugin`; platform-specific output is owned by `@teqfw/log`.
-
-- the logger does not use platform APIs directly;
-- output goes through the console mechanism provided by the runtime;
-- the logger does not distinguish frontend from backend by behavior, only by application area.
-
-## Logging And Unit Tests
-
-In unit tests:
-
-- the logger may be mocked with a no-op stub;
-- the production logger implementation may be absent;
-- the code must still call the logger regardless of whether it is mocked.
-
-Logging is not part of the tested contract and is not used for assertions.
-
-## Document Boundary
-
-This document does not describe logger implementation, log-storage formats, aggregation, rotation, delivery, external observability integration, or operational procedures.
-
-These questions are outside the scope of the MVP and this documentation layer.
-
-## Summary
-
-This document defines logging in the Mindstream MVP as a mandatory, platform-neutral observability layer with fixed level semantics, explicit use of the standard `Error` object, and a strict namespace requirement, without turning logs into product data or an architectural mechanism.
+Unit tests may omit the production logger or inject a no-op; code still calls logging. Logs are not assertions.

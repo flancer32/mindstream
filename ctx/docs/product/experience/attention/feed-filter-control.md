@@ -4,10 +4,6 @@
 - Template Version: `20260725`
 - Changed: `20261215`
 
-## Purpose
-
-Defines the reader-facing toggle that hides already loaded publications below the same interest threshold used for bright indicator highlighting.
-
 ## Default And Threshold Semantics
 
 Hiding is enabled by default and persists locally. It has no independent numeric value and does not change highlighting. The Settings panel exposes a checkbox for the same toggle. The displayed percentage, range adjustment, one-percent steps, and automatic reset all belong to the unified interest-threshold control defined in `threshold-control.md`.

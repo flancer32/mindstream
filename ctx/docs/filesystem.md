@@ -2,11 +2,7 @@
 
 - Path: `ctx/docs/filesystem.md`
 - Template Version: `20260707`
-- Changed: `20261210`
-
-## Purpose
-
-Defines the declarative structure of the repository at the top level only, listing root-level directories and root-level files and establishing repository boundaries as a navigation model.
+- Changed: `20261215`
 
 ## Root Structure
 
@@ -37,19 +33,4 @@ Defines the declarative structure of the repository at the top level only, listi
 - `README.md` — repository description and usage entry point.
 - `types.d.ts` — global type declarations.
 
-## Scope Rule
-
-This document must describe only top-level directories and root-level files of the repository.
-
-Subdirectories must not be described here.
-
-Lower-level structure must be described only by the corresponding `AGENTS.md` files within those directories.
-
-## Boundary Definition
-
-- `ctx/` defines the system model and governs interpretation of the repository.
-- `src/` defines the product implementation.
-- `bin/` defines executable entry points.
-- `test/` validates behavior but does not define it.
-- `web/` defines browser-delivered assets.
-- `node_modules/` is external and outside project control.
+Only top-level paths are mapped here; nested structure belongs in local `AGENTS.md`. Context governs implementation; tests verify behavior without defining it.

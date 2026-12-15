@@ -4,12 +4,6 @@
 - Template Version: `20260619`
 - Changed: `20261215`
 
-## Purpose
-
-This document defines the hard and mandatory constraints of the Mindstream MVP and identifies the allowed and disallowed product properties without interpretation or extension.
-
-Any decision that goes beyond this document is considered out of MVP scope.
-
 ## Base MVP Frame
 
 The Mindstream MVP exists to validate the idea of a personal projection of a publication corpus and a user's participation in a shared statistical contour, not to optimize personalization, scaling, or social features.
@@ -77,5 +71,3 @@ The interface does not provide controls for algorithms, personalization settings
 Out of scope for the MVP are account registration, social features, user-to-user interaction, user-generated content, negative ratings, profile transfer across devices, recommendation explainability, payment mechanisms, and any form of global system learning.
 
 The operator maintains the corpus through trusted server-side CLI operations only; no operator-facing browser surface is provided. Normal processing does not regenerate successful semantic representations or embeddings. Explicit operator-authorized maintenance may recover failed processing or regenerate derived artifacts without changing publication identity or introducing reactive feedback loops.
-
-Any change beyond these constraints requires this document to be revised.

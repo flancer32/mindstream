@@ -2,11 +2,7 @@
 
 - Path: `ctx/docs/product/AGENTS.md`
 - Template Version: `20260708`
-- Changed: `20261123`
-
-## Purpose
-
-Defines the product documentation level as the semantic root of the project documentation chain.
+- Changed: `20261215`
 
 ## Level Map
 
@@ -19,33 +15,4 @@ Defines the product documentation level as the semantic root of the project docu
 - `roles.md` — product participants, authority boundaries, and ownership model.
 - `use-cases.md` — product-level user goals, outcomes, and lifecycle-oriented use cases.
 
-## Level Boundary
-
-Defines:
-
-- Product identity, scope, and durable semantic boundaries.
-- Product language, role model, and domain-level meaning.
-- Product-level goals and outcomes that supervise downstream levels.
-
-Does NOT define:
-
-- Architecture structure, internal flows, or state authority.
-- Runtime environment prerequisites or implementation-level engineering rules.
-- UI implementation mechanics, agent operations, workflow routing, or task procedures.
-
-## Dependency Role
-
-This level is the root of the baseline documentation dependency order:
-
-```text
-product
-  -> architecture
-  -> environment
-  -> code
-```
-
-Lower levels may refine this meaning but must not redefine it.
-
-Changes here imply possible downstream alignment work in architecture, environment, and code documentation.
-
-Preserve project-specific nested product documentation when it improves maintainability.
+Product owns accepted meaning; changes may require downstream alignment.

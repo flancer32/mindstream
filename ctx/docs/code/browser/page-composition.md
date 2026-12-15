@@ -4,10 +4,6 @@
 - Template Version: `20260726`
 - Changed: `20261215`
 
-## Purpose
-
-Defines the browser entry points, layout regions, and widget composition for the single Mindstream reading surface.
-
 ## Entry Points
 
 - `/` — progressively loaded feed, without URL transitions.

@@ -4,10 +4,6 @@
 - Template Version: `20260726`
 - Changed: `20261215`
 
-## Purpose
-
-Defines the browser application delivery model, entry point, initialization, and the boundary between DOM-owning UI components and browser-local services.
-
 ## Delivery Model
 
 Mindstream uses one static browser entry document enhanced by a browser DI composition root and native Web Components. It is not a client-side routed SPA.
@@ -17,16 +13,6 @@ Mindstream uses one static browser entry document enhanced by a browser DI compo
 `web/index.html` hosts the `mindstream-feed` custom element and loads `web/bootstrap.mjs`. The bootstrap loads the browser build of `@teqfw/di`, maps `Mindstream_Web_` to `/app/Web`, resolves `Mindstream_Web_App$`, and starts component registration before the host upgrades.
 
 The browser surface uses the document DOM as its styling boundary. Global CSS may style the registered elements and their light-DOM descendants.
-
-## Main User Flows
-
-- Load and progressively extend the publication feed.
-- Load one processed publication from its permalink query parameter.
-- Inspect annotation and overview content and open the source publication.
-- Activate the browser-bound profile UUID.
-- Adjust one automatic or manual interest threshold and optionally hide publications below it.
-
-Detailed presentation and action semantics remain in `ctx/docs/product/experience/`.
 
 ## Accessibility Baseline
 
@@ -40,7 +26,7 @@ The DI-managed browser application registers component classes created by DI def
 
 JavaScript units that own a visible reusable UI region, DOM lifecycle, or document-level UI listeners must be implemented as DI-created Web Component definitions.
 
-Pure calculation, scoring, local-state, transport, and identity services remain ordinary ES modules. Such services must not be converted into custom elements solely to satisfy file-location conventions because they do not own DOM or a browser element lifecycle.
+Pure calculation, scoring, local-state, transport, and identity services remain ordinary ES modules. Do not convert non-DOM services into custom elements for file-location conventions.
 
 ## Module Decomposition
 

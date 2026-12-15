@@ -61,16 +61,6 @@ This rule is applied to **all** publications in the loaded set, including those 
 
 In the degenerate case where `min' == max'`, the marking threshold is equal to that value, and all publications with `>= markThreshold` are highlighted.
 
-## Full Algorithm
-
-1. Find `min` and `max` across all loaded publications.
-2. Compute `cutoff = min + (max - min) * 0.9`.
-3. Exclude all publications with value `>= cutoff` from threshold calculation.
-4. Find `min'` and `max'` among the remaining publications.
-5. If no publications remain, set `markThreshold = min`.
-6. Otherwise compute `markThreshold = min' + (max' - min') * 0.8`.
-7. Highlight all publications with value `>= markThreshold`.
-
 ## Example
 
 Input values: `[10%, 20%, 30%, 95%]`.
@@ -95,16 +85,6 @@ All other publications:
 
 In this rule, bright color means not an absolute global level of interest but relative inclusion in the upper local range of the loaded set.
 
-## Meaning For The User
-
-The color interpretation is a visual cue that helps the user quickly identify publications that currently look most aligned with their interests.
-
-The rule:
-
-- does not explain the reason for a specific score;
-- does not replace the percentage value of the indicator;
-- does not promise objective importance outside the current local set.
-
 ## Shared Interest Threshold
 
 The automatic algorithm produces the active interest threshold when no manual value exists. The same result controls bright highlighting and, when local hiding is enabled, publication visibility.
@@ -112,11 +92,3 @@ The automatic algorithm produces the active interest threshold when no manual va
 Manual mode and the shared comparison rule belong to [threshold-control.md](threshold-control.md).
 
 Automatic threshold calculation always considers the complete loaded publication set, including cards hidden below the threshold. Hidden cards must not be removed from the calculation and therefore cannot cause threshold feedback loops.
-
-## Document Boundary
-
-This document:
-
-- applies only to browser-side UI composition;
-- does not require backend participation;
-- does not define CSS, DOM structure, component names, or implementation technology.

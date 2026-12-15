@@ -14,13 +14,6 @@ The value is interpreted directly: publications with the same or higher interest
 
 For fine adjustment, decrease and increase arrows are available next to the slider and change the threshold by `1%` per action.
 
-## Motivation
-
-The automatic algorithm computes the threshold from the relative spread of scores in the loaded set. A user may want to control the projection sensitivity manually:
-
-- lower the threshold to highlight and optionally show more potentially relevant publications;
-- raise the threshold so that only higher-scored publications are highlighted and optionally shown.
-
 ## Manual-Threshold Rule
 
 When the user sets a manual threshold `p%`, where `p` is an integer from `0` to `100`, a publication is highlighted if its visible interest-indicator value is `>= p%`. If local hiding is enabled and an interest profile is active, the same comparison determines visibility.
@@ -52,11 +45,3 @@ The manual-threshold control remains active because the user sets a direct numer
 ## Hiding Toggle
 
 The hiding toggle consumes this same threshold. Its controls, default, persistence and inactive-profile behavior are defined in [feed-filter-control.md](feed-filter-control.md).
-
-## Document Boundary
-
-This document:
-
-- applies only to browser-side UI composition;
-- requires no backend participation;
-- does not define CSS, DOM structure, component names, or implementation technology.

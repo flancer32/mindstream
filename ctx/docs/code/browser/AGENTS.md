@@ -4,10 +4,6 @@
 - Template Version: `20260726`
 - Changed: `20261215`
 
-## Purpose
-
-Defines the code-level documentation branch for the browser-delivered Mindstream interface.
-
 ## Level Map
 
 - `AGENTS.md` — level definition for `ctx/docs/code/browser/`.
@@ -16,20 +12,4 @@ Defines the code-level documentation branch for the browser-delivered Mindstream
 - `ui-states.md` — visible page-level and widget-level browser states.
 - `web-components.md` — custom-element catalogue and browser-facing component contracts.
 
-## Level Boundary
-
-Defines:
-
-- Browser UI ownership and bootstrapping constraints.
-- Custom-element boundaries and communication contracts.
-- Separation between DOM-owning components and browser-local service modules.
-
-Does NOT define:
-
-- Product meaning, user goals, or composition semantics.
-- Backend behavior, persistence authority, or deployment topology.
-- Concrete styling, internal DOM construction, or task procedures.
-
-## Reading And Editing Rules
-
-Read `browser-app.md` before changing browser UI structure. Read `web-components.md` before adding or changing a custom element or its public event contract.
+Read `browser-app.md` before changing UI structure and `web-components.md` before changing custom elements or public events. Product owns presentation meaning; this branch owns implementation contracts, not concrete styling or task procedures.

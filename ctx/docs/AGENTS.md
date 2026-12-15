@@ -2,15 +2,9 @@
 
 - Path: `ctx/docs/AGENTS.md`
 - Template Version: `20261118`
-- Changed: `20261123`
+- Changed: `20261215`
 
-## Purpose
-
-This directory contains authoritative project declarations and navigation documents.
-
-ADSM defines four ordered declarative levels: product → architecture → environment → code. Lower levels refine upstream meaning without redefining it. Accepted declarations constrain every valid implementation.
-
-The mandatory cross-cutting Verification Layer relates declarations to bounded observations of reality. It is not a fifth declarative level and does not establish independent authority over project meaning.
+Product → Architecture → Environment → Code is the declaration authority order. Verification is cross-cutting and does not redefine project meaning. Agent operations and evidence are outside this authority boundary.
 
 ## Level Map
 
@@ -23,20 +17,6 @@ The mandatory cross-cutting Verification Layer relates declarations to bounded o
 - `filesystem.md` — top-level repository navigation.
 
 Keep this map aligned with the actual project structure. Add optional branches only when adopted.
-
-## Level Boundary
-
-Defines:
-
-- Accepted project declarations and their dependency order.
-- Rules for reading, refining, and maintaining declarative knowledge.
-- Boundaries between declarations, verification specifications, and supporting materials.
-
-Does NOT define:
-
-- Agent operations and workflows under `ctx/agent/`.
-- Executable product artifacts, runtime state, or operational evidence.
-- Generic ADSM methodology; use the `adsm-ctx` skill when available.
 
 ## Local Reading Map
 

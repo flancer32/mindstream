@@ -4,10 +4,6 @@
 - Template Version: `20260619`
 - Changed: `20261215`
 
-## Purpose
-
-This document defines the normative registry of publication statuses in the Mindstream MVP, their contour ownership, and the permitted transitions between them.
-
 ## Status Registry
 
 - `extract_pending` — ingestion; the publication is registered and waiting for Markdown-text extraction.

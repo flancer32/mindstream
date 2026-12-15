@@ -4,18 +4,7 @@
 - Template Version: `20260726`
 - Changed: `20261215`
 
-## Purpose
-
-Defines the custom-element catalogue for the Mindstream browser surface and the stable responsibility boundary of each element.
-
-## Documentation Rules
-
-Each entry defines a custom element's role, public communication surface, lifecycle ownership, and widget mapping. Internal DOM structure and styling mechanics are not public component contracts.
-
-## Component Index
-
-- `mindstream-feed` — Feed widget and browser application owner.
-- `mindstream-identity-menu` — Identity Menu widget and unified interest-control owner.
+Component contracts specify public communication and ownership, not internal DOM or styling.
 
 ## `mindstream-feed`
 
@@ -24,10 +13,7 @@ Role: browser application and feed owner.
 Responsibilities:
 
 - own the shared application header and its actions, as mapped in [page-composition.md](page-composition.md);
-- load feed pages and render publication cards;
-- load and render one processed publication when the static entry has a permalink query parameter;
-- render publication cards and their action placements according to [page-composition.md](page-composition.md);
-- expand the Overview disclosure for the publication selected by a permalink;
+- load feed pages or a single permalink publication; render cards and actions per [page-composition.md](page-composition.md), expanding the selected permalink's Overview;
 - coordinate local interest scoring and attention updates;
 - resolve one automatic or manual interest threshold;
 - apply that same resolved threshold to highlighting and optional hiding;
@@ -58,10 +44,6 @@ The element does not calculate scores, resolve the automatic cutoff, hide cards,
 ## Composition
 
 `mindstream-feed` contains one `mindstream-identity-menu`. Publication cards remain internal feed DOM because they are not currently an independently reusable widget or public custom-element contract.
-
-## Widget Mapping
-
-The widget catalogue and mapping are defined in [page-composition.md](page-composition.md).
 
 ## Technical Conventions
 

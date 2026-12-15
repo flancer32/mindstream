@@ -4,97 +4,22 @@
 - Template Version: `20260605`
 - Changed: `20261215`
 
-## Purpose
+## Publication Corpus
 
-This document defines the product world of Mindstream at the overview level.
+The corpus is shared across all readers and contains external publications, annotations, overviews and embeddings. Publications remain external source objects. Semantic representations are the basis for embeddings and attention interpretation.
 
-## Level Boundary
+Each publication and its associated data are retained for 100 days from publication, or from first discovery when the publication date is unavailable.
 
-Defines:
+## User Participation
 
-- Major domain areas and their relation.
-- Core domain entities and ownership principles.
-- Domain-level invariants independent of implementation.
+The reader owns the browser context, local interest profile and personal feed projection. The participation profile binds that context to collective statistics through a profile UUID, not an account. Access and registration follow [MVP scope](constraints/mvp-scope.md).
 
-Does NOT define:
+## Attention And Interest
 
-- Storage schema, tables, vectors, or persistence mechanics.
-- API routes, browser flows, or transport contracts.
-- Source modules, handlers, or implementation algorithms.
+Positive attention contributes to the browser-local interest profile and vector; registered participation also permits collective attention statistics. Server-side statistics belong to the shared product contour.
 
-## Domain Areas
+## Personal Feed Projection
 
-### Publication Corpus
+The feed is derived from the corpus, semantic representations and local attention-derived preference state, using similarity. UUID participation is not required. The feed is not a durable shared object; its ordering and exclusion of collective statistics follow [MVP scope](constraints/mvp-scope.md).
 
-Purpose: hold the shared product corpus of externally sourced publications and their semantic representations.
-
-Ownership: the corpus is a product-wide shared asset, not a per-user asset.
-
-Primary entities: publication, annotation, overview, embedding, data corpus.
-
-Retention: Mindstream retains each publication and its associated data for 100 days from the publication date. If that date is unavailable, the retention period starts when Mindstream first discovers the publication.
-
-Relation to other areas: this area provides the material consumed by browser-side feed projection and attention analysis.
-
-### User Participation
-
-Purpose: define the local user profile and participation through a profile UUID.
-
-Ownership: the user owns their local browser context and resulting personal projection; the product uses UUID only as a profile identifier for participation in collective statistics.
-
-Primary entities: user context, user profile, profile UUID.
-
-Relation to other areas: registered profile participation associates attention signals with the shared statistical contour; access rules belong to [MVP scope](constraints/mvp-scope.md).
-
-### Attention And Interest
-
-Purpose: capture user attention as the semantic basis for preference formation and collective statistical aggregation.
-
-Ownership: the local browser context forms the user's interest profile and interest vector; the server-side product contour aggregates statistics across initialized profiles.
-
-Primary entities: attention signal, interest profile, interest vector, aggregated attention statistics.
-
-Relation to other areas: this area connects user behavior to personal feed projection and to product-wide statistical context.
-
-### Personal Feed Projection
-
-Purpose: produce the locally visible feed view of the shared corpus for one user context.
-
-Ownership: the feed belongs to the local user context as a derived projection rather than as a durable global product object.
-
-Primary entities: feed, similarity.
-
-Relation to other areas: this area depends on the corpus, semantic representations, and local attention-derived preference state. Participation through UUID is not required for local projection.
-
-## Core Domain Entities
-
-- Publication — an externally sourced text item known to the product by reference.
-- Semantic Representation — a canonical compressed meaning projection of a publication.
-- User Profile — the participation identity of one user context, distinct from its local interest profile.
-- Attention Signal — a positive user interaction fact relevant to preference formation.
-- Feed — the local projection of the corpus for one user context.
-
-## Ownership Principles
-
-- Publications and semantic representations belong to the shared product corpus rather than to individual users.
-- A user context owns its local interest state and personal feed projection.
-- Shared attention participation follows [MVP scope](constraints/mvp-scope.md).
-- The feed is derived for a user context and is not treated as a globally owned shared object.
-
-## Semantic Relations
-
-- Publications enter the corpus from external sources and gain semantic representations inside the product.
-- Semantic representations provide the basis for embeddings and for attention interpretation.
-- A user context becomes a participating product profile when it uses a profile UUID.
-- Attention signals contribute to the interest profile and may contribute to aggregated statistics when profile participation is enabled.
-- The feed projects the corpus through the user's local interest state; ordering and the exclusion of collective statistics from projection are defined in [MVP scope](constraints/mvp-scope.md).
-
-## Domain Invariants
-
-- The publication remains an external source object even after ingestion into the corpus.
-- Annotation and overview are product-recognized semantic representations of a publication.
-- Profile UUID distinguishes participation contexts; its meaning is defined in [glossary.md](glossary.md).
-
-## Domain Documentation Map
-
-No deeper domain-area documents are currently defined.
+Terminology: [glossary.md](glossary.md).

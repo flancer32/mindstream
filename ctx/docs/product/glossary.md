@@ -4,33 +4,6 @@
 - Template Version: `20260605`
 - Changed: `20261215`
 
-## Purpose
-
-This document defines stable product terminology for Mindstream and replaces ad hoc naming drift across product, architecture, environment, and code documentation.
-
-## Level Boundary
-
-Defines:
-
-- Stable product terms and preferred names.
-- Terminology relations and ambiguity boundaries.
-- Terminology-level invariants for project documentation.
-
-Does NOT define:
-
-- Storage identifiers, DTO names, or table names.
-- API field names or transport-level labels.
-- Source code identifiers or implementation naming conventions.
-
-## Term Groups
-
-- Corpus terms — publication, corpus, semantic representation, annotation, overview, embedding.
-- Participation terms — user context, user profile, profile UUID.
-- Attention terms — attention signal, interest profile, interest vector, aggregated attention statistics.
-- Projection terms — feed, similarity, interest threshold.
-- Addressability terms — publication permalink.
-- Composition terms — interest indicator.
-
 ## Core Terms
 
 **Publication**  
@@ -105,7 +78,3 @@ User-visible vertical percentage indicator that shows the degree of corresponden
 ## Terminology Invariants
 
 - Annotation and overview must not be described as editorial rewrites or user-authored summaries.
-
-## Glossary Documentation Map
-
-No deeper glossary documents are currently defined.

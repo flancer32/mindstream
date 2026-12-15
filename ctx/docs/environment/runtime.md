@@ -4,124 +4,18 @@
 - Template Version: `20260619`
 - Changed: `20261215`
 
-## Purpose
-
-This document defines the **runtime environment of the Mindstream MVP**.
-
-It specifies the permitted platforms, runtimes, and external dependencies within which the system may be implemented and run.
-
-This document is an **overview runtime context** and does not describe:
-
-- application architecture;
-- subsystem composition;
-- application or domain logic;
-- concrete infrastructure contracts.
-
-Specialized runtime aspects are moved into subordinate documents.
-
----
-
-## Scope
-
-The runtime context describes:
-
-- where and in what environment the application runs;
-- the minimum environment requirements;
-- which infrastructure assumptions are considered true for the MVP.
-
----
-
-## Execution Environment
-
-- The server side runs on a **VPS**.
-- The client side runs in the **user's browser**.
-- Multiple execution environments are allowed, for example `dev` and `prod`, with different access parameters and environment settings.
-- There are no constraints by region, provider, or operating system.
-
----
-
 ## Execution Platform
 
-- Server platform: **Node.js**.
-- Client platform: **browser runtime**.
-- Serverless approaches are not used.
-- The minimum runtime is fixed as:
-- **Node.js LTS** version 22 or later, compatible with the selected DEM packages;
-- **modern evergreen browsers**;
-- **PostgreSQL 16+**.
+Server on VPS, Node.js LTS 22+ compatible with selected DEM packages; client on modern evergreen browser. PostgreSQL 16+ with pgvector. No serverless, legacy-browser support or offline mode. Dev/prod may differ in access parameters and settings; no region, provider or OS restrictions.
 
----
+## Data And Integrations
 
-## Client Environment
+One shared PostgreSQL server store; native publication vectors through pgvector ([provisioning and restore](setup/postgresql.md)). Browser-local state in localStorage, publication-vector cache in IndexedDB. Isolation follows browser execution contexts.
 
-- Only **modern evergreen browsers** are supported.
-- Legacy browsers are excluded.
-- Offline mode is **out of scope** for the MVP.
+External APIs are limited to LLM usage via an OpenAI-compatible provider and native fetch. No SaaS auth, analytics or queues. Minimize dependencies; direct dependencies require human approval.
 
----
+## Scale And Privacy
 
-## Data Storage
+Tens to hundreds of users; one user per browser context. No fixed CPU, memory or latency limit. Only anonymous statistics collected; no sensitive personal data stored. No additional compliance-driven constraints specified.
 
-- Server storage: **PostgreSQL**.
-- Client local storage: **localStorage** for browser-local state and **IndexedDB** for publication vectors.
-- The system uses one shared server-side store for all users and browser-local stores per user.
-- Data is separated by physical location:
-- local data in localStorage and IndexedDB;
-- remote data in PostgreSQL.
-
-### PostgreSQL And Extensions
-
-Server-side publication embeddings use native PostgreSQL vectors through the required pgvector extension. See [PostgreSQL setup](setup/postgresql.md) for provisioning and restore requirements.
-
----
-
-## Integrations And External Dependencies
-
-- External APIs are allowed **only for LLM usage**.
-- SaaS infrastructure such as auth, analytics, and queues is not used.
-- The number of dependencies is minimized.
-- All direct dependencies must be approved by a human.
-
----
-
-## LLM And Embeddings
-
-- LLMs are used **through an API**.
-- The OpenAI-compatible API is accessed using native fetch.
-- The LLM provider may be any provider compatible with the API.
-- Embeddings are stored:
-- on the server in PostgreSQL;
-- on the client in IndexedDB.
-
----
-
-## Scale And Usage Model
-
-- The MVP is intended for **tens to hundreds of users**.
-- One browser corresponds to one user.
-- Multiple users inside the same browser are not assumed.
-- No hard limits are set for memory, CPU, or latency.
-
----
-
-## Security And Isolation
-
-- User data is isolated through isolation of client execution environments.
-- Storage of sensitive personal data is not allowed.
-- There are no compliance-driven constraints.
-- Only anonymous statistics are collected.
-
----
-
-## Specialized Runtime Contexts
-
-The following runtime aspects are defined in separate normative documents:
-
-- **HTTP server and web runtime mode**  
-  See `ctx/docs/environment/runtime/web-server.md`.
-
-These documents extend the runtime context and are meant to be used together with this overview.
-
----
-
-Code-language and framework constraints belong to [code conventions](../code/conventions.md). Mobile-first presentation belongs to [product UI](../product/experience/ui.md).
+See [web runtime](runtime/web-server.md), [code conventions](../code/conventions.md) and [product UI](../product/experience/ui.md).

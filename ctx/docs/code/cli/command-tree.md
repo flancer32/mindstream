@@ -4,23 +4,9 @@
 - Template Version: `20260619`
 - Changed: `20261215`
 
-## Purpose
-
-This document defines the canonical space of allowed CLI commands for the Mindstream backend application. It specifies command hierarchy, purpose, and input form. It is normative, and CLI code must match this registry.
-
 ## Command Registry
 
-```text
-ingest:discover:habr
-ingest:extract:habr
-ingest:import
-maintenance:retention
-process:generate:embeddings
-process:generate:summaries
-web:start
-```
-
-Commands absent from this hierarchy are invalid.
+Commands not defined here are invalid.
 
 ### `ingest:discover:habr`
 
@@ -33,12 +19,7 @@ Parameters: none.
 Constraints:
 
 - uses a hardcoded Habr RSS source URL;
-- performs only discovery;
-- does not fetch HTML;
-- does not extract publication text;
-- is idempotent;
-- may be rerun without changing the result;
-- does not start processing and does not affect runtime.
+- idempotent discovery only: no HTML/text extraction, processing or runtime effect.
 
 ### `ingest:extract:habr`
 
@@ -53,8 +34,7 @@ Constraints:
 - extracts Markdown only for publications awaiting extraction;
 - stores HTML and Markdown as temporary ingestion artifacts;
 - uses Habr-specific extraction;
-- is idempotent and may be rerun without changing the result;
-- does not start processing and does not affect runtime.
+- idempotent; no subsequent processing or runtime effect.
 
 ### `ingest:import`
 
@@ -108,12 +88,10 @@ Constraints:
 - processes only publications that already have **both** Markdown artifacts, overview and annotation;
 - computes exactly two embeddings: one for the Markdown overview and one for the Markdown annotation;
 - the only text sources are the Markdown overview and Markdown annotation stored in the database;
-- is strictly idempotent and does not recompute existing embeddings;
-- successful embeddings are stable under normal processing; recomputation is permitted only through explicit operator-authorized maintenance, outside this command's normal selection;
+- idempotent; existing successful embeddings are not recomputed in normal processing; see Explicit Processing Maintenance;
 - on failure, the command logs the error, moves the publication to an error state, and blocks it from runtime;
 - publications without **both** successful embeddings are not ready and do not participate in runtime;
 - the command does not start runtime or later processing stages;
-- the command is non-interactive and accepts no input parameters.
 
 ### `process:generate:summaries`
 
@@ -133,7 +111,6 @@ Constraints:
 - on failure, the command logs the error, moves the publication to an error state, and prevents it from entering the user feed;
 - publications without successful annotation and overview are not ready and do not participate in runtime;
 - the command does not start embeddings, runtime, or other later stages;
-- the command is non-interactive and accepts no input parameters.
 
 ### `web:start`
 
@@ -155,15 +132,4 @@ The operator may explicitly recover failed processing or authorize regeneration 
 
 ## General CLI Command Invariants
 
-Command selection uses the complete colon-delimited `id` as its sole public name. No command path, tree traversal, or space-separated command form exists.
-
-For all application CLI commands:
-
-- commands are strictly non-interactive;
-- commands are deterministic under fixed environment and data;
-- commands run in a trusted contour;
-- commands do not terminate the process directly.
-
-## Document Boundary
-
-This document does not describe command business logic, execution algorithms, side effects, code implementation, internal service-call order, or output format. Any change to CLI command space requires explicit change to this document.
+The complete colon-delimited `id` is the sole public command name; no tree traversal, command path or space-separated form. Commands obey [CLI invariants](overview.md) and never terminate the process directly. Changes to the registry require explicit context revision.
