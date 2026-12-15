@@ -94,6 +94,14 @@ _formatDate(value) { if (!value) return 'Date unavailable'; const date = new Dat
  * @returns {unknown}
  */
 _hasInterestProfile() { return this._state.attentionReady && interestScores.hasInterestProfile(); }
+_clearInactiveScoringState() {
+  if (this._hasInterestProfile()) return false;
+  this._state.scoringError = false;
+  this._scoringFailureItems = [];
+  this._scoringContinuationItems = [];
+  this._refreshProjection();
+  return true;
+}
       /**
  * @returns {unknown}
  */
@@ -277,6 +285,7 @@ async _resolveScoringItems(items) {
     this._scoringFailureItems = Array.from(failedById.values());
     this._scoringContinuationItems = items;
   }
+  if (this._clearInactiveScoringState()) return;
   const unresolved = Array.from(this._state.items.values()).filter((item) => interestScores.scoreItem(item) === null);
   const pendingIds = new Set(this._scoringPendingById.keys());
   this._state.scoringError = unresolved.some((item) => !pendingIds.has(item.id));
@@ -297,12 +306,14 @@ async _resolveVectorsTracked(items) {
   } finally { for (const item of items) if (this._scoringPendingById.get(item.id) === request) this._scoringPendingById.delete(item.id); }
 }
 async _resolveLoadedScores() {
+  if (this._clearInactiveScoringState()) return;
   let unresolved = Array.from(this._state.items.values()).filter((item) => interestScores.scoreItem(item) === null);
   if (!unresolved.length) { this._refreshProjection(); return; }
   if (this._state.filterEnabled) for (const item of unresolved) { const card = this._state.cards.get(item.id); if (card) card.hidden = true; }
   if (this._state.scoringError) { this._showScoringUnavailable(); return; }
   if (this._scoringPendingById?.size) {
     await this._waitForPendingScoring();
+    if (this._clearInactiveScoringState()) return;
     if (this._state.scoringError) { this._showScoringUnavailable(); return; }
     unresolved = Array.from(this._state.items.values()).filter((item) => interestScores.scoreItem(item) === null);
     if (!unresolved.length) {
@@ -315,6 +326,7 @@ async _resolveLoadedScores() {
   }
   try {
     await this._resolveVectorsTracked(unresolved);
+    if (this._clearInactiveScoringState()) return;
     const pendingIds = new Set(this._scoringPendingById.keys());
     this._state.scoringError = Array.from(this._state.items.values()).some((item) => interestScores.scoreItem(item) === null && !pendingIds.has(item.id));
     if (this._state.scoringError) this._showScoringUnavailable();
@@ -323,7 +335,14 @@ async _resolveLoadedScores() {
       if (this._state.done && !this._hasVisibleCards()) this._showFilteredEmptyStatus();
       else if (!this._state.done && !this._hasVisibleCards()) await this._loadMore();
     }
-  } catch (error) { console.error(error); this._state.scoringError = true; this._scoringFailureItems = unresolved; this._scoringContinuationItems = unresolved; this._showScoringUnavailable(); }
+  } catch (error) {
+    console.error(error);
+    if (this._clearInactiveScoringState()) return;
+    this._state.scoringError = true;
+    this._scoringFailureItems = unresolved;
+    this._scoringContinuationItems = unresolved;
+    this._showScoringUnavailable();
+  }
 }
 
 _showScoringUnavailable() {
@@ -341,19 +360,21 @@ _showScoringUnavailable() {
 
 async _retryScoringVectors() {
   if (this._retryingScoring) return;
+  if (this._clearInactiveScoringState()) return;
   this._retryingScoring = true;
   const recoveredBatch = this._scoringContinuationItems ?? this._scoringFailureItems ?? [];
   const unresolved = Array.from(this._state.items.values()).filter((item) => interestScores.scoreItem(item) === null);
   this._setBusy(true);
   try {
     await this._resolveVectorsTracked(unresolved);
+    if (this._clearInactiveScoringState()) return;
     const pendingIds = new Set(this._scoringPendingById.keys());
     this._state.scoringError = Array.from(this._state.items.values()).some((item) => interestScores.scoreItem(item) === null && !pendingIds.has(item.id));
     this._scoringFailureItems = this._state.scoringError ? Array.from(this._state.items.values()).filter((item) => interestScores.scoreItem(item) === null && !pendingIds.has(item.id)) : [];
     if (!this._state.scoringError) this._refreshProjection();
   } catch (error) {
     console.error(error);
-    this._state.scoringError = true;
+    if (!this._clearInactiveScoringState()) this._state.scoringError = true;
   } finally {
     this._retryingScoring = false;
     this._setBusy(false);
@@ -392,6 +413,7 @@ async _recordAttention(payload, item) {
     await interestScores.recordAttention(payload, item);
     const status = this._state.cards.get(item.id)?.querySelector('.feed-reading-status');
     if (status) { status.hidden = false; if (status.textContent !== 'Original opened') status.textContent = payload.type === 'source_click' ? 'Original opened' : 'Overview read'; }
+    if (this._clearInactiveScoringState()) return;
     try {
       const unresolved = Array.from(this._state.items.values()).filter((entry) => !interestScores.hasScoringVector(entry));
       if (unresolved.length) await this._resolveVectorsTracked(unresolved);
