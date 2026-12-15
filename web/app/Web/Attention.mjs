@@ -59,15 +59,18 @@ this.init = ({ dim }) => {
  * @param {unknown} options
  * @returns {Promise<unknown>}
  */
-this.recordAttention = async (payload = {}, itemEmbedding, options = {}) => {
+this.recordAttention = async (payload = {}, itemEmbedding) => {
       const { type, pubId } = payload;
-      const { visiblePublications = [] } = options;
       ensure(); embedding(itemEmbedding);
       if (!Object.hasOwn(weights, type)) throw new Error(`Unsupported attention type: ${type}`);
       const effective = type === 'source_click' && history.some((entry) => entry.pubId === pubId && entry.type === 'overview_open') ? 'source_click_after_overview' : type;
-      vector.forEach((v, i) => { vector[i] = v + itemEmbedding[i] * (weights[effective] ?? weights.source_click); });
-      normalize(); history.push({ type: effective, pubId }); history = history.slice(-100); persist(); identity.sendAttentionSignal({ type: effective, pubId });
+      vector.forEach((v, i) => { vector[i] = v + itemEmbedding[i] * weights[effective]; });
+      normalize(); history.push({ type: effective, pubId }); history = history.slice(-100); scores.clear(); persist(); identity.sendAttentionSignal({ type: effective, pubId });
+    };
+    this.projectScores = (visiblePublications = []) => {
+      ensure();
       const projection = visiblePublications.map((entry) => ({ pubId: entry.pubId, score: score(entry.embedding) }));
+      scores.clear();
       for (const entry of projection) scores.set(entry.pubId, entry.score);
     };
     /**

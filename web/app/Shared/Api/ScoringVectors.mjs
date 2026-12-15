@@ -39,11 +39,13 @@ export default class Mindstream_Shared_Api_ScoringVectors {
       if (!Array.isArray(value) || value.length !== VECTOR_DIMENSIONS) {
         throw new TypeError(`${name} must contain exactly ${VECTOR_DIMENSIONS} components.`);
       }
-      return Object.freeze(value.map((entry) => {
+      const vector = value.map((entry) => {
         const number = Number(entry);
         if (!Number.isFinite(number)) throw new TypeError(`${name} must contain only finite numbers.`);
         return number;
-      }));
+      });
+      if (!Math.hypot(...vector)) throw new TypeError(`${name} must have a non-zero norm.`);
+      return Object.freeze(vector);
     };
 
     /** @param {unknown} value @returns {Mindstream_Shared_Api_ScoringVectors_Request} */

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 import { createTestContainer } from '../unit/di-node.mjs';
 
-const projectRoot = path.resolve(import.meta.dirname, '../..');
+const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const testDatabase = process.env.DEM_TEST_PG_DATABASE ?? 'dem_rdb_test';
 const testHost = process.env.DEM_TEST_PG_HOST ?? '/var/run/postgresql';
 const testUser = process.env.DEM_TEST_PG_USER ?? process.env.USER;
@@ -289,7 +290,7 @@ test('DEM-RDB fails before schema writes when pgvector is outside the applicatio
 });
 
 test('PostgreSQL feed and scoring-vector APIs page canonical timestamps and decode native vectors', async () => {
-  await withSchema(async ({ schema }) => {
+  await withSchema(async ({ schema, admin }) => {
     const { container, storage, backend } = await openStorage(schema);
     try {
       container.register('Mindstream_Back_Storage_Database$', {
@@ -306,6 +307,7 @@ test('PostgreSQL feed and scoring-vector APIs page canonical timestamps and deco
         is_active: true, created_at: timestamp, updated_at: timestamp,
       } })).record;
       const publicationRepository = await backend.get({ path: '/mindstream/publication' });
+      const publicationStore = await container.get('Mindstream_Back_Process_Publication_Store$');
       const summaryStore = await container.get('Mindstream_Back_Process_Publication_SummaryStore$');
       const embeddingStore = await container.get('Mindstream_Back_Process_Publication_EmbeddingStore$');
       const firstOverviewEmbedding = Array.from({ length: 1536 }, (_, component) => 1 + (component + 1) / 100);
@@ -338,6 +340,7 @@ test('PostgreSQL feed and scoring-vector APIs page canonical timestamps and deco
           overviewEmbedding,
           annotationEmbedding,
         });
+        await publicationStore.updateStatus({ id: publication.id, status: 'embedding_done' });
       }
 
       const retainedSummary = await summaryStore.saveSummary({
@@ -383,6 +386,39 @@ test('PostgreSQL feed and scoring-vector APIs page canonical timestamps and deco
       assert.equal(permalink.items.length, 1);
       assert.equal(permalink.items[0].id, Number(ids[51]));
       assert.equal(permalink.cursor, undefined);
+
+      const targetId = Number(ids[51]);
+      const neighborId = Number(ids[49]);
+      const client = storage.getClient();
+      const expectCorruptReadToFail = async (pattern) => {
+        await assert.rejects(() => feedApi.getFeedView({ cursor: firstPage.cursor }), pattern);
+        await assert.rejects(() => feedApi.getFeedView({ publicationId: targetId }), pattern);
+        await assert.rejects(() => scoringVectorsApi.getScoringVectors([neighborId, targetId]), pattern);
+      };
+
+      await client('mindstream_summary').where({ publication_id: targetId }).delete();
+      await expectCorruptReadToFail(/non-empty string|missing summary artifacts/u);
+      await admin.query(
+        `INSERT INTO "${schema}".mindstream_summary (publication_id, annotation, overview, created_at) VALUES ($1, $2, $3, $4)`,
+        [targetId, 'Annotation restored', 'Overview restored', timestamp],
+      );
+      for (const field of ['annotation', 'overview']) {
+        await admin.query(`ALTER TABLE "${schema}".mindstream_summary ALTER COLUMN ${field} DROP NOT NULL`);
+        await client('mindstream_summary').where({ publication_id: targetId }).update({ [field]: null });
+        await expectCorruptReadToFail(/non-empty string|missing summary artifacts/u);
+        await client('mindstream_summary').where({ publication_id: targetId }).update({ [field]: `${field} restored` });
+        await admin.query(`ALTER TABLE "${schema}".mindstream_summary ALTER COLUMN ${field} SET NOT NULL`);
+      }
+      for (const field of ['annotation_embedding', 'overview_embedding']) {
+        await admin.query(`ALTER TABLE "${schema}".mindstream_embedding ALTER COLUMN ${field} DROP NOT NULL`);
+        await client('mindstream_embedding').where({ publication_id: targetId }).update({ [field]: null });
+        await expectCorruptReadToFail(/embedding/u);
+        await client('mindstream_embedding').where({ publication_id: targetId }).update({ [field]: client.raw('array_fill(0::real, ARRAY[1536])::vector') });
+        await expectCorruptReadToFail(/embedding/u);
+        const validVector = field === 'annotation_embedding' ? firstAnnotationEmbedding : firstOverviewEmbedding;
+        await client('mindstream_embedding').where({ publication_id: targetId }).update({ [field]: client.raw('?::vector', [JSON.stringify(validVector)]) });
+        await admin.query(`ALTER TABLE "${schema}".mindstream_embedding ALTER COLUMN ${field} SET NOT NULL`);
+      }
     } finally {
       await storage.close();
     }

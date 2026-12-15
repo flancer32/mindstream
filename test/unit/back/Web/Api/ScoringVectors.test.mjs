@@ -115,6 +115,15 @@ test('Mindstream_Back_Web_Api_ScoringVectors validates both embeddings and retur
   assert.deepEqual(calls.orderBy, [['p.rss_published_at', 'desc'], ['p.id', 'desc']]);
 });
 
+for (const [field, label] of [['annotation_embedding', 'Annotation'], ['overview_embedding', 'Overview']]) {
+  test(`Mindstream_Back_Web_Api_ScoringVectors rejects zero-norm ${label.toLowerCase()} embeddings`, async () => {
+    const invalid = buildRow({ id: 8, annotationValue: 0.21, overviewValue: 0.41 });
+    invalid[field] = Array(1536).fill(0);
+    const { api } = await getApi([invalid]);
+    await assert.rejects(() => api.getScoringVectors([8]), new RegExp(`${label} embedding must have a non-zero norm`, 'u'));
+  });
+}
+
 test('Mindstream_Back_Web_Api_ScoringVectors omits normally incomplete records', async () => {
   const incomplete = buildRow({ id: 9, annotationValue: 0.31, overviewValue: 0.51 });
   incomplete.status = 'embedding_pending';

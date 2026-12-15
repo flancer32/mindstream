@@ -23,11 +23,13 @@ export default class Mindstream_Back_Web_Api_ScoringVectors {
           ? value.trim().replace(/^\[|\]$/gu, '').split(',').map((part) => part.trim())
           : null;
       if (!source || source.length !== 1536) throw new Error(`${name} must contain exactly 1536 components.`);
-      return source.map((entry) => {
+      const vector = source.map((entry) => {
         const number = Math.fround(Number(entry));
         if (!Number.isFinite(number)) throw new Error(`${name} must contain only finite numbers.`);
         return number;
       });
+      if (!Math.hypot(...vector)) throw new Error(`${name} must have a non-zero norm.`);
+      return vector;
     };
 
     /** @param {unknown} err @returns {Error} */

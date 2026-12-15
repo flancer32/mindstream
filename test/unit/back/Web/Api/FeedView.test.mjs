@@ -246,16 +246,12 @@ test('Mindstream_Back_Web_Api_FeedView enforces feed filters in query', async ()
   await api.getFeedView();
 
   const joins = calls.join.map((args) => args[0]);
-  assert.ok(joins.includes('mindstream_summary as s'));
-  assert.deepEqual(calls.leftJoin, [['mindstream_embedding as e', 'p.id', 'e.publication_id']]);
+  assert.ok(calls.leftJoin.some(([table]) => table === 'mindstream_summary as s'));
+  assert.ok(calls.leftJoin.some(([table]) => table === 'mindstream_embedding as e'));
   assert.ok(joins.includes('mindstream_source as src'));
 
   const notNullColumns = calls.whereNotNull.map((args) => args[0]).sort();
-  assert.deepEqual(notNullColumns, [
-    'p.rss_published_at',
-    's.annotation',
-    's.overview',
-  ].sort());
+  assert.deepEqual(notNullColumns, ['p.rss_published_at']);
   assert.ok(calls.where.some((args) => args[0] === 'p.status' && args[1] === 'embedding_done'));
   assert.ok(calls.where.some((args) => args[0] === 'p.rss_published_at' && args[1] === '>' && args[2] === "to_char((CURRENT_TIMESTAMP - INTERVAL '100 days') AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')"));
 });

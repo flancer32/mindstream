@@ -36,8 +36,9 @@ constructor({ attention, browser, feedTransport, scoringVectors }) {
     };
 
     const readCache = async (items) => {
+      if (!items.length) return [];
       const database = await openDatabase();
-      if (!database || !items.length) return [];
+      if (!database) return [];
       return await new Promise((resolve, reject) => {
         const transaction = database.transaction(STORE_NAME, 'readonly');
         const store = transaction.objectStore(STORE_NAME);
@@ -82,7 +83,8 @@ constructor({ attention, browser, feedTransport, scoringVectors }) {
           current.set(item.id, scoringVectors.createItem({ publicationId: item.id, revision: item.scoringVectorRevision, vector }));
         }
       }
-      const cached = await readCache(unique.filter((item) => !current.has(item.id)));
+      const cacheMisses = unique.filter((item) => !current.has(item.id));
+      const cached = cacheMisses.length ? await readCache(cacheMisses) : [];
       for (const entry of cached) {
         const valid = scoringVectors.createItem(entry);
         embeddings.set(valid.publicationId, valid.vector);
@@ -105,7 +107,7 @@ constructor({ attention, browser, feedTransport, scoringVectors }) {
           if (!entry || entry.revision !== requested.get(item.id)) {
             throw new Error(`Scoring-vector response is missing a valid required vector for publication ${item.id}.`);
           }
-          return entry;
+          return scoringVectors.createItem(entry);
         });
         await writeCache(fresh);
         for (const entry of fresh) {
@@ -137,6 +139,7 @@ constructor({ attention, browser, feedTransport, scoringVectors }) {
  * @returns {unknown}
  */
 this.scoreItem = (item) => { const vector = embeddings.get(item.id); return vector && vectorRevisions.get(item.id) === item.scoringVectorRevision ? attention.scorePublication(vector) : null; };
+this.hasScoringVector = (item) => { const vector = embeddings.get(item.id); return Boolean(vector && vectorRevisions.get(item.id) === item.scoringVectorRevision); };
     /**
  * @param {number} pubId
  * @returns {unknown}
@@ -153,9 +156,12 @@ this.hasInterestProfile = () => attention.hasInterestProfile();
  * @returns {unknown}
  */
 this.recordAttention = async (payload, item, options = {}) => {
-      const { items = [] } = options;
+      await attention.recordAttention(payload, ensure(item.id, item.scoringVectorRevision));
+      scoreRevisions.clear();
+    };
+this.projectAttention = (items = []) => {
       const visible = items.map((entry) => ({ pubId: entry.id, revision: entry.scoringVectorRevision, embedding: vectorRevisions.get(entry.id) === entry.scoringVectorRevision ? embeddings.get(entry.id) : null }));
-      await attention.recordAttention(payload, ensure(item.id, item.scoringVectorRevision), { visiblePublications: visible.map(({ pubId, embedding }) => ({ pubId, embedding })) });
+      attention.projectScores(visible.map(({ pubId, embedding }) => ({ pubId, embedding })));
       for (const entry of visible) scoreRevisions.set(entry.pubId, entry.revision);
     };
   }

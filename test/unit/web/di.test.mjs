@@ -104,19 +104,17 @@ test('attention projection failure preserves the committed action without publis
   container.register('Mindstream_Web_Identity$', { sendAttentionSignal: async () => true });
   const attention = await container.get('Mindstream_Web_Attention$');
   attention.init({ dim: 2 });
-  await attention.recordAttention({ type: 'overview_open', pubId: 1 }, [1, 0], {
-    visiblePublications: [{ pubId: 1, embedding: [1, 0] }],
-  });
+  await attention.recordAttention({ type: 'overview_open', pubId: 1 }, [1, 0]);
+  attention.projectScores([{ pubId: 1, embedding: [1, 0] }]);
   const previousScore = attention.getScore(1);
-  await assert.rejects(() => attention.recordAttention({ type: 'overview_open', pubId: 2 }, [0, 1], {
-    visiblePublications: [
+  await attention.recordAttention({ type: 'overview_open', pubId: 2 }, [0, 1]);
+  assert.throws(() => attention.projectScores([
       { pubId: 1, embedding: [1, 0] },
       { pubId: 2, embedding: [0, 0] },
-    ],
-  }), /Embedding is invalid/u);
+    ]), /Embedding is invalid/u);
   assert.equal(attention.hasInterestProfile(), true);
   assert.equal(JSON.parse(browser.storage.getItem('mindstream.attention.recentSignals')).length, 2);
-  assert.equal(attention.getScore(1), previousScore);
+  assert.equal(attention.getScore(1), null);
   assert.equal(attention.getScore(2), null);
 });
 

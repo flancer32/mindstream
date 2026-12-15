@@ -150,6 +150,23 @@ test('scoring-vector resolution stops after a failed first batch without request
   assert.equal(indexedDB.records.size, 0);
 });
 
+test('scoring-vector resolution rejects zero-norm network data before requesting a later batch', async () => {
+  const container = await createTestContainer();
+  const requests = [];
+  container.register('Mindstream_Web_Platform_Browser$', {});
+  container.register('Mindstream_Web_Attention$', { init() {}, hasInterestProfile: () => false, getScore: () => null, scorePublication: () => 0, recordAttention: async () => {} });
+  container.register('Mindstream_Web_Transport_Feed$', {
+    async getScoringVectors(ids) {
+      requests.push(ids);
+      return { items: ids.map((publicationId) => ({ publicationId, revision: `r${publicationId}`, vector: Array(1536).fill(0) })) };
+    },
+  });
+  const interestScore = await container.get('Mindstream_Web_InterestScore$');
+  const items = Array.from({ length: 51 }, (_, index) => item(index + 1, `r${index + 1}`));
+  await assert.rejects(() => interestScore.resolveVectors(items), /non-zero norm/u);
+  assert.deepEqual(requests, [items.slice(0, 50).map(({ id }) => id)]);
+});
+
 test('scoring vectors reuse matching in-memory revisions when IndexedDB is unavailable', async () => {
   const container = await createTestContainer();
   const requests = [];
@@ -193,7 +210,8 @@ test('attention projection receives unresolved loaded vectors so it can fail aft
   container.register('Mindstream_Web_Platform_Browser$', {});
   container.register('Mindstream_Web_Attention$', {
     init() {},
-    async recordAttention(_payload, _target, { visiblePublications }) {
+    async recordAttention() {},
+    projectScores(visiblePublications) {
       captured = visiblePublications;
       if (visiblePublications.some((entry) => !entry.embedding)) throw new Error('Required projection vector is unavailable.');
     },
@@ -209,7 +227,8 @@ test('attention projection receives unresolved loaded vectors so it can fail aft
   interestScore.init();
   const target = item(1, 'r1');
   const unresolved = item(2, 'r2');
-  await assert.rejects(() => interestScore.recordAttention({ type: 'overview_open', pubId: 1 }, target, { items: [target, unresolved] }), /Required projection vector is unavailable/u);
+  await interestScore.recordAttention({ type: 'overview_open', pubId: 1 }, target);
+  assert.throws(() => interestScore.projectAttention([target, unresolved]), /Required projection vector is unavailable/u);
   assert.equal(captured.length, 2);
   assert.equal(captured[0].embedding, targetVector);
   assert.equal(captured[1].pubId, 2);
@@ -241,4 +260,30 @@ test('target-vector failure stops before the attention commit', async () => {
   interestScore.init();
   await assert.rejects(() => interestScore.recordAttention({ type: 'overview_open', pubId: 1 }, item(1, 'r1')), /Missing scoring vector for publication 1/u);
   assert.equal(commits, 0);
+});
+
+test('a fresh zero profile can resolve a target and commit its first deliberate action', async () => {
+  const container = await createTestContainer();
+  const storage = new Map();
+  const signals = [];
+  container.register('Mindstream_Web_Platform_Browser$', {
+    getStorage: () => ({ getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) }),
+  });
+  container.register('Mindstream_Web_Identity$', { sendAttentionSignal: (payload) => signals.push(payload) });
+  container.register('Mindstream_Web_Transport_Feed$', {
+    async getScoringVectors(ids) {
+      return { items: ids.map((publicationId) => ({ publicationId, revision: 'r1', vector: vector(0.1) })) };
+    },
+  });
+  const interestScore = await container.get('Mindstream_Web_InterestScore$');
+  interestScore.init();
+  const target = item(1, 'r1');
+  assert.equal(interestScore.hasInterestProfile(), false);
+  await interestScore.resolveVectors([target]);
+  assert.equal(interestScore.hasScoringVector(target), true);
+  assert.throws(() => interestScore.scoreItem(target), /inactive/u);
+  await interestScore.recordAttention({ type: 'overview_open', pubId: 1 }, target);
+  interestScore.projectAttention([target]);
+  assert.equal(interestScore.hasInterestProfile(), true);
+  assert.deepEqual(signals, [{ type: 'overview_open', pubId: 1 }]);
 });

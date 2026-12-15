@@ -289,7 +289,7 @@ async _resolveVectorsTracked(items) {
   this._scoringPendingById ??= new Map();
   const prior = new Set(items.map((item) => this._scoringPendingById.get(item.id)).filter(Boolean));
   const request = prior.size
-    ? Promise.allSettled(prior).then(() => interestScores.resolveVectors(items))
+    ? Promise.all(prior).then(() => interestScores.resolveVectors(items))
     : interestScores.resolveVectors(items);
   for (const item of items) this._scoringPendingById.set(item.id, request);
   try {
@@ -378,7 +378,7 @@ _appendItems(items) { const fragment = document.createDocumentFragment(); const 
  */
 async _recordAttention(payload, item) {
   try {
-    if (interestScores.scoreItem(item) === null) {
+    if (!interestScores.hasScoringVector(item)) {
       this._attentionVectorRequests ??= new Map();
       let pending = this._attentionVectorRequests.get(item.id);
       if (!pending) {
@@ -388,11 +388,20 @@ async _recordAttention(payload, item) {
       }
       await pending;
     }
-    if (interestScores.scoreItem(item) === null) throw new Error(`Scoring vector is unavailable for publication ${item.id}.`);
-    await interestScores.recordAttention(payload, item, { items: Array.from(this._state.items.values()) });
+    if (!interestScores.hasScoringVector(item)) throw new Error(`Scoring vector is unavailable for publication ${item.id}.`);
+    await interestScores.recordAttention(payload, item);
     const status = this._state.cards.get(item.id)?.querySelector('.feed-reading-status');
     if (status) { status.hidden = false; if (status.textContent !== 'Original opened') status.textContent = payload.type === 'source_click' ? 'Original opened' : 'Overview read'; }
-    this._refreshProjection();
+    try {
+      interestScores.projectAttention(Array.from(this._state.items.values()));
+      this._state.scoringError = false;
+      this._refreshProjection();
+    } catch (error) {
+      console.error(error);
+      this._state.scoringError = true;
+      this._updateStatus('Articles loaded, but interest scores are unavailable.');
+      return;
+    }
     const unresolved = Array.from(this._state.items.values()).filter((entry) => interestScores.scoreItem(entry) === null);
     if (unresolved.length && this._hasInterestProfile()) void this._resolveLoadedScores();
   } catch (error) {

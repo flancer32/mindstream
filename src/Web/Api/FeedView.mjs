@@ -175,7 +175,7 @@ const applyCursorFilter = function (query, cursor) {
  */
     const buildQuery = function ({ cursor, publicationId } = {}) {
       const query = getKnex()('mindstream_publication as p')
-        .join('mindstream_summary as s', 'p.id', 's.publication_id')
+        .leftJoin('mindstream_summary as s', 'p.id', 's.publication_id')
         .leftJoin('mindstream_embedding as e', 'p.id', 'e.publication_id')
         .join('mindstream_source as src', 'p.source_id', 'src.id')
         .select(
@@ -195,8 +195,6 @@ const applyCursorFilter = function (query, cursor) {
         )
         .whereNotNull('p.rss_published_at')
         .where('p.rss_published_at', '>', getKnex().raw("to_char((CURRENT_TIMESTAMP - INTERVAL '100 days') AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')"))
-        .whereNotNull('s.annotation')
-        .whereNotNull('s.overview')
         .where('p.status', 'embedding_done')
         .orderBy('p.rss_published_at', 'desc')
         .orderBy('p.id', 'desc')
